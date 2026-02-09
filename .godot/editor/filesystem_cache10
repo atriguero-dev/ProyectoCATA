@@ -1,3 +1,8 @@
 63f7b34db8d8cdea90c76aacccf841ec
-::res://::1770640158
+::res://::1770641960
 icon.svg::CompressedTexture2D::1314199537147931964::1770640015::1770640159::1::::<><><>0<>0<>60026fd13ee71634073c89db2096ec73<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+::res://Escenas/::1770642075
+Partida.tscn::PackedScene::5041588332101001036::1770641114::0::1::::<><><>0<>0<><>::uid://b0ye5rebi03pm::::res://Scripts/Jugador.gd
+seebensee-2384369.jpg::CompressedTexture2D::8335996075273526927::1770642075::1770642076::1::::<><><>0<>0<>c7f22269b713f17b730455602797c668<>res://.godot/imported/seebensee-2384369.jpg-015ba44d6413752da5886007048f4b61.ctex::
+::res://Scripts/::1770641960
+Jugador.gd::GDScript::4190984181662869730::1770641960::0::1::::<>CharacterBody2D<><>0<>0<><>::
