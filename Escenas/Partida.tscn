@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://67goem2eaq5h"]
 
 [ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_v4vew"]
+[ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
 
@@ -9,6 +10,7 @@
 [node name="Partida" type="Node2D" unique_id=123224328]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=600427641]
+script = ExtResource("1_x3clf")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1126914570]
 sprite_frames = SubResource("SpriteFrames_fwstw")
