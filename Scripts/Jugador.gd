@@ -1,3 +1,6 @@
+"""
+Script dedicado al movimiento del personaje
+"""
 # Imports
 extends CharacterBody2D
 

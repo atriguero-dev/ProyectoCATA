@@ -1,2 +1,3 @@
 res://Escenas/Partida.tscn
-res://Scripts/Jugador.gd
+res://Scripts/AccionBotones.gd
+res://Scripts/AsignacionBotones.gd

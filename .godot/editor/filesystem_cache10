@@ -1,7 +1,10 @@
 63f7b34db8d8cdea90c76aacccf841ec
-::res://::1770665094
-icon.svg::CompressedTexture2D::1314199537147931964::1766969905::1770664991::1::::<><><>0<>0<>60026fd13ee71634073c89db2096ec73<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
-::res://Escenas/::1770665023
-Partida.tscn::PackedScene::5041588332101001036::1770665023::0::1::::<><><>0<>0<><>::uid://b0ye5rebi03pm::::res://Scripts/Jugador.gd
-::res://Scripts/::1770664982
-Jugador.gd::GDScript::4190984181662869730::1770664982::0::1::::<>CharacterBody2D<><>0<>0<><>::
+::res://::1770755061
+icon.svg::CompressedTexture2D::1314199537147931964::1766969905::1770754480::1::::<><><>0<>0<>60026fd13ee71634073c89db2096ec73<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+::res://Escenas/::1770755055
+MenuPrincipal.tscn::PackedScene::8991321970006516455::1770755055::0::1::::<><><>0<>0<><>::uid://m4oj37l753p6::::res://Scripts/AsignacionBotones.gd
+Partida.tscn::PackedScene::2242303773843358947::1770755054::0::1::::<><><>0<>0<><>::uid://m4oj37l753p6::::res://Scripts/AsignacionBotones.gd
+::res://Scripts/::1770754744
+AccionBotones.gd::GDScript::5515099604863363927::1770754744::0::1::::<>Node<><>0<>0<><>::
+AsignacionBotones.gd::GDScript::903000709199306461::1770754538::0::1::::<>Button<><>0<>0<><>::
+Jugador.gd::GDScript::4190984181662869730::1770750029::0::1::::<>CharacterBody2D<><>0<>0<><>::

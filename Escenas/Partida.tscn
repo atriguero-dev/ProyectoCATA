@@ -1,20 +1,32 @@
-[gd_scene format=3 uid="uid://cd3ghucntlabc"]
+[gd_scene format=3 uid="uid://67goem2eaq5h"]
 
-[ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_v4vew"]
+[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_v4vew"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_x3clf"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_njkxd"]
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6maih"]
 
-[node name="Partida" type="Node2D" unique_id=424452522]
+[node name="Partida" type="Node2D" unique_id=123224328]
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=179042918]
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=600427641]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1126914570]
+sprite_frames = SubResource("SpriteFrames_fwstw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=416278872]
+shape = SubResource("CapsuleShape2D_6maih")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1520785263]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=768424768]
+
+[node name="Button" type="Button" parent="CanvasLayer" unique_id=1492900422]
+offset_left = 132.0
+offset_top = 120.0
+offset_right = 586.0
+offset_bottom = 252.0
+theme_override_font_sizes/font_size = 32
+text = "Volver"
 script = ExtResource("1_v4vew")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=425579347]
-sprite_frames = SubResource("SpriteFrames_x3clf")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1989077589]
-shape = SubResource("CapsuleShape2D_njkxd")
-
-[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=317986616]
+[connection signal="pressed" from="CanvasLayer/Button" to="CanvasLayer/Button" method="volverMenuPrincipal"]
