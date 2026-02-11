@@ -12,6 +12,7 @@ De este modo se tienen todas las escenas en un mismo lugar las cuales se pueden 
 """
 const escenas = {
 	"MenuPrincipal" : "res://Escenas/MenuPrincipal.tscn",
+	"Partida" : "res://Escenas/IniciarPartida.tscn",
 	"IniciarPartida" : "res://Escenas/Partida.tscn",
 	"Configuracion" : "res://Escenas/Configuracion.tscn",
 	"Historial" : "res://Escenas/Historial.tscn"

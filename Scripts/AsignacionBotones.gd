@@ -13,8 +13,11 @@ las constantes y llamando al metodo 'cambiarEscena' enviando como parámetro dic
 func salirDelJuego() -> void:
 	Acciones.salir()
 
-func comenzarPartida() -> void:
+func prepararPartida() -> void:
 	Acciones.cambiarEscena(Acciones.escenas.get("IniciarPartida"))
+
+func comenzarPartida() -> void:
+	Acciones.cambiarEscena(Acciones.escenas.get("Partida"))
 
 func volverMenuPrincipal() -> void:
 	Acciones.cambiarEscena(Acciones.escenas.get("MenuPrincipal"))
