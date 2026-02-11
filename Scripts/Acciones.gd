@@ -7,21 +7,24 @@ extends Node
 
 # Constantes
 """
-Estas variables sirven para precargar las escenas como prevención de multiples lecturas del disco buscando
-alguna de estas para aquellas veces en las que se realicen múltiples llamadas a la misma escena.
+Esta constante guarda todas las escenas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
+De este modo se tienen todas las escenas en un mismo lugar las cuales se pueden acceder a su enlace mediante su valor igual al nombre de la escena.
 """
 const escenas = {
-	"menuPrincipal" : "res://Escenas/MenuPrincipal.tscn",
-	"iniciarPartida" : "res://Escenas/Partida.tscn"
+	"MenuPrincipal" : "res://Escenas/MenuPrincipal.tscn",
+	"IniciarPartida" : "res://Escenas/Partida.tscn"
 }
 # Variables
+"""
+Estas variables son para aplicar y guardar posteriormente los datos relacionados con la pantalla y fps aplicables al juego.
+"""
 var resolucionPredeterminada = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 var resolucion
 var pantallaCompleta
 var fps
 
 func _ready() -> void:
-	# la resolucion hay que obtenerla el json, cambiar mas adelante
+	# La resolucion hay que obtenerla del json, cambiar mas adelante
 	resolucion = Vector2i(1920,1080)
 	# Cambiar el valor de pantallaCompleta por el valor recibido del json, cambiar mas adelante, de momento manual
 	pantallaCompleta = 0
