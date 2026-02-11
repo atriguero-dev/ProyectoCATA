@@ -10,14 +10,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="Button2" type="Button" parent="." unique_id=1664260934]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -202.0
+offset_top = -146.0
+offset_right = 202.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 32
+text = "Salir"
+script = ExtResource("1_20qv4")
+
 [node name="Button" type="Button" parent="." unique_id=1769033400]
-layout_mode = 0
-offset_left = 242.0
-offset_top = 156.0
-offset_right = 646.0
-offset_bottom = 302.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -202.0
+offset_right = 202.0
+offset_bottom = 146.0
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 32
 text = "Iniciar Partida"
 script = ExtResource("1_20qv4")
 
+[connection signal="pressed" from="Button2" to="Button2" method="salirDelJuego"]
 [connection signal="pressed" from="Button" to="Button" method="comenzarPartida"]
