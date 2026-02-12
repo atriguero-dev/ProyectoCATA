@@ -1,7 +1,2 @@
 res://Escenas/Partida.tscn
-res://Scripts/AsignacionBotones.gd
-res://Escenas/Configuracion.tscn
-res://Escenas/MenuPrincipal.tscn
-res://Scripts/Acciones.gd
-res://Escenas/Historial.tscn
-res://Escenas/IniciarPartida.tscn
+res://Scripts/Jugador.gd

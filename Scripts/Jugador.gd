@@ -5,10 +5,9 @@ Script dedicado al movimiento del personaje
 extends CharacterBody2D
 
 # Constantes
-const VELOCIDAD_ANDANDO = 150.0
+const VELOCIDAD = 150.0
 
 # Variables
-var velocidad
 var direccion
 var animacion
 var colision
@@ -62,7 +61,7 @@ correspondiente pasando por parámetro el nombre de la animación en cuestión.
 
 func realizarMovimiento() -> void:
 	if(direccion):
-		velocity = direccion * VELOCIDAD_ANDANDO
+		velocity = direccion * VELOCIDAD
 		animacion = "Movimiento"
 	else:
 		velocity = direccion
