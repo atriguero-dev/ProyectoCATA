@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="ProyectoCATA"
 run/main_scene="uid://d1dp02vq4aeyx"
 config/features=PackedStringArray("4.6", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="uid://d1worshyc1cp2"
 
 [autoload]
 
