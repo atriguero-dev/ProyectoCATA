@@ -4,11 +4,18 @@ extends HSlider
 @export var sonidoMusica: String = "Musica"
 @export var sonidoEfectos: String = "Efectos"
 
-func valorGeneralCambiado(value: float) -> void:
-	Acciones.cambiarSonido(sonidoGeneral, value)
+func _ready() -> void:
+	pass
 
-func valorMusicaCambiado(value: float) -> void:
-	Acciones.cambiarSonido(sonidoMusica, value)
+"""
+Funciones para aplicar el cambio de volumen en los diferentes Buses de sonido, el valor recibido en cada función es el valor del volumen del sonido para cada
+deslizador. Con la modificación de cada deslizador de volumen se enviará el nombre del Bus de sonido junto al valor recibido.
+"""
+func valorGeneralCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoGeneral, valor)
 
-func valorEfectosCambiado(value: float) -> void:
-	Acciones.cambiarSonido(sonidoEfectos, value)
+func valorMusicaCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoMusica, valor)
+
+func valorEfectosCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoEfectos, valor)

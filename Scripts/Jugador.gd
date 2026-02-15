@@ -26,7 +26,6 @@ a diferentes frames por segundo, seria el equivalente al Time.deltaTime de Unity
 El metodo move_and_collide permite usar la velocidad asignada y delta multiplicandolos para que el movimiento sea constante independientemente de los fps del equipo,
 además devuelve la colision, la cual se puede guardar en una variable y usarla posteriormente 
 """
-
 func _physics_process(delta: float) -> void:
 	comprobarMovimiento()
 	realizarMovimiento()
@@ -39,7 +38,6 @@ func _physics_process(delta: float) -> void:
 El método comprobarColision comprueba la colision guardada anteriormente guardando la colision o un valor nulo.
 Este método comprueba si hay colision o no para realizar una acción o no hacer nada.
 """
-
 func comprobarColision() -> void:
 	if colision:
 		print("El personaje se ha chocado")
@@ -48,7 +46,6 @@ func comprobarColision() -> void:
 La función comprobarMov recoge la pulsación de las teclas de movimiento, en caso de no pulsarse ninguna
 el valor sera nulo y el personaje no se moverá, de lo contrario recogerá el valor pulsado guardandolo en la variable asignada.
 """
-
 func comprobarMovimiento() -> void:
 	direccion = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 
@@ -58,7 +55,6 @@ Una vez obtenida la dirección se puede comprobar si es true o false. En caso de
 movimiento al personaje, de lo contrario se quedará quieto y llamará al método para realizar la animación
 correspondiente pasando por parámetro el nombre de la animación en cuestión.
 """
-
 func realizarMovimiento() -> void:
 	if(direccion):
 		velocity = direccion * VELOCIDAD
@@ -67,18 +63,17 @@ func realizarMovimiento() -> void:
 		velocity = direccion
 		animacion = "Quieto"
 	
-	animacionYDireccionSprite(animacion)
+	animacionYDireccionSprite()
 
 """
 La funcion cambiarDireccionSprite permite realizar el cambio de direccion del sprite acorde a la direccion hacia donde se desea mover
 el personaje. Comprobando la direccion X si es mayor o menor a 0 habilitamos o deshabilitamos el volteo del sprite así, dependiendo del 
 lado al que se esté moviendo aplicará la animación correspondiente con la direccion correcta del sprite.
 """
-
-func animacionYDireccionSprite(nombre) -> void:
+func animacionYDireccionSprite() -> void:
 	if direccion.x < 0:
 		$AnimatedSprite2D.flip_h = true
 	elif direccion.x > 0:
 		$AnimatedSprite2D.flip_h = false
 	
-	$AnimatedSprite2D.play(nombre)
+	$AnimatedSprite2D.play(animacion)

@@ -28,23 +28,35 @@ var fps
 
 var reproductorMusica = AudioStreamPlayer.new()
 
+"""
+AL iniciar el juego se ejecutará antes que nada esta función para aplicar las diferentes configuraciones establecidas por el usuario anteriormente
+"""
 func _ready() -> void:
 	generarReproductor()
 	obtenerResolucionesGuardadas()
 
-# Método que cambia de escena recibiendo la escena a la que se va a cambiar
+"""
+Método que cambia de escena recibiendo la escena a la que se va a cambiar
+"""
 func cambiarEscena(escena) -> void:
 	get_tree().change_scene_to_file(escena)
 
-# Método para notificar que se va a salir del juego
+"""
+Método para notificar que se va a salir del juego
+"""
 func salir() -> void:
 	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 
-# La notificación recibida la compara con la notificación de salida, si son iguales sale del juego
+"""
+La notificación recibida la compara con la notificación de salida, si son iguales sale del juego
+"""
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
 		get_tree().quit()
 
+"""
+Función para obtener las resoluciones guardadas en el archivo JSON de la configuración
+"""
 func obtenerResolucionesGuardadas() -> void:
 	# La resolucion hay que obtenerla del json, cambiar mas adelante
 	resolucion = Vector2i(1920,1080)
@@ -53,7 +65,9 @@ func obtenerResolucionesGuardadas() -> void:
 	fps = 120
 	aplicarResoluciones()
 
-# Método que aplica las resoluciones al iniciar el juego -> Cambiar en el futuro para que también aplique los fps
+"""
+Método que aplica las resoluciones al iniciar el juego -> Cambiar en el futuro para que también aplique los fps
+"""
 func aplicarResoluciones() -> void:
 	# Si el juego no esta en pantalla completa y la resolucion establecida es diferente a la predeterminada aplica la resolución en ventana
 	if(pantallaCompleta != DisplayServer.WINDOW_MODE_FULLSCREEN  && resolucion != resolucionPredeterminada):
@@ -69,18 +83,31 @@ func aplicarResoluciones() -> void:
 	# Una vez aplicada la resolucion guardar en json para solucionar algún posible descuadre para solucionarlo, seria bueno comprobar antes si 
 	# los valores del json son diferentes a los que se van a guardar para evitar guardados innecesarios
 
+"""
+Función para generar un reproductor de sonido global para todas las escenas. Si no se genera el reproductor de esta forma con cada cambio de escena
+el sonido se corta y deja de reproducirse
+"""
 func generarReproductor() -> void:
 	add_child(reproductorMusica)
 	reproductorMusica.bus = "Musica"
 	reproductorMusica.stream = load("res://Sonidos/Musica/MusicaPrueba.mp3")
 	reproducirSonido()
 
+"""
+Función para reproducir el sonido guardado en el reproductor global
+"""
 func reproducirSonido() -> void:
 	reproductorMusica.play()
 
+"""
+Función para pausar el sonido del reproductor global
+"""
 func pararSonido() -> void:
 	reproductorMusica.stop()
 
+"""
+Función para aplicar el volúmen modificado por el usuario por cada uno de los deslizadores
+"""
 func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(canalVolumen), nuevoValor <= 0.003)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))
