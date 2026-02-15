@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bhv38ehpis6lb"]
 
 [ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_bg40f"]
+[ext_resource type="Script" uid="uid://ltjkbdtfhapy" path="res://Scripts/AsignacionDeslizadores.gd" id="2_votgj"]
 
 [node name="Configuracion" type="Control" unique_id=1278511690]
 layout_mode = 3
@@ -10,7 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Button" type="Button" parent="." unique_id=1431915530]
+[node name="BotonVolver" type="Button" parent="." unique_id=1431915530]
 layout_mode = 0
 offset_left = 71.0
 offset_top = 41.0
@@ -20,4 +21,18 @@ theme_override_font_sizes/font_size = 32
 text = "Volver"
 script = ExtResource("1_bg40f")
 
-[connection signal="pressed" from="Button" to="Button" method="volverMenuPrincipal"]
+[node name="HSlider" type="HSlider" parent="." unique_id=424272913]
+layout_mode = 0
+offset_left = 321.0
+offset_top = 331.0
+offset_right = 690.0
+offset_bottom = 356.0
+scale = Vector2(1.5, 1.5)
+min_value = 0.001
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("2_votgj")
+
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="volverMenuPrincipal"]
+[connection signal="value_changed" from="HSlider" to="HSlider" method="valorGeneralCambiado"]

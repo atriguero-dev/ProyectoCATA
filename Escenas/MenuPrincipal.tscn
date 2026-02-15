@@ -10,7 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Button3" type="Button" parent="." unique_id=569157068]
+[node name="BotonConfiguracion" type="Button" parent="." unique_id=569157068]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -23,7 +23,7 @@ theme_override_font_sizes/font_size = 32
 text = "Configuración"
 script = ExtResource("1_20qv4")
 
-[node name="Button2" type="Button" parent="." unique_id=1664260934]
+[node name="BotonSalir" type="Button" parent="." unique_id=1664260934]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -39,7 +39,7 @@ theme_override_font_sizes/font_size = 32
 text = "Salir"
 script = ExtResource("1_20qv4")
 
-[node name="Button" type="Button" parent="." unique_id=1769033400]
+[node name="BotonIniciarPartida" type="Button" parent="." unique_id=1769033400]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -52,7 +52,7 @@ theme_override_font_sizes/font_size = 32
 text = "Iniciar Partida"
 script = ExtResource("1_20qv4")
 
-[node name="Button4" type="Button" parent="." unique_id=707082645]
+[node name="BotonHistorial" type="Button" parent="." unique_id=707082645]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -68,7 +68,7 @@ theme_override_font_sizes/font_size = 32
 text = "Historial"
 script = ExtResource("1_20qv4")
 
-[connection signal="pressed" from="Button3" to="Button3" method="modificarConfiguracion"]
-[connection signal="pressed" from="Button2" to="Button2" method="salirDelJuego"]
-[connection signal="pressed" from="Button" to="Button" method="comenzarPartida"]
-[connection signal="pressed" from="Button4" to="Button4" method="mostrarHistorial"]
+[connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="modificarConfiguracion"]
+[connection signal="pressed" from="BotonSalir" to="BotonSalir" method="salirDelJuego"]
+[connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]
+[connection signal="pressed" from="BotonHistorial" to="BotonHistorial" method="mostrarHistorial"]

@@ -1,0 +1,7 @@
+res://Escenas/IniciarPartida.tscn
+res://Escenas/Historial.tscn
+res://Escenas/Configuracion.tscn
+res://Escenas/MenuPrincipal.tscn
+res://default_bus_layout.tres
+res://Scripts/AsignacionDeslizadores.gd
+res://Scripts/Acciones.gd

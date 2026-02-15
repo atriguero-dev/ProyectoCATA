@@ -26,13 +26,11 @@ var resolucion
 var pantallaCompleta
 var fps
 
+var reproductorMusica = AudioStreamPlayer.new()
+
 func _ready() -> void:
-	# La resolucion hay que obtenerla del json, cambiar mas adelante
-	resolucion = Vector2i(1920,1080)
-	# Cambiar el valor de pantallaCompleta por el valor recibido del json, cambiar mas adelante, de momento manual
-	pantallaCompleta = 0
-	fps = 120
-	aplicarResoluciones()
+	generarReproductor()
+	obtenerResolucionesGuardadas()
 
 # Método que cambia de escena recibiendo la escena a la que se va a cambiar
 func cambiarEscena(escena) -> void:
@@ -46,6 +44,14 @@ func salir() -> void:
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
 		get_tree().quit()
+
+func obtenerResolucionesGuardadas() -> void:
+	# La resolucion hay que obtenerla del json, cambiar mas adelante
+	resolucion = Vector2i(1920,1080)
+	# Cambiar el valor de pantallaCompleta por el valor recibido del json, cambiar mas adelante, de momento manual
+	pantallaCompleta = 0
+	fps = 120
+	aplicarResoluciones()
 
 # Método que aplica las resoluciones al iniciar el juego -> Cambiar en el futuro para que también aplique los fps
 func aplicarResoluciones() -> void:
@@ -62,3 +68,19 @@ func aplicarResoluciones() -> void:
 	
 	# Una vez aplicada la resolucion guardar en json para solucionar algún posible descuadre para solucionarlo, seria bueno comprobar antes si 
 	# los valores del json son diferentes a los que se van a guardar para evitar guardados innecesarios
+
+func generarReproductor() -> void:
+	add_child(reproductorMusica)
+	reproductorMusica.bus = "Musica"
+	reproductorMusica.stream = load("res://Sonidos/Musica/MusicaPrueba.mp3")
+	reproducirSonido()
+
+func reproducirSonido() -> void:
+	reproductorMusica.play()
+
+func pararSonido() -> void:
+	reproductorMusica.stop()
+
+func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(canalVolumen), nuevoValor <= 0.003)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))

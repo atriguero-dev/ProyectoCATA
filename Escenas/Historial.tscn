@@ -10,7 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Button" type="Button" parent="." unique_id=1243282593]
+[node name="BotonVolver" type="Button" parent="." unique_id=1243282593]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 40.0
@@ -20,4 +20,4 @@ theme_override_font_sizes/font_size = 32
 text = "Volver"
 script = ExtResource("1_81l5h")
 
-[connection signal="pressed" from="Button" to="Button" method="volverMenuPrincipal"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="volverMenuPrincipal"]

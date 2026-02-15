@@ -6,7 +6,7 @@
 layout_mode = 3
 anchors_preset = 0
 
-[node name="Button" type="Button" parent="." unique_id=1492900422]
+[node name="BotonVolver" type="Button" parent="." unique_id=1492900422]
 layout_mode = 0
 offset_left = 113.0
 offset_top = 70.0
@@ -16,7 +16,7 @@ theme_override_font_sizes/font_size = 32
 text = "Volver"
 script = ExtResource("2_4148a")
 
-[node name="Button2" type="Button" parent="." unique_id=260713286]
+[node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286]
 layout_mode = 0
 offset_left = 490.0
 offset_top = 425.0
@@ -26,5 +26,5 @@ theme_override_font_sizes/font_size = 32
 text = "Iniciar partida"
 script = ExtResource("2_4148a")
 
-[connection signal="pressed" from="Button" to="Button" method="volverMenuPrincipal"]
-[connection signal="pressed" from="Button2" to="Button2" method="prepararPartida"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="volverMenuPrincipal"]
+[connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="prepararPartida"]
