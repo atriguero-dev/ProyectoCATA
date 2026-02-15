@@ -1,5 +1,3 @@
 res://Escenas/Configuracion.tscn
-res://Scripts/Jugador.gd
-res://Escenas/Partida.tscn
-res://Scripts/AsignacionDeslizadores.gd
 res://Scripts/Acciones.gd
+res://Scripts/AsignacionDeslizadores.gd

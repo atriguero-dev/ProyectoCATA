@@ -21,12 +21,38 @@ theme_override_font_sizes/font_size = 32
 text = "Volver"
 script = ExtResource("1_bg40f")
 
-[node name="HSlider" type="HSlider" parent="." unique_id=424272913]
+[node name="SonidoGeneral" type="HSlider" parent="." unique_id=424272913]
 layout_mode = 0
-offset_left = 321.0
-offset_top = 331.0
-offset_right = 690.0
-offset_bottom = 356.0
+offset_left = 309.0
+offset_top = 292.0
+offset_right = 678.0
+offset_bottom = 317.0
+scale = Vector2(1.5, 1.5)
+min_value = 0.001
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("2_votgj")
+
+[node name="SonidoMusica" type="HSlider" parent="." unique_id=1634968977]
+layout_mode = 0
+offset_left = 311.0
+offset_top = 374.0
+offset_right = 680.0
+offset_bottom = 399.0
+scale = Vector2(1.5, 1.5)
+min_value = 0.001
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("2_votgj")
+
+[node name="SonidoEfectos" type="HSlider" parent="." unique_id=2027033826]
+layout_mode = 0
+offset_left = 311.0
+offset_top = 450.0
+offset_right = 680.0
+offset_bottom = 475.0
 scale = Vector2(1.5, 1.5)
 min_value = 0.001
 max_value = 1.0
@@ -35,4 +61,6 @@ value = 1.0
 script = ExtResource("2_votgj")
 
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="volverMenuPrincipal"]
-[connection signal="value_changed" from="HSlider" to="HSlider" method="valorGeneralCambiado"]
+[connection signal="value_changed" from="SonidoGeneral" to="SonidoGeneral" method="valorGeneralCambiado"]
+[connection signal="value_changed" from="SonidoMusica" to="SonidoMusica" method="valorMusicaCambiado"]
+[connection signal="value_changed" from="SonidoEfectos" to="SonidoEfectos" method="valorEfectosCambiado"]
