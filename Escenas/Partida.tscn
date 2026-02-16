@@ -4,16 +4,30 @@
 [ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
+animations = [{
+"frames": [],
+"loop": true,
+"name": &"Movimiento",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": true,
+"name": &"Quieto",
+"speed": 5.0
+}]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6maih"]
 
 [node name="Partida" type="Node2D" unique_id=123224328]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=600427641]
+position = Vector2(1941, 951)
 script = ExtResource("1_x3clf")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1126914570]
+scale = Vector2(0.016874952, 0.011874902)
 sprite_frames = SubResource("SpriteFrames_fwstw")
+animation = &"Quieto"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=416278872]
 shape = SubResource("CapsuleShape2D_6maih")
@@ -23,10 +37,10 @@ shape = SubResource("CapsuleShape2D_6maih")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=768424768]
 
 [node name="Button" type="Button" parent="CanvasLayer" unique_id=1492900422]
-offset_left = 132.0
-offset_top = 120.0
-offset_right = 586.0
-offset_bottom = 252.0
+offset_left = 113.0
+offset_top = 70.0
+offset_right = 309.0
+offset_bottom = 142.0
 theme_override_font_sizes/font_size = 32
 text = "Volver"
 script = ExtResource("1_v4vew")

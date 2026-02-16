@@ -10,12 +10,20 @@ Métodos en los que se cambia de escena, cada función es un botón diferente
 y cada botón realiza una acción diferente, obteniendo del Script 'AccionBotones'
 las constantes y llamando al metodo 'cambiarEscena' enviando como parámetro dicha escena.
 """
+func salirDelJuego() -> void:
+	Acciones.salir()
+
+func prepararPartida() -> void:
+	Acciones.cambiarEscena(Acciones.escenas.get("IniciarPartida"))
 
 func comenzarPartida() -> void:
-	Acciones.cambiarEscena(Acciones.escenas.get("IniciarPartida"))
+	Acciones.cambiarEscena(Acciones.escenas.get("Partida"))
 
 func volverMenuPrincipal() -> void:
 	Acciones.cambiarEscena(Acciones.escenas.get("MenuPrincipal"))
 
-func salirDelJuego() -> void:
-	Acciones.salir()
+func modificarConfiguracion() -> void:
+	Acciones.cambiarEscena(Acciones.escenas.get("Configuracion"))
+
+func mostrarHistorial() -> void:
+	Acciones.cambiarEscena(Acciones.escenas.get("Historial"))

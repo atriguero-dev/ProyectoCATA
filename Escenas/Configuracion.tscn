@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://bhv38ehpis6lb"]
+
+[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_bg40f"]
+[ext_resource type="Script" uid="uid://ltjkbdtfhapy" path="res://Scripts/AsignacionDeslizadores.gd" id="2_votgj"]
+
+[node name="Configuracion" type="Control" unique_id=1278511690]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BotonVolver" type="Button" parent="." unique_id=1431915530]
+layout_mode = 0
+offset_left = 71.0
+offset_top = 41.0
+offset_right = 327.0
+offset_bottom = 146.0
+theme_override_font_sizes/font_size = 32
+text = "Volver"
+script = ExtResource("1_bg40f")
+
+[node name="SonidoGeneral" type="HSlider" parent="." unique_id=424272913]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 292.0
+offset_right = 678.0
+offset_bottom = 317.0
+scale = Vector2(1.5, 1.5)
+min_value = 0.001
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("2_votgj")
+
+[node name="SonidoMusica" type="HSlider" parent="." unique_id=1634968977]
+layout_mode = 0
+offset_left = 311.0
+offset_top = 374.0
+offset_right = 680.0
+offset_bottom = 399.0
+scale = Vector2(1.5, 1.5)
+min_value = 0.001
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("2_votgj")
+
+[node name="SonidoEfectos" type="HSlider" parent="." unique_id=2027033826]
+layout_mode = 0
+offset_left = 311.0
+offset_top = 450.0
+offset_right = 680.0
+offset_bottom = 475.0
+scale = Vector2(1.5, 1.5)
+min_value = 0.001
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("2_votgj")
+
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="volverMenuPrincipal"]
+[connection signal="value_changed" from="SonidoGeneral" to="SonidoGeneral" method="valorGeneralCambiado"]
+[connection signal="value_changed" from="SonidoMusica" to="SonidoMusica" method="valorMusicaCambiado"]
+[connection signal="value_changed" from="SonidoEfectos" to="SonidoEfectos" method="valorEfectosCambiado"]
