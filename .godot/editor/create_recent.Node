@@ -1,5 +1,13 @@
+ColorRect
+Button
+HBoxContainer
+Label
+Panel
+CanvasLayer
+ConfirmationDialog
+OptionButton
+MenuButton
 AudioStreamPlayer
 AudioStreamPlayer2D
 HSlider
 Control
-Button

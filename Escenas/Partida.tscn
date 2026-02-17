@@ -45,4 +45,4 @@ theme_override_font_sizes/font_size = 32
 text = "Volver"
 script = ExtResource("1_v4vew")
 
-[connection signal="pressed" from="CanvasLayer/Button" to="CanvasLayer/Button" method="volverMenuPrincipal"]
+[connection signal="pressed" from="CanvasLayer/Button" to="CanvasLayer/Button" method="escenaAnterior"]

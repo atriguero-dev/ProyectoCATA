@@ -32,6 +32,7 @@ Acciones="*uid://ckts5c0jfi344"
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/per_pixel_transparency/allowed=true
 window/vsync/vsync_mode=0
 
 [input]

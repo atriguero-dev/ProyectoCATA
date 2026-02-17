@@ -1,3 +1,4 @@
 res://Escenas/Configuracion.tscn
 res://Scripts/Acciones.gd
-res://Scripts/AsignacionDeslizadores.gd
+res://Scripts/AsignacionConfirmacionAjustes.gd
+res://Scripts/AsignacionBotones.gd

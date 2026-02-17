@@ -39,7 +39,7 @@ theme_override_font_sizes/font_size = 32
 text = "Salir"
 script = ExtResource("1_20qv4")
 
-[node name="BotonIniciarPartida" type="Button" parent="." unique_id=1769033400]
+[node name="BotonPrepararPartida" type="Button" parent="." unique_id=1769033400]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -70,5 +70,5 @@ script = ExtResource("1_20qv4")
 
 [connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="modificarConfiguracion"]
 [connection signal="pressed" from="BotonSalir" to="BotonSalir" method="salirDelJuego"]
-[connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]
+[connection signal="pressed" from="BotonPrepararPartida" to="BotonPrepararPartida" method="prepararPartida"]
 [connection signal="pressed" from="BotonHistorial" to="BotonHistorial" method="mostrarHistorial"]
