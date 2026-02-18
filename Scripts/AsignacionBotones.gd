@@ -51,3 +51,6 @@ func rechazarAplicarAjustes() -> void:
 func cambioRealizado() -> void:
 	get_tree().current_scene.get_node("ConfirmarAjustes").hide()
 	Acciones.comprobarEscenaAnterior()
+
+func pausarPartida() -> void:
+	Acciones.pausarPartida()

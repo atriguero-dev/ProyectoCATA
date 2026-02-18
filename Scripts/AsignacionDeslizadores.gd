@@ -5,7 +5,9 @@ extends HSlider
 @export var sonidoEfectos: String = "Efectos"
 
 func _ready() -> void:
-	pass
+	$"../SonidoEfectos".value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoEfectos)))
+	$"../SonidoMusica".value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoMusica)))
+	$"../SonidoGeneral".value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoGeneral)))
 
 """
 Funciones para aplicar el cambio de volumen en los diferentes Buses de sonido, el valor recibido en cada función es el valor del volumen del sonido para cada

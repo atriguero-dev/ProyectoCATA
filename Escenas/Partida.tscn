@@ -18,6 +18,14 @@ animations = [{
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6maih"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x3clf"]
+bg_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 2
+
 [node name="Partida" type="Node2D" unique_id=123224328]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=600427641]
@@ -34,15 +42,86 @@ shape = SubResource("CapsuleShape2D_6maih")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1520785263]
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=768424768]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1772808135]
 
-[node name="Button" type="Button" parent="CanvasLayer" unique_id=1492900422]
-offset_left = 113.0
-offset_top = 70.0
-offset_right = 309.0
-offset_bottom = 142.0
-theme_override_font_sizes/font_size = 32
-text = "Volver"
+[node name="Button4" type="Button" parent="CanvasLayer" unique_id=1614513934]
+offset_left = 45.0
+offset_top = 31.0
+offset_right = 107.0
+offset_bottom = 62.0
+text = "pausar"
 script = ExtResource("1_v4vew")
 
-[connection signal="pressed" from="CanvasLayer/Button" to="CanvasLayer/Button" method="escenaAnterior"]
+[node name="MenuPausa" type="CanvasLayer" parent="." unique_id=768424768]
+process_mode = 3
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="MenuPausa" unique_id=277635851]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0, 0, 0, 0.11764706)
+
+[node name="Panel" type="Panel" parent="MenuPausa/ColorRect" unique_id=505534527]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -309.0
+offset_top = -214.5
+offset_right = 309.0
+offset_bottom = 214.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_x3clf")
+
+[node name="Label" type="Label" parent="MenuPausa/ColorRect/Panel" unique_id=901660149]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 31.0
+offset_right = 361.0
+offset_bottom = 76.0
+theme_override_font_sizes/font_size = 32
+text = "PAUSA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuPausa/ColorRect/Panel" unique_id=2012261849]
+layout_mode = 0
+offset_left = 141.0
+offset_top = 120.0
+offset_right = 484.0
+offset_bottom = 388.0
+theme_override_constants/separation = 40
+
+[node name="Button4" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451]
+layout_mode = 2
+text = "Continuar partida"
+script = ExtResource("1_v4vew")
+
+[node name="Button3" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347]
+layout_mode = 2
+text = "Configuración"
+script = ExtResource("1_v4vew")
+
+[node name="Button" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061]
+layout_mode = 2
+text = "Salir sin guardar"
+script = ExtResource("1_v4vew")
+
+[node name="Button2" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040]
+layout_mode = 2
+text = "Guardar y salir"
+script = ExtResource("1_v4vew")
+
+[connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="pausarPartida"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="pausarPartida"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="modificarConfiguracion"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="salirSinGuardar"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="escenaAnterior"]

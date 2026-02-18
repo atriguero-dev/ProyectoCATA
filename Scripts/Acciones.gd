@@ -7,30 +7,43 @@ extends Node
 
 # Constantes
 """
-Esta constante guarda todas las escenas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
-De este modo se tienen todas las escenas en un mismo lugar las cuales se pueden acceder a su enlace mediante su valor igual al nombre de la escena.
+Esta constante precarga el menú principal para evitar lecturas innecesarias de disco.
 """
-const MenuPrincipal = preload("res://Escenas/MenuPrincipal.tscn")
+const MenuPrincipal: PackedScene = preload("res://Escenas/MenuPrincipal.tscn")
 
-const escenas = {
+"""
+Esta constante guarda todas las escenas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
+De este modo se tienen todas las escenas en un mismo lugar las cuales se pueden acceder a su enlace mediante su clave igual al nombre de la escena.
+"""
+const escenas: Dictionary = {
 	"Partida" : "res://Escenas/Partida.tscn",
 	"PrepararPartida" : "res://Escenas/PrepararPartida.tscn",
 	"Configuracion" : "res://Escenas/Configuracion.tscn",
 	"Historial" : "res://Escenas/Historial.tscn"
 }
 
-const musicas = {
+"""
+Esta constante guarda todas las músicas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
+De este modo se tienen todas las musicas en un mismo lugar las cuales se pueden acceder a su enlace mediante su clave igual al nombre de la música.
+"""
+const musicas: Dictionary = {
 	"MusicaInicio" : "res://Sonidos/Musica/MusicaPrueba.mp3",
 	"MusicaPartida" : "res://Sonidos/Musica/MusicaPrueba.mp3"
 }
 
-const resoluciones = {
+"""
+Constante que guarda los valores de las resoluciones que se pueden aplicar.
+"""
+const resoluciones: Dictionary = {
 	0: Vector2i(1280, 720),
 	1: Vector2i(1920, 1080),
 	2: Vector2i(2560, 1440)
 }
 
-const fotogramasSegundo = {
+"""
+Constante que guarda los valores de los fotogramas por segundo que se pueden aplicar.
+"""
+const fotogramasSegundo: Dictionary = {
 	0: 60,
 	1: 120,
 	2: 180,
@@ -44,21 +57,22 @@ Estas variables son para aplicar y guardar posteriormente los datos relacionados
 """
 var resolucionPredeterminada = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 
-var resolucion
-var fps
-var resolucionAnterior
-var fpsAnterior
+var resolucion: Vector2i
+var resolucionAnterior: Vector2i
+var fps: int
+var fpsAnterior: int
 
 # Esta variable es para crear el reproductor de sonidos global para la musica
-var reproductorMusica = AudioStreamPlayer.new()
+var reproductorMusica: Node = AudioStreamPlayer.new()
 var escenaAnterior: Node
-var root
-var cambiosPendientes = false
+var root: Window
+var cambiosPendientes: bool = false
 
 """
 AL iniciar el juego se ejecutará antes que nada esta función para aplicar las diferentes configuraciones establecidas por el usuario anteriormente
 """
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	generarReproductor()
 	obtenerConfiguracion()
 
@@ -78,25 +92,53 @@ func cambiarEscena(escena) -> void:
 	root.add_child(nuevaEscena)
 	get_tree().current_scene = nuevaEscena
 
+"""
+Si es la partida vuelve al menu principal directamente guardando los datos de la partida, en caso de que sea la configuración comprueba si existen cambios.
+En caso de existir cambios si aplicar, obtiene el pop-up de la confirmación de los ajustes, si dicha confirmación no se ha mostrado, lo muestra y en caso de que ya esté mostrada
+significa que se ha pulsado la tecla Esc y se tomará como que quiere cancelar la aplicación de los ajustes volviendo a la escena anterior.
+En caso de no haber cambios pendientes vuelve a la escena anterior directamente.
+"""
 func comprobarEscenaAnterior() -> void:
 	if (!get_tree().current_scene.scene_file_path == escenas.get("Partida")):
-		if(cambiosPendientes):
-			get_tree().current_scene.get_node("ConfirmarAjustes").show()
+		if(get_tree().current_scene.scene_file_path == escenas.get("Configuracion")):
+			if(cambiosPendientes):
+				var confirmarAjustes = get_tree().current_scene.get_node("ConfirmarAjustes")
+				if(confirmarAjustes.visible):
+					cancelarAjustesPersonalizados()
+					confirmarAjustes.hide()
+					volverEscenaAnterior()
+				else:
+					confirmarAjustes.show()
+			else:
+				volverEscenaAnterior()
 		else:
 			volverEscenaAnterior()
 	else:
 		# Aqui deberia de guardar el estado de la partida
 		volverMenuPrincipal()
 
+"""
+Función para volver a la escena anterior.
+Comprueba si existe alguna escena sobre la que poder volver, si existe, obtiene la ruta padre, limpia la escena actual y agrega la escena anterior como hijo y la muestra.
+Posteriormente la escena anerior se pone a null para evitar pantallas en blanco en algunos casos y vueltas a menús no deseados.
+"""
 func volverEscenaAnterior() -> void:
-	root  = get_tree().root
+	if(escenaAnterior):
+		root  = get_tree().root
 	
-	get_tree().current_scene.queue_free()
-	root.add_child(escenaAnterior)
-	get_tree().current_scene = escenaAnterior
+		get_tree().current_scene.queue_free()
+		root.add_child(escenaAnterior)
+		get_tree().current_scene = escenaAnterior
+		
+		escenaAnterior = null
 
+"""
+Función para volver directamente al menú principal, esta función únicamente la usa de forma directa el botón para salir sin guardar.
+El botón de guardar y salir también usa esta función pero antes guarda los datos en un archivo.
+"""
 func volverMenuPrincipal() -> void:
 	get_tree().change_scene_to_packed(MenuPrincipal)
+	juegoPausado()
 	aplicarMusica(musicas.get("MusicaInicio"))
 
 """
@@ -113,7 +155,40 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 """
-Función para obtener las resoluciones guardadas en el archivo JSON de la configuración
+Si se pulsa la tecla Esc comprueba si la escena es la partida para mostrar o esconder el menú de pausa o volver a la escena anterior.
+"""
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if(!get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+			comprobarEscenaAnterior()
+		else:
+			pausarPartida()
+
+"""
+En caso de que la escena sea la de la partida, obtendrá el nodo del menú de pausa para mostrarlo y pausar el juego.
+Al volver a comprobar, si el menú de pausa ya estaba visible, lo esconde y reanuda el juego.
+"""
+func pausarPartida() -> void:
+	if(get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+		var menuPausa = get_tree().current_scene.get_node_or_null("MenuPausa")
+		if(menuPausa.visible):
+			menuPausa.hide()
+			juegoPausado()
+		else:
+			juegoPausado()
+			menuPausa.show()
+
+"""
+Pausa el juego si no lo está y viceversa.
+"""
+func juegoPausado() -> void:
+	if(get_tree().paused):
+		get_tree().paused = false
+	else:
+		get_tree().paused = true
+
+"""
+Función para obtener las resoluciones guardadas en el archivo JSON de la configuración.
 """
 func obtenerConfiguracion() -> void:
 	# La resolucion hay que obtenerla del json al iniciar el juego, cambiar mas adelante
@@ -126,15 +201,25 @@ func resolucionPersonalizada(index: int) -> void:
 	resolucion = resoluciones[index]
 	existenCambios()
 
+"""
+Guarda los fps actuales en una variable para, en caso de cancelar, poder recuperar el valor, guarda en la variable usada para aplicar la configuración el nuevo valor
+y cambia el valor de la existencia de cambios.
+"""
 func fpsPersonalizados(index: int) -> void:
 	fpsAnterior = fps
 	fps = fotogramasSegundo[index]
 	existenCambios()
 
+"""
+Comprueba si no hay cambios para cambiarlo.
+"""
 func existenCambios() -> void:
 	if(!cambiosPendientes):
 		cambiosPendientes = true
 
+"""
+Cancela la aplicación de la nueva configuración y guarda el valor antiguo en las variables actuales para evitar errores de muestreo y aplicación futura.
+"""
 func cancelarAjustesPersonalizados() -> void:
 	if(resolucionAnterior != null):
 		resolucion = resolucionAnterior
@@ -143,7 +228,7 @@ func cancelarAjustesPersonalizados() -> void:
 	noExistenCambios()
 
 """
-Método que aplica las resoluciones al iniciar el juego -> Cambiar en el futuro para que también aplique los fps
+Función para aplicar la configuración tanto editada por el usuario como recogida del archivo de configuración.
 """
 func aplicarConfiguracion() -> void:
 	# Si el juego no esta en pantalla completa y la resolucion establecida es diferente a la predeterminada aplica la resolución en ventana
@@ -173,6 +258,7 @@ el sonido se corta y deja de reproducirse
 func generarReproductor() -> void:
 	add_child(reproductorMusica)
 	reproductorMusica.bus = "Musica"
+	reproductorMusica.process_mode = Node.PROCESS_MODE_ALWAYS
 	aplicarMusica(musicas.get("MusicaInicio"))
 
 """
@@ -183,17 +269,11 @@ func aplicarMusica(musica) -> void:
 	reproducirSonido()
 
 """
-Función para reproducir el sonido guardado en el reproductor global
+Función para reproducir el sonido guardado en el reproductor global. No es necesario una función para parar la música porque va a estar sonando en bucle
+y cada vez que se aplica una musica nueva se para automaticamente la anterior dando paso a la siguiente.
 """
 func reproducirSonido() -> void:
 	reproductorMusica.play()
-
-"""
-Función para detener el sonido del reproductor global
-"""
-# Si esta funcion no se llega a usar para el final del juego borrarla
-func pararSonido() -> void:
-	reproductorMusica.stop()
 
 """
 Función para aplicar el volúmen modificado por el usuario por cada uno de los deslizadores
