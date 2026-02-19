@@ -181,9 +181,9 @@ vertical_alignment = 1
 [node name="Label2" type="Label" parent="ConfirmarAjustes/ColorRect/Panel" unique_id=803007124]
 layout_mode = 0
 offset_left = 106.0
-offset_top = 85.0
+offset_top = 69.0
 offset_right = 463.0
-offset_bottom = 203.0
+offset_bottom = 187.0
 theme_override_font_sizes/font_size = 28
 text = "Tiene cambios sin aplicar, 
 ¿desea aplicarlos ahora?"

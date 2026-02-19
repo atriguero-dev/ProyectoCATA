@@ -1,6 +1,3 @@
-res://Escenas/MenuPrincipal.tscn
-res://Scripts/Acciones.gd
-res://Escenas/Partida.tscn
 res://Escenas/Configuracion.tscn
+res://Scripts/Acciones.gd
 res://Scripts/AsignacionBotones.gd
-res://Scripts/AsignacionDeslizadores.gd

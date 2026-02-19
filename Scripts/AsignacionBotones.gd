@@ -26,7 +26,9 @@ func mostrarHistorial() -> void:
 	Acciones.cambiarEscena(Acciones.escenas.get("Historial"))
 
 func aplicarConfiguracion() -> void:
-	Acciones.aplicarConfiguracion()
+	Acciones.guardarConfiguracion()
+	Acciones.centrarVentana()
+
 """
 Función que comprueba la accion a realizar antes de volver a una escena anterior exceptuando salir guardando que 
 llevará directamente al menú principal guardando el estado de la partida.
@@ -41,7 +43,8 @@ func salirSinGuardar() -> void:
 	Acciones.volverMenuPrincipal()
 
 func confirmarAplicarAjustes() -> void:
-	Acciones.aplicarConfiguracion()
+	Acciones.guardarConfiguracion()
+	Acciones.centrarVentana()
 	cambioRealizado()
 
 func rechazarAplicarAjustes() -> void:

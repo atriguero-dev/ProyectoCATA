@@ -11,6 +11,8 @@ Esta constante precarga el menú principal para evitar lecturas innecesarias de 
 """
 const MenuPrincipal: PackedScene = preload("res://Escenas/MenuPrincipal.tscn")
 
+const ArchivoConfiguracion = "res://Datos/Configuracion.json"
+
 """
 Esta constante guarda todas las escenas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
 De este modo se tienen todas las escenas en un mismo lugar las cuales se pueden acceder a su enlace mediante su clave igual al nombre de la escena.
@@ -53,14 +55,14 @@ const fotogramasSegundo: Dictionary = {
 
 # Variables
 """
-Estas variables son para aplicar y guardar posteriormente los datos relacionados con la pantalla y fps aplicables al juego.
+Estas variables son para aplicar y guardar posteriormente los datos relacionados con la pantalla y fps aplicables al juego entre otros.
 """
 var resolucionPredeterminada = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 
 var resolucion: Vector2i
-var resolucionAnterior: Vector2i
 var fps: int
-var fpsAnterior: int
+var resolucionActual: Vector2i
+var fpsActual: int
 
 # Esta variable es para crear el reproductor de sonidos global para la musica
 var reproductorMusica: Node = AudioStreamPlayer.new()
@@ -75,6 +77,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	generarReproductor()
 	obtenerConfiguracion()
+	centrarVentana()
 
 """
 Método que cambia de escena recibiendo la escena a la que se va a cambiar
@@ -152,6 +155,7 @@ La notificación recibida la compara con la notificación de salida, si son igua
 """
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
+		guardarConfiguracion()
 		get_tree().quit()
 
 """
@@ -160,6 +164,7 @@ Si se pulsa la tecla Esc comprueba si la escena es la partida para mostrar o esc
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if(!get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+			print(cambiosPendientes)
 			comprobarEscenaAnterior()
 		else:
 			pausarPartida()
@@ -192,12 +197,22 @@ Función para obtener las resoluciones guardadas en el archivo JSON de la config
 """
 func obtenerConfiguracion() -> void:
 	# La resolucion hay que obtenerla del json al iniciar el juego, cambiar mas adelante
-	resolucion = Vector2i(1920,1080)
-	fps = 120
+	
+	if(FileAccess.file_exists(ArchivoConfiguracion)):
+		var configuracionActual = JSON.parse_string(leerConfiguracion())
+		resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
+		fps = configuracionActual["fps"]
+		cambiarSonido("Master", configuracionActual["volumen_master"])
+		cambiarSonido("Musica", configuracionActual["volumen_musica"])
+		cambiarSonido("Efectos", configuracionActual["volumen_efectos"])
+	else:
+		guardarConfiguracion()
+	
+	resolucionActual = resolucion
+	fpsActual = fps
 	aplicarConfiguracion()
 
 func resolucionPersonalizada(index: int) -> void:
-	resolucionAnterior = resolucion
 	resolucion = resoluciones[index]
 	existenCambios()
 
@@ -206,7 +221,6 @@ Guarda los fps actuales en una variable para, en caso de cancelar, poder recuper
 y cambia el valor de la existencia de cambios.
 """
 func fpsPersonalizados(index: int) -> void:
-	fpsAnterior = fps
 	fps = fotogramasSegundo[index]
 	existenCambios()
 
@@ -214,17 +228,18 @@ func fpsPersonalizados(index: int) -> void:
 Comprueba si no hay cambios para cambiarlo.
 """
 func existenCambios() -> void:
-	if(!cambiosPendientes):
-		cambiosPendientes = true
+	if(resolucionActual != resolucion || fpsActual != fps):
+		if(!cambiosPendientes):
+			cambiosPendientes = true
+	else:
+		cancelarAjustesPersonalizados()
 
 """
 Cancela la aplicación de la nueva configuración y guarda el valor antiguo en las variables actuales para evitar errores de muestreo y aplicación futura.
 """
 func cancelarAjustesPersonalizados() -> void:
-	if(resolucionAnterior != null):
-		resolucion = resolucionAnterior
-	if(fpsAnterior != null):
-		fps = fpsAnterior
+	resolucion = resolucionActual
+	fps = fpsActual
 	noExistenCambios()
 
 """
@@ -235,18 +250,75 @@ func aplicarConfiguracion() -> void:
 	if(resolucion != resolucionPredeterminada):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_size(resolucion)
-		DisplayServer.window_set_position(Vector2i((Vector2(resolucionPredeterminada - resolucion) / 2.0) + Vector2(DisplayServer.screen_get_position())))
 	# Si no aplica la resolución en pantalla completa
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		resolucion = resolucionPredeterminada
 	get_viewport().size = resolucion
 	Engine.max_fps = fps
+	resolucionActual = resolucion
+	fpsActual = fps
 	noExistenCambios()
-	
-	# Una vez aplicada la resolucion guardar en json para solucionar algún posible descuadre para solucionarlo, seria bueno comprobar antes si 
-	# los valores del json son diferentes a los que se van a guardar para evitar guardados innecesarios
 
+func centrarVentana() -> void:
+	DisplayServer.window_set_position(Vector2i((Vector2(resolucionPredeterminada - resolucion) / 2.0) + Vector2(DisplayServer.screen_get_position())))
+
+func guardarConfiguracion() -> void:
+	var datos = {}
+	
+	if(FileAccess.file_exists(ArchivoConfiguracion)):
+		datos = actualizarConfiguracion()
+	else:
+		resolucion = Vector2i(1920,1080)
+		fps = 60
+		datos = {
+		"resolucion_x": resolucion.x,
+		"resolucion_y": resolucion.y,
+		"fps": fps,
+		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
+		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
+		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
+		}
+	
+	var JsonString = JSON.stringify(datos, "\t")
+	var archivo = FileAccess.open(ArchivoConfiguracion, FileAccess.WRITE)
+	archivo.store_line(JsonString)
+	archivo.close()
+	aplicarConfiguracion()
+
+func actualizarConfiguracion() -> Dictionary:
+	var contenidoJson = JSON.parse_string(leerConfiguracion())
+	
+	var nuevosDatos = {
+		"resolucion_x": resolucion.x,
+		"resolucion_y": resolucion.y,
+		"fps": fps,
+		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
+		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
+		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
+	}
+	
+	for clave in nuevosDatos:
+		if(contenidoJson[clave] != nuevosDatos[clave]):
+			contenidoJson[clave] = nuevosDatos[clave]
+	
+	resolucion = Vector2i(contenidoJson["resolucion_x"], contenidoJson["resolucion_y"])
+	fps = contenidoJson["fps"]
+	
+	return contenidoJson
+
+func leerConfiguracion() -> String:
+	if(!FileAccess.file_exists(ArchivoConfiguracion)):
+		guardarConfiguracion()
+	
+	var archivoLectura = FileAccess.open(ArchivoConfiguracion, FileAccess.READ)
+	var contenido = archivoLectura.get_as_text()
+	archivoLectura.close()
+	return contenido
+
+"""
+Comprueba si no hay cambios para cambiarlo.
+"""
 func noExistenCambios() -> void:
 	if(cambiosPendientes):
 		cambiosPendientes = false
@@ -281,3 +353,4 @@ Función para aplicar el volúmen modificado por el usuario por cada uno de los 
 func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(canalVolumen), nuevoValor <= 0.003)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))
+	guardarConfiguracion()
