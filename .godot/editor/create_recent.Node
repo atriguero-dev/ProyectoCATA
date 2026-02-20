@@ -1,3 +1,6 @@
+ProgressBar
+TextureProgressBar
+ColorRect
 CanvasLayer
 Label
 Button
@@ -5,10 +8,7 @@ VBoxContainer
 Panel
 PanelContainer
 CenterContainer
-ColorRect
 HBoxContainer
 ConfirmationDialog
 OptionButton
 MenuButton
-AudioStreamPlayer
-AudioStreamPlayer2D

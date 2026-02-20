@@ -9,7 +9,7 @@ extends Node
 """
 Esta constante precarga el menú principal para evitar lecturas innecesarias de disco.
 """
-const MenuPrincipal: PackedScene = preload("res://Escenas/MenuPrincipal.tscn")
+const MenuPrincipal = preload("res://Escenas/MenuPrincipal.tscn")
 
 const ArchivoConfiguracion = "res://Datos/Configuracion.json"
 
@@ -21,7 +21,8 @@ const escenas: Dictionary = {
 	"Partida" : "res://Escenas/Partida.tscn",
 	"PrepararPartida" : "res://Escenas/PrepararPartida.tscn",
 	"Configuracion" : "res://Escenas/Configuracion.tscn",
-	"Historial" : "res://Escenas/Historial.tscn"
+	"Historial" : "res://Escenas/Historial.tscn",
+	"PantallaDeCarga": "res://Escenas/PantallaDeCarga.tscn"
 }
 
 """
@@ -69,6 +70,7 @@ var reproductorMusica: Node = AudioStreamPlayer.new()
 var escenaAnterior: Node
 var root: Window
 var cambiosPendientes: bool = false
+var proximaEscenaCarga: String
 
 """
 AL iniciar el juego se ejecutará antes que nada esta función para aplicar las diferentes configuraciones establecidas por el usuario anteriormente
@@ -164,7 +166,6 @@ Si se pulsa la tecla Esc comprueba si la escena es la partida para mostrar o esc
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if(!get_tree().current_scene.scene_file_path == escenas.get("Partida")):
-			print(cambiosPendientes)
 			comprobarEscenaAnterior()
 		else:
 			pausarPartida()
@@ -187,10 +188,11 @@ func pausarPartida() -> void:
 Pausa el juego si no lo está y viceversa.
 """
 func juegoPausado() -> void:
-	if(get_tree().paused):
-		get_tree().paused = false
-	else:
-		get_tree().paused = true
+	if(get_tree().current_scene && get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+		if(get_tree().paused):
+			get_tree().paused = false
+		else:
+			get_tree().paused = true
 
 """
 Función para obtener las resoluciones guardadas en el archivo JSON de la configuración.
