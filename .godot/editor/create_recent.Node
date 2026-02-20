@@ -1,3 +1,5 @@
+AspectRatioContainer
+VideoStreamPlayer
 ProgressBar
 TextureProgressBar
 ColorRect
@@ -11,4 +13,3 @@ CenterContainer
 HBoxContainer
 ConfirmationDialog
 OptionButton
-MenuButton

@@ -38,20 +38,20 @@ const musicas: Dictionary = {
 Constante que guarda los valores de las resoluciones que se pueden aplicar.
 """
 const resoluciones: Dictionary = {
-	0: Vector2i(1280, 720),
-	1: Vector2i(1920, 1080),
-	2: Vector2i(2560, 1440)
+	0 : Vector2i(1280, 720),
+	1 : Vector2i(1920, 1080),
+	2 : Vector2i(2560, 1440)
 }
 
 """
 Constante que guarda los valores de los fotogramas por segundo que se pueden aplicar.
 """
 const fotogramasSegundo: Dictionary = {
-	0: 60,
-	1: 120,
-	2: 180,
-	3: 240,
-	4: 0
+	0 : 60,
+	1 : 120,
+	2 : 180,
+	3 : 240,
+	4 : 0
 }
 
 # Variables
@@ -70,7 +70,8 @@ var reproductorMusica: Node = AudioStreamPlayer.new()
 var escenaAnterior: Node
 var root: Window
 var cambiosPendientes: bool = false
-var proximaEscenaCarga: String
+var proximaEscenaCarga: String = ""
+var guardarPartida: bool = false
 
 """
 AL iniciar el juego se ejecutará antes que nada esta función para aplicar las diferentes configuraciones establecidas por el usuario anteriormente
@@ -119,8 +120,7 @@ func comprobarEscenaAnterior() -> void:
 		else:
 			volverEscenaAnterior()
 	else:
-		# Aqui deberia de guardar el estado de la partida
-		volverMenuPrincipal()
+		cambiarEscena(escenas.get("PantallaDeCarga"))
 
 """
 Función para volver a la escena anterior.
@@ -142,9 +142,10 @@ Función para volver directamente al menú principal, esta función únicamente 
 El botón de guardar y salir también usa esta función pero antes guarda los datos en un archivo.
 """
 func volverMenuPrincipal() -> void:
+	if(get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+		aplicarMusica(musicas.get("MusicaInicio"))
 	get_tree().change_scene_to_packed(MenuPrincipal)
 	juegoPausado()
-	aplicarMusica(musicas.get("MusicaInicio"))
 
 """
 Método para notificar que se va a salir del juego
@@ -193,6 +194,8 @@ func juegoPausado() -> void:
 			get_tree().paused = false
 		else:
 			get_tree().paused = true
+	else:
+		get_tree().paused = false
 
 """
 Función para obtener las resoluciones guardadas en el archivo JSON de la configuración.

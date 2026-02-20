@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://chxxllfi6e325"]
 
 [ext_resource type="Script" uid="uid://me3nif3gp4w0" path="res://Scripts/AsignacionPantallaCarga.gd" id="1_6lec8"]
+[ext_resource type="VideoStream" uid="uid://b4qrjt0sb8hqa" path="res://Videos/AnimacionCarga.ogv" id="1_yn25h"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yn25h"]
-bg_color = Color(0, 0, 0, 1)
+bg_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -22,6 +23,7 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [node name="PantallaDeCarga" type="Control" unique_id=1183155103]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,7 +38,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.078431375, 0.078431375, 0.078431375, 1)
+
+[node name="VideoCarga" type="VideoStreamPlayer" parent="." unique_id=970060364]
+layout_mode = 0
+offset_left = 934.0
+offset_top = 468.99997
+offset_right = 1474.0
+offset_bottom = 1009.0
+scale = Vector2(0.2, 0.2)
+stream = ExtResource("1_yn25h")
+volume_db = -80.0
+autoplay = true
+loop = true
 
 [node name="ProgressBar" type="ProgressBar" parent="." unique_id=947782899]
 layout_mode = 0
