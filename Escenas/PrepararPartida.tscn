@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bu7h5iqtesvaf"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="2_4148a"]
+[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_kqtsp"]
 
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
@@ -14,7 +14,7 @@ offset_right = 309.0
 offset_bottom = 142.0
 theme_override_font_sizes/font_size = 32
 text = "Volver"
-script = ExtResource("2_4148a")
+script = ExtResource("1_kqtsp")
 
 [node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286]
 layout_mode = 0
@@ -24,7 +24,7 @@ offset_right = 765.0
 offset_bottom = 497.0
 theme_override_font_sizes/font_size = 32
 text = "Iniciar partida"
-script = ExtResource("2_4148a")
+script = ExtResource("1_kqtsp")
 
-[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="volverMenuPrincipal"]
-[connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="prepararPartida"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]
