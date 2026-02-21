@@ -1,22 +1,13 @@
-"""
-Este Script es una clase autoload para las diferentes escenas.
-Si se quiere tocar algo, unicamente agregar constantes tal cual se definen pero cambiando la ruta por la escena en cuestión.
-"""
 # Imports
 extends Node
 
-# Constantes
-"""
-Esta constante precarga el menú principal para evitar lecturas innecesarias de disco.
-"""
+# --- Constantes ---
+# Escena del menú cargada en memoria para acceso rápido
 const MenuPrincipal = preload("res://Escenas/MenuPrincipal.tscn")
-
+# Ruta del archivo local donde se guardan los ajustes del usuario
 const ArchivoConfiguracion = "res://Datos/Configuracion.json"
 
-"""
-Esta constante guarda todas las escenas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
-De este modo se tienen todas las escenas en un mismo lugar las cuales se pueden acceder a su enlace mediante su clave igual al nombre de la escena.
-"""
+# Diccionario que centraliza las rutas de todas las escenas del proyecto
 const escenas: Dictionary = {
 	"Partida" : "res://Escenas/Partida.tscn",
 	"PrepararPartida" : "res://Escenas/PrepararPartida.tscn",
@@ -25,72 +16,67 @@ const escenas: Dictionary = {
 	"PantallaDeCarga": "res://Escenas/PantallaDeCarga.tscn"
 }
 
-"""
-Esta constante guarda todas las músicas con su respectiva ruta para su facil acceso al momento de necesitar alguna de estas.
-De este modo se tienen todas las musicas en un mismo lugar las cuales se pueden acceder a su enlace mediante su clave igual al nombre de la música.
-"""
+# Diccionario para gestionar las rutas de los archivos de audio
 const musicas: Dictionary = {
 	"MusicaInicio" : "res://Sonidos/Musica/MusicaPrueba.mp3",
 	"MusicaPartida" : "res://Sonidos/Musica/MusicaPrueba.mp3"
 }
 
-"""
-Constante que guarda los valores de las resoluciones que se pueden aplicar.
-"""
+# Opciones de resolución disponibles para el usuario
 const resoluciones: Dictionary = {
 	0 : Vector2i(1280, 720),
 	1 : Vector2i(1920, 1080),
 	2 : Vector2i(2560, 1440)
 }
 
-"""
-Constante que guarda los valores de los fotogramas por segundo que se pueden aplicar.
-"""
+# Opciones de límite de FPS (0 suele significar sin límite en Godot)
 const fotogramasSegundo: Dictionary = {
-	0 : 60,
-	1 : 120,
-	2 : 180,
-	3 : 240,
+	0 : 60, 
+	1 : 120, 
+	2 : 180, 
+	3 : 240, 
 	4 : 0
 }
 
-# Variables
-"""
-Estas variables son para aplicar y guardar posteriormente los datos relacionados con la pantalla y fps aplicables al juego entre otros.
-"""
+# --- Variables ---
+# Almacena el tamaño nativo de la pantalla al iniciar
 var resolucionPredeterminada = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
-
 var resolucion: Vector2i
 var fps: int
-var resolucionActual: Vector2i
+var resolucionActual: Vector2i # Estado aplicado actualmente
 var fpsActual: int
 
-# Esta variable es para crear el reproductor de sonidos global para la musica
+# Gestión de audio, escenas y estado global del juego
 var reproductorMusica: Node = AudioStreamPlayer.new()
 var escenaAnterior: Node
 var root: Window
-var cambiosPendientes: bool = false
-var proximaEscenaCarga: String = ""
+var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
+var proximaEscenaCarga: String = "" # Clave de la escena que debe cargar la pantalla de carga
 var guardarPartida: bool = false
+var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/terminó
 
-"""
-AL iniciar el juego se ejecutará antes que nada esta función para aplicar las diferentes configuraciones establecidas por el usuario anteriormente
-"""
+# --- Funciones ---
+
+# Inicialización del Singleton: Configura audio, carga ajustes y centra la ventana
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_ALWAYS # El singleton no se pausa nunca
 	generarReproductor()
 	obtenerConfiguracion()
 	centrarVentana()
 
-"""
-Método que cambia de escena recibiendo la escena a la que se va a cambiar
-"""
+# Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
-	if (get_tree().current_scene.scene_file_path == escenas.get("PrepararPartida")):
+	# DETECTAR SI VAMOS A LA PANTALLA DE CARGA:
+	# Si la escena destino es la pantalla de carga, paramos la música.
+	if (escena == escenas.get("PantallaDeCarga")):
+		pararSonido()
+
+	# Cambio de música si se entra a la fase de juego (tu lógica original)
+	if (get_tree().current_scene.scene_file_path == escenas.get("Partida") && escena != escenas.get("PantallaDeCarga")):
 		aplicarMusica(musicas.get("MusicaPartida"))
+		reproducirSonido()
 	
 	root = get_tree().root
-	
 	escenaAnterior = get_tree().current_scene
 	root.remove_child(escenaAnterior)
 	
@@ -98,14 +84,10 @@ func cambiarEscena(escena) -> void:
 	root.add_child(nuevaEscena)
 	get_tree().current_scene = nuevaEscena
 
-"""
-Si es la partida vuelve al menu principal directamente guardando los datos de la partida, en caso de que sea la configuración comprueba si existen cambios.
-En caso de existir cambios si aplicar, obtiene el pop-up de la confirmación de los ajustes, si dicha confirmación no se ha mostrado, lo muestra y en caso de que ya esté mostrada
-significa que se ha pulsado la tecla Esc y se tomará como que quiere cancelar la aplicación de los ajustes volviendo a la escena anterior.
-En caso de no haber cambios pendientes vuelve a la escena anterior directamente.
-"""
+# Gestiona el flujo hacia atrás o hacia la pantalla de carga desde la partida
 func comprobarEscenaAnterior() -> void:
-	if (!get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+	if (get_tree().current_scene.scene_file_path != escenas.get("Partida")):
+		# Lógica específica para salir de configuración con o sin guardar cambios
 		if(get_tree().current_scene.scene_file_path == escenas.get("Configuracion")):
 			if(cambiosPendientes):
 				var confirmarAjustes = get_tree().current_scene.get_node("ConfirmarAjustes")
@@ -120,61 +102,45 @@ func comprobarEscenaAnterior() -> void:
 		else:
 			volverEscenaAnterior()
 	else:
+		# Si salimos de partida, se prepara la vuelta al menú vía pantalla de carga
+		proximaEscenaCarga = "" 
 		cambiarEscena(escenas.get("PantallaDeCarga"))
 
-"""
-Función para volver a la escena anterior.
-Comprueba si existe alguna escena sobre la que poder volver, si existe, obtiene la ruta padre, limpia la escena actual y agrega la escena anterior como hijo y la muestra.
-Posteriormente la escena anerior se pone a null para evitar pantallas en blanco en algunos casos y vueltas a menús no deseados.
-"""
+# Libera la escena actual y restaura la que estaba previamente en el root
 func volverEscenaAnterior() -> void:
 	if(escenaAnterior):
-		root  = get_tree().root
-	
+		root = get_tree().root
 		get_tree().current_scene.queue_free()
 		root.add_child(escenaAnterior)
 		get_tree().current_scene = escenaAnterior
-		
 		escenaAnterior = null
 
-"""
-Función para volver directamente al menú principal, esta función únicamente la usa de forma directa el botón para salir sin guardar.
-El botón de guardar y salir también usa esta función pero antes guarda los datos en un archivo.
-"""
+# Limpia estados y carga el menú principal directamente
 func volverMenuPrincipal() -> void:
-	if(get_tree().current_scene.scene_file_path == escenas.get("Partida")):
-		aplicarMusica(musicas.get("MusicaInicio"))
+	proximaEscenaCarga = ""
 	get_tree().change_scene_to_packed(MenuPrincipal)
-	juegoPausado()
+	reproducirSonido()
+	get_tree().paused = false # Asegura que el juego no quede pausado en el menú
 
-"""
-Método para notificar que se va a salir del juego
-"""
+# Propaga el cierre de la ventana hacia el sistema de notificaciones
 func salir() -> void:
 	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 
-"""
-La notificación recibida la compara con la notificación de salida, si son iguales sale del juego
-"""
+# Maneja eventos de sistema como la solicitud de cerrar el juego
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
-		guardarConfiguracion()
+		guardarConfiguracion() # Guarda antes de salir
 		get_tree().quit()
 
-"""
-Si se pulsa la tecla Esc comprueba si la escena es la partida para mostrar o esconder el menú de pausa o volver a la escena anterior.
-"""
+# Detecta la tecla ESC (ui_cancel) para pausar o retroceder
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if(!get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+		if(get_tree().current_scene.scene_file_path != escenas.get("Partida")):
 			comprobarEscenaAnterior()
 		else:
 			pausarPartida()
 
-"""
-En caso de que la escena sea la de la partida, obtendrá el nodo del menú de pausa para mostrarlo y pausar el juego.
-Al volver a comprobar, si el menú de pausa ya estaba visible, lo esconde y reanuda el juego.
-"""
+# Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
 	if(get_tree().current_scene.scene_file_path == escenas.get("Partida")):
 		var menuPausa = get_tree().current_scene.get_node_or_null("MenuPausa")
@@ -185,24 +151,17 @@ func pausarPartida() -> void:
 			juegoPausado()
 			menuPausa.show()
 
-"""
-Pausa el juego si no lo está y viceversa.
-"""
+# Alterna el estado de pausa del motor (SceneTree)
 func juegoPausado() -> void:
 	if(get_tree().current_scene && get_tree().current_scene.scene_file_path == escenas.get("Partida")):
-		if(get_tree().paused):
-			get_tree().paused = false
-		else:
-			get_tree().paused = true
+		get_tree().paused = !get_tree().paused
 	else:
 		get_tree().paused = false
 
-"""
-Función para obtener las resoluciones guardadas en el archivo JSON de la configuración.
-"""
+# --- Funciones de configuración y sonido ---
+
+# Lee el JSON de ajustes y asigna los valores a las variables del sistema
 func obtenerConfiguracion() -> void:
-	# La resolucion hay que obtenerla del json al iniciar el juego, cambiar mas adelante
-	
 	if(FileAccess.file_exists(ArchivoConfiguracion)):
 		var configuracionActual = JSON.parse_string(leerConfiguracion())
 		resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
@@ -212,26 +171,21 @@ func obtenerConfiguracion() -> void:
 		cambiarSonido("Efectos", configuracionActual["volumen_efectos"])
 	else:
 		guardarConfiguracion()
-	
 	resolucionActual = resolucion
 	fpsActual = fps
 	aplicarConfiguracion()
 
+# Cambia temporalmente la resolución elegida
 func resolucionPersonalizada(index: int) -> void:
 	resolucion = resoluciones[index]
 	existenCambios()
 
-"""
-Guarda los fps actuales en una variable para, en caso de cancelar, poder recuperar el valor, guarda en la variable usada para aplicar la configuración el nuevo valor
-y cambia el valor de la existencia de cambios.
-"""
+# Cambia temporalmente los FPS elegidos
 func fpsPersonalizados(index: int) -> void:
 	fps = fotogramasSegundo[index]
 	existenCambios()
 
-"""
-Comprueba si no hay cambios para cambiarlo.
-"""
+# Verifica si los ajustes seleccionados difieren de los aplicados actualmente
 func existenCambios() -> void:
 	if(resolucionActual != resolucion || fpsActual != fps):
 		if(!cambiosPendientes):
@@ -239,23 +193,17 @@ func existenCambios() -> void:
 	else:
 		cancelarAjustesPersonalizados()
 
-"""
-Cancela la aplicación de la nueva configuración y guarda el valor antiguo en las variables actuales para evitar errores de muestreo y aplicación futura.
-"""
+# Revierte los ajustes a los valores que están actualmente en uso
 func cancelarAjustesPersonalizados() -> void:
 	resolucion = resolucionActual
 	fps = fpsActual
 	noExistenCambios()
 
-"""
-Función para aplicar la configuración tanto editada por el usuario como recogida del archivo de configuración.
-"""
+# Aplica físicamente la resolución y los FPS al motor de Godot
 func aplicarConfiguracion() -> void:
-	# Si el juego no esta en pantalla completa y la resolucion establecida es diferente a la predeterminada aplica la resolución en ventana
 	if(resolucion != resolucionPredeterminada):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_size(resolucion)
-	# Si no aplica la resolución en pantalla completa
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		resolucion = resolucionPredeterminada
@@ -265,15 +213,17 @@ func aplicarConfiguracion() -> void:
 	fpsActual = fps
 	noExistenCambios()
 
+# Coloca la ventana en el centro de la pantalla
 func centrarVentana() -> void:
 	DisplayServer.window_set_position(Vector2i((Vector2(resolucionPredeterminada - resolucion) / 2.0) + Vector2(DisplayServer.screen_get_position())))
 
+# Escribe los ajustes actuales en el archivo JSON
 func guardarConfiguracion() -> void:
 	var datos = {}
-	
 	if(FileAccess.file_exists(ArchivoConfiguracion)):
 		datos = actualizarConfiguracion()
 	else:
+		# Valores por defecto si el archivo no existe
 		resolucion = Vector2i(1920,1080)
 		fps = 60
 		datos = {
@@ -284,16 +234,15 @@ func guardarConfiguracion() -> void:
 		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
 		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
 		}
-	
 	var JsonString = JSON.stringify(datos, "\t")
 	var archivo = FileAccess.open(ArchivoConfiguracion, FileAccess.WRITE)
 	archivo.store_line(JsonString)
 	archivo.close()
 	aplicarConfiguracion()
 
+# Fusiona los ajustes nuevos con los existentes en el archivo
 func actualizarConfiguracion() -> Dictionary:
 	var contenidoJson = JSON.parse_string(leerConfiguracion())
-	
 	var nuevosDatos = {
 		"resolucion_x": resolucion.x,
 		"resolucion_y": resolucion.y,
@@ -302,60 +251,48 @@ func actualizarConfiguracion() -> Dictionary:
 		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
 		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
 	}
-	
 	for clave in nuevosDatos:
 		if(contenidoJson[clave] != nuevosDatos[clave]):
 			contenidoJson[clave] = nuevosDatos[clave]
-	
 	resolucion = Vector2i(contenidoJson["resolucion_x"], contenidoJson["resolucion_y"])
 	fps = contenidoJson["fps"]
-	
 	return contenidoJson
 
+# Recupera el texto plano del archivo JSON
 func leerConfiguracion() -> String:
-	if(!FileAccess.file_exists(ArchivoConfiguracion)):
-		guardarConfiguracion()
-	
 	var archivoLectura = FileAccess.open(ArchivoConfiguracion, FileAccess.READ)
 	var contenido = archivoLectura.get_as_text()
 	archivoLectura.close()
 	return contenido
 
-"""
-Comprueba si no hay cambios para cambiarlo.
-"""
+# Resetea el flag de cambios pendientes
 func noExistenCambios() -> void:
 	if(cambiosPendientes):
 		cambiosPendientes = false
 
-"""
-Función para generar un reproductor de sonido global para todas las escenas. Si no se genera el reproductor de esta forma con cada cambio de escena
-el sonido se corta y deja de reproducirse
-"""
+# Prepara el nodo de audio y carga la música inicial
 func generarReproductor() -> void:
 	add_child(reproductorMusica)
 	reproductorMusica.bus = "Musica"
 	reproductorMusica.process_mode = Node.PROCESS_MODE_ALWAYS
 	aplicarMusica(musicas.get("MusicaInicio"))
 
-"""
-Función para aplicar diferentes musicas desde cualquier escena simplemente accediendo al mapa de musicas
-"""
+# Carga un archivo de sonido en el reproductor
 func aplicarMusica(musica) -> void:
 	reproductorMusica.stream = load(musica)
-	reproducirSonido()
 
-"""
-Función para reproducir el sonido guardado en el reproductor global. No es necesario una función para parar la música porque va a estar sonando en bucle
-y cada vez que se aplica una musica nueva se para automaticamente la anterior dando paso a la siguiente.
-"""
+# Inicia la reproducción del audio cargado
 func reproducirSonido() -> void:
 	reproductorMusica.play()
 
-"""
-Función para aplicar el volúmen modificado por el usuario por cada uno de los deslizadores
-"""
+# Detiene el audio
+func pararSonido() -> void:
+	reproductorMusica.stop()
+
+# Ajusta el volumen de un bus (Master, Musica, Efectos) y guarda en el archivo
 func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
+	# Mutea si el volumen es casi cero para ahorrar recursos
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(canalVolumen), nuevoValor <= 0.003)
+	# Convierte el valor a decibelios
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))
 	guardarConfiguracion()

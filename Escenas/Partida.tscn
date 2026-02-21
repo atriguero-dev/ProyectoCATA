@@ -124,4 +124,4 @@ script = ExtResource("1_v4vew")
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="pausarPartida"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="modificarConfiguracion"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="salirSinGuardar"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="escenaAnterior"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="salirGuardando"]

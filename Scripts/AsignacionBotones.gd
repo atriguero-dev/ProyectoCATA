@@ -18,6 +18,7 @@ func prepararPartida() -> void:
 
 func comenzarPartida() -> void:
 	Acciones.proximaEscenaCarga = "Partida"
+	#Acciones.pararSonido()
 	Acciones.cambiarEscena(Acciones.escenas.get("PantallaDeCarga"))
 
 func modificarConfiguracion() -> void:
@@ -35,9 +36,13 @@ Función que comprueba la accion a realizar antes de volver a una escena anterio
 llevará directamente al menú principal guardando el estado de la partida.
 """
 func escenaAnterior() -> void:
+	Acciones.comprobarEscenaAnterior()
+
+func salirGuardando() -> void:
 	if(!Acciones.guardarPartida):
 		Acciones.guardarPartida = true
-	Acciones.comprobarEscenaAnterior()
+	#Acciones.pararSonido()
+	escenaAnterior()
 
 """
 Esta función únicamente será usada para salir sin guardar ya que llama directamente a la función dedicada para ello
@@ -45,6 +50,7 @@ Esta función únicamente será usada para salir sin guardar ya que llama direct
 func salirSinGuardar() -> void:
 	if(Acciones.guardarPartida):
 		Acciones.guardarPartida = false
+	#Acciones.pararSonido()
 	Acciones.comprobarEscenaAnterior()
 
 func confirmarAplicarAjustes() -> void:
