@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://chxxllfi6e325"]
+
+[ext_resource type="Script" uid="uid://me3nif3gp4w0" path="res://Scripts/AsignacionPantallaCarga.gd" id="1_6lec8"]
+[ext_resource type="VideoStream" uid="uid://dfa65ou864wl" path="res://Videos/AnimacionInicio.ogv" id="1_33tij"]
+[ext_resource type="VideoStream" uid="uid://b4qrjt0sb8hqa" path="res://Videos/AnimacionCarga.ogv" id="1_yn25h"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yn25h"]
+bg_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6lec8"]
+bg_color = Color(0.25565878, 0.2556588, 0.2556587, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3941159, 0.3941159, 0.3941159, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PantallaDeCarga" type="Control" unique_id=1183155103]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1520563976]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.078431375, 0.078431375, 0.078431375, 1)
+
+[node name="VideoInicio" type="VideoStreamPlayer" parent="." unique_id=1981807806]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -24.0
+offset_right = 76.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 2
+stream = ExtResource("1_33tij")
+bus = &"Efectos"
+script = ExtResource("1_6lec8")
+
+[node name="VideoCarga" type="VideoStreamPlayer" parent="." unique_id=970060364]
+visible = false
+layout_mode = 0
+offset_left = 934.0
+offset_top = 468.99997
+offset_right = 1474.0
+offset_bottom = 1009.0
+scale = Vector2(0.2, 0.2)
+stream = ExtResource("1_yn25h")
+volume_db = -80.0
+loop = true
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=947782899]
+visible = false
+layout_mode = 0
+offset_left = 868.0
+offset_top = 586.0
+offset_right = 1102.0
+offset_bottom = 613.0
+theme_override_styles/background = SubResource("StyleBoxFlat_yn25h")
+theme_override_styles/fill = SubResource("StyleBoxFlat_6lec8")
+show_percentage = false
+script = ExtResource("1_6lec8")
+
+[connection signal="finished" from="VideoInicio" to="VideoInicio" method="videoInicioFinalizado"]
+[connection signal="gui_input" from="VideoInicio" to="VideoInicio" method="inicioTerminado"]

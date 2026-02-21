@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="ProyectoCATA"
-run/main_scene="uid://d1dp02vq4aeyx"
+run/main_scene="uid://chxxllfi6e325"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="uid://d1worshyc1cp2"
 

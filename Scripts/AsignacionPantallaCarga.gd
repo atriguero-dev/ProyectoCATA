@@ -1,0 +1,88 @@
+extends Control
+
+@onready var barra: ProgressBar = $"../ProgressBar"
+@onready var videoCarga: VideoStreamPlayer = $"../VideoCarga"
+@onready var videoInicio: VideoStreamPlayer = $"../VideoInicio"
+
+var ruta: String
+var progreso: Array = []
+var visual: float = 0.0
+var guardadoFinalizado: bool = true
+var espera: bool = false
+
+
+func _ready() -> void:
+	if(Acciones.juegoIniciado):
+		iniciarCarga()
+	else:
+		videoInicio.play()
+
+func videoInicioFinalizado() -> void:
+	Acciones.juegoIniciado = true
+	iniciarCarga()
+
+func inicioTerminado(event: InputEvent) -> void:
+	if(!Acciones.juegoIniciado):
+		if(event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+			videoInicio.stop()
+			Acciones.juegoIniciado = true
+			iniciarCarga()
+
+func iniciarCarga() -> void:
+	videoInicio.hide()
+	videoCarga.show()
+	videoCarga.play()
+	barra.show()
+	espera = true
+	# 1. Determinar ruta (Simplificado con ternario)
+	var proxima = Acciones.proximaEscenaCarga
+	ruta = Acciones.escenas.get(proxima) if proxima && proxima != "" else Acciones.MenuPrincipal.resource_path
+	
+	# 2. Iniciar Guardado si procede
+	if Acciones.guardarPartida:
+		guardadoFinalizado = false
+		var hilo = Thread.new()
+		hilo.start(func(): 
+			"""Aquí tu 
+			lógica de 
+			guardado real: 
+				Acciones.guardar
+				...()"""
+			call_deferred("_terminarHilo", hilo)
+		)
+
+	# 3. Iniciar carga y visuales
+	ResourceLoader.load_threaded_request(ruta)
+	if videoCarga: videoCarga.play()
+	
+	set_process(false)
+	await get_tree().create_timer(1.0).timeout
+	set_process(true)
+
+func _terminarHilo(hilo: Thread):
+	hilo.wait_to_finish()
+	guardadoFinalizado = true
+
+func _process(delta: float) -> void:
+	if(Acciones.juegoIniciado && espera):
+		var estado = ResourceLoader.load_threaded_get_status(ruta, progreso)
+		var objetivo = 100.0 if estado == ResourceLoader.THREAD_LOAD_LOADED else (progreso[0] * 100.0 if progreso else 0.0)
+		
+		visual = lerp(visual, objetivo, 1.0 * delta)
+		barra.value = visual
+		
+		if estado == ResourceLoader.THREAD_LOAD_LOADED && visual >= 99.0 && guardadoFinalizado:
+			finalizar()
+
+func finalizar() -> void:
+	set_process(false)
+	barra.value = 100
+	Acciones.guardarPartida = false
+	await get_tree().process_frame
+	
+	#Acciones.proximaEscenaCarga = ""
+	
+	if (!Acciones.proximaEscenaCarga || Acciones.proximaEscenaCarga == ""):
+		Acciones.volverMenuPrincipal()
+	else:
+		Acciones.cambiarEscena(ruta)
