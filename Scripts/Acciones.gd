@@ -72,7 +72,7 @@ func cambiarEscena(escena) -> void:
 		pararSonido()
 
 	# Cambio de música si se entra a la fase de juego (tu lógica original)
-	if (get_tree().current_scene.scene_file_path == escenas.get("Partida") && escena != escenas.get("PantallaDeCarga")):
+	if (get_tree().current_scene.scene_file_path == escenas.get("Partida") && escena != escenas.get("PantallaDeCarga") && escena != escenas.get("Configuracion")):
 		aplicarMusica(musicas.get("MusicaPartida"))
 		reproducirSonido()
 	

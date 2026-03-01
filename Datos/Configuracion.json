@@ -1,8 +1,8 @@
 {
-	"fps": 120.0,
+	"fps": 0.0,
 	"resolucion_x": 1920.0,
 	"resolucion_y": 1080.0,
-	"volumen_efectos": 0.206000007027029,
+	"volumen_efectos": 0.0260000003812812,
 	"volumen_master": 1.0,
-	"volumen_musica": 0.184999995010538
+	"volumen_musica": 0.0160000029887857
 }
