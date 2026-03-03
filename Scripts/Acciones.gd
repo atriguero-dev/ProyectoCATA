@@ -4,8 +4,6 @@ extends Node
 # --- Constantes ---
 # Escena del menú cargada en memoria para acceso rápido
 const MenuPrincipal = preload("res://Escenas/MenuPrincipal.tscn")
-# Ruta del archivo local donde se guardan los ajustes del usuario
-const ArchivoConfiguracion = "res://Datos/Configuracion.json"
 
 # Diccionario que centraliza las rutas de todas las escenas del proyecto
 const escenas: Dictionary = {
@@ -54,12 +52,15 @@ var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
 var proximaEscenaCarga: String = "" # Clave de la escena que debe cargar la pantalla de carga
 var guardarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/terminó
+var rutaBase: String
+var archivoConfiguracion
 
 # --- Funciones ---
 
 # Inicialización del Singleton: Configura audio, carga ajustes y centra la ventana
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # El singleton no se pausa nunca
+	
 	generarReproductor()
 	obtenerConfiguracion()
 	centrarVentana()
@@ -162,7 +163,19 @@ func juegoPausado() -> void:
 
 # Lee el JSON de ajustes y asigna los valores a las variables del sistema
 func obtenerConfiguracion() -> void:
-	if(FileAccess.file_exists(ArchivoConfiguracion)):
+	if(OS.has_feature("editor")):
+		rutaBase = ProjectSettings.globalize_path("res://")
+	else:
+		rutaBase = OS.get_executable_path().get_base_dir()
+
+	var rutaFinal = rutaBase.path_join("Datos")
+	
+	if(!DirAccess.dir_exists_absolute(rutaFinal)):
+		DirAccess.make_dir_recursive_absolute(rutaFinal)
+	
+	archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
+	
+	if(FileAccess.file_exists(archivoConfiguracion)):
 		var configuracionActual = JSON.parse_string(leerConfiguracion())
 		resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
 		fps = configuracionActual["fps"]
@@ -220,7 +233,7 @@ func centrarVentana() -> void:
 # Escribe los ajustes actuales en el archivo JSON
 func guardarConfiguracion() -> void:
 	var datos = {}
-	if(FileAccess.file_exists(ArchivoConfiguracion)):
+	if(FileAccess.file_exists(archivoConfiguracion)):
 		datos = actualizarConfiguracion()
 	else:
 		# Valores por defecto si el archivo no existe
@@ -235,7 +248,7 @@ func guardarConfiguracion() -> void:
 		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
 		}
 	var JsonString = JSON.stringify(datos, "\t")
-	var archivo = FileAccess.open(ArchivoConfiguracion, FileAccess.WRITE)
+	var archivo = FileAccess.open(archivoConfiguracion, FileAccess.WRITE)
 	archivo.store_line(JsonString)
 	archivo.close()
 	aplicarConfiguracion()
@@ -260,7 +273,7 @@ func actualizarConfiguracion() -> Dictionary:
 
 # Recupera el texto plano del archivo JSON
 func leerConfiguracion() -> String:
-	var archivoLectura = FileAccess.open(ArchivoConfiguracion, FileAccess.READ)
+	var archivoLectura = FileAccess.open(archivoConfiguracion, FileAccess.READ)
 	var contenido = archivoLectura.get_as_text()
 	archivoLectura.close()
 	return contenido
