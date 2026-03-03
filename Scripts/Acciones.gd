@@ -54,6 +54,8 @@ var guardarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/terminó
 var rutaBase: String
 var archivoConfiguracion
+var carpetaDatos
+var db
 
 # --- Funciones ---
 
@@ -63,7 +65,34 @@ func _ready() -> void:
 	
 	generarReproductor()
 	obtenerConfiguracion()
+	configurarBaseDeDatos()
+	
 	centrarVentana()
+
+#func pruebaBD() -> void:
+	"""
+	insercion en base de datos
+	"""
+	#db.query("BEGIN TRANSACTION;")
+	#
+	#db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Tester Pro');")
+#
+	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
+	## Al no mencionar idHistorial, SQLite lo genera solo
+	#var sql_insert = """
+		#INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
+		#VALUES ('Tester Pro', 'Guerrero', 99999, '01:20:15', '2024-05-22');
+	#"""
+	#db.query(sql_insert)
+	#
+	#db.query("COMMIT;")
+	
+	"""
+	borrado de jugador
+	"""
+	#db.query("BEGIN TRANSACTION;")
+	#db.query("DELETE FROM Jugador WHERE nombre = 'Tester Pro';")
+	#db.query("COMMIT;")
 
 # Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
@@ -84,6 +113,39 @@ func cambiarEscena(escena) -> void:
 	var nuevaEscena = load(escena).instantiate()
 	root.add_child(nuevaEscena)
 	get_tree().current_scene = nuevaEscena
+
+func configurarBaseDeDatos() -> void:
+	db = SQLite.new()
+	db.path = carpetaDatos.path_join("Historial.db")
+	
+	if(db.open_db()):
+		# Activa algunas funciones de sesion
+		db.query("PRAGMA foreign_keys = ON;")
+		db.query("PRAGMA journal_mode = WAL;")
+		db.query("PRAGMA synchronous = NORMAL;")
+		
+		# Tabla Jugador
+		var sqlJugador = """
+			CREATE TABLE IF NOT EXISTS Jugador (
+			idJugador INTEGER PRIMARY KEY AUTOINCREMENT,
+			nombre TEXT NOT NULL UNIQUE
+			);
+			"""
+		db.query(sqlJugador)
+
+		# Tabla Historial
+		var sqlHistorial = """
+			CREATE TABLE IF NOT EXISTS Historial (
+			idHistorial INTEGER PRIMARY KEY AUTOINCREMENT,
+			nombreJugador TEXT NOT NULL,
+			personajeUtilizado TEXT,
+			puntuacion INTEGER,
+			duracion TEXT,
+			fecha TEXT,
+			FOREIGN KEY (nombreJugador) REFERENCES Jugador(nombre) ON DELETE CASCADE
+			);
+			"""
+		db.query(sqlHistorial)
 
 # Gestiona el flujo hacia atrás o hacia la pantalla de carga desde la partida
 func comprobarEscenaAnterior() -> void:
@@ -169,6 +231,8 @@ func obtenerConfiguracion() -> void:
 		rutaBase = OS.get_executable_path().get_base_dir()
 
 	var rutaFinal = rutaBase.path_join("Datos")
+	
+	carpetaDatos = rutaFinal
 	
 	if(!DirAccess.dir_exists_absolute(rutaFinal)):
 		DirAccess.make_dir_recursive_absolute(rutaFinal)
