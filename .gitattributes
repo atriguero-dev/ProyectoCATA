@@ -1,2 +1,14 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Forzar que los archivos de texto usen saltos de línea LF (estándar de Godot/Linux/Mac)
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+
+# Asegurar que los archivos binarios no se toquen ni se corrompan
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.import binary
+*.res binary

@@ -1,7 +1,9 @@
-# Configuración del Editor (VS Code)
+# Configuración del Editor y Sistema
 .vscode/
+.DS_Store
+*.tmp
 
-# Binarios y librerías compiladas
+# Binarios y librerías compiladas (No se suben)
 bin/
 gen/
 *.dylib
@@ -12,23 +14,21 @@ gen/
 *.o
 *.a
 
-# Archivos temporales de SCons
+# Archivos temporales de SCons (C++)
 .sconsign.dblite
 scons.log
 .sconf_temp/
 
-# LA DEPENDENCIA
+# Dependencias externas
 godot-cpp/
 
-# Archivos de usuario de Godot
+# Archivos de trabajo de Godot (Nunca subir esto)
 .godot/
 *.translation
+export_presets.cfg
 
-# Base de datos
+# Archivos de datos locales y guardados
+# Ignoramos el JSON de partida y configuración para que no se suban tus pruebas
+*.json
+!addons/**/*.json
 *.db
-
-# Archivos temporales de Godot
-*.tmp
-
-# Archivos específicos de macOS
-.DS_Store
