@@ -193,6 +193,9 @@ func salir() -> void:
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
 		guardarConfiguracion() # Guarda antes de salir
+		if(db):	
+			db.query("COMMIT;")
+			db.close_db()
 		get_tree().quit()
 
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
