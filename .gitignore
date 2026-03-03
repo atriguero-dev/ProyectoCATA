@@ -25,7 +25,6 @@ godot-cpp/
 # Archivos de trabajo de Godot (Nunca subir esto)
 .godot/
 *.translation
-export_presets.cfg
 
 # Archivos de datos locales y guardados
 # Ignoramos el JSON de partida y configuración para que no se suban tus pruebas
