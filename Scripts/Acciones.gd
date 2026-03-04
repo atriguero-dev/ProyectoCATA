@@ -193,9 +193,9 @@ func salir() -> void:
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
 		guardarConfiguracion() # Guarda antes de salir
-		if(db):	
+		if(!db.query("PRAGMA get_autocommit;")):	
 			db.query("COMMIT;")
-			db.close_db()
+		db.close_db()
 		get_tree().quit()
 
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
@@ -249,8 +249,8 @@ func obtenerConfiguracion() -> void:
 		cambiarSonido("Master", configuracionActual["volumen_master"])
 		cambiarSonido("Musica", configuracionActual["volumen_musica"])
 		cambiarSonido("Efectos", configuracionActual["volumen_efectos"])
-	else:
-		guardarConfiguracion()
+	
+	guardarConfiguracion()
 	resolucionActual = resolucion
 	fpsActual = fps
 	aplicarConfiguracion()
