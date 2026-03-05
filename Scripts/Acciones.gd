@@ -87,13 +87,6 @@ func pruebaBD() -> void:
 	"""
 	db.query(sql_insert)
 	db.query("COMMIT")
-	
-	"""
-	borrado de jugador
-	"""
-	#db.query("BEGIN TRANSACTION;")
-	#db.query("DELETE FROM Jugador WHERE nombre = 'Tester Pro';")
-	#db.query("COMMIT;")
 
 # Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
@@ -143,7 +136,7 @@ func configurarBaseDeDatos() -> void:
 			puntuacion INTEGER,
 			duracion TEXT,
 			fecha TEXT,
-			FOREIGN KEY (nombreJugador) REFERENCES Jugador(nombre) ON DELETE CASCADE
+			FOREIGN KEY (nombreJugador) REFERENCES Jugador(nombre) ON DELETE CASCADE ON UPDATE CASCADE
 			)
 			"""
 		db.query(sqlHistorial)

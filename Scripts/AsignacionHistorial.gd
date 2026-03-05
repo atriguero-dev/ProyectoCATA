@@ -39,17 +39,16 @@ func comprobarBotones() -> void:
 		botonAnterior.disabled = false
 
 func paginaSiguiente() -> void:
-	# Verificamos si hay más datos en la siguiente página
 	if ((paginaActual + 1) * filasPagina < totalRegistros):
-		comprobarBotones()
 		paginaActual += 1
 		refrescarVistaActual()
+		comprobarBotones()
 
 func paginaAnterior() -> void:
 	if (paginaActual > 0):
-		comprobarBotones()
 		paginaActual -= 1
 		refrescarVistaActual()
+		comprobarBotones()
 	else:
 		botonAnterior.disabled = true
 
@@ -57,7 +56,6 @@ func refrescarVistaActual() -> void:
 	if (panelHistorial.visible):
 		actualizarTablaHistorial()
 	else:
-		# Si estamos en jugadores, recargamos esa vista manualmente
 		limpiarTablas()
 		agregarCabeceraJugador()
 		agregarDatosJugador()
@@ -128,10 +126,12 @@ func agregarDatosJugador() -> void:
 		for fila in datos:
 			# Columna 1: Nombre del jugador
 			crearCeldaDato(str(fila["nombre"]), tablaJugador)
+			# Columna 2: ACCIONES (NUEVO)
+			crearCeldaAcciones(str(fila["nombre"]), tablaJugador)
 		panelJugador.show()
 
 func cambiarTabla() -> void:
-	paginaActual = 0 # Reiniciamos página al cambiar de vista
+	paginaActual = 0 
 	if (panelHistorial.visible):
 		tablaActual = "JUGADORES"
 		panelHistorial.hide()
@@ -148,7 +148,7 @@ func cambiarTabla() -> void:
 		actualizarTablaHistorial()
 		comprobarBotones()
 
-# --- FUNCIONES DE CREACIÓN (CONTROL DE MÁRGENES) ---
+# --- FUNCIONES DE CREACIÓN ---
 
 func crearCeldaCabecera(texto: String, destino: GridContainer):
 	if (destino == tablaJugador):
@@ -179,14 +179,13 @@ func crearCeldaCabecera(texto: String, destino: GridContainer):
 func crearCeldaDato(texto: String, destino: GridContainer):
 	if (destino == tablaJugador):
 		var margin_container = MarginContainer.new()
-		# Ajustamos el margen igual que en la cabecera
 		margin_container.add_theme_constant_override("margin_left", 75)
 		
 		var label = Label.new()
 		label.text = texto
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		label.add_theme_color_override("font_color", Color.WHITE)
-		label.custom_minimum_size.y = 30
+		label.custom_minimum_size.y = 40 # Subido un poco para alinear con botones
 		
 		margin_container.add_child(label)
 		destino.add_child(margin_container)
@@ -198,3 +197,63 @@ func crearCeldaDato(texto: String, destino: GridContainer):
 		label.custom_minimum_size.y = 30
 		label.add_theme_color_override("font_color", Color.WHITE)
 		destino.add_child(label)
+
+# --- FUNCIÓN CORREGIDA PARA CENTRADO PERFECTO DE ICONOS ---
+
+func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
+	# 1. Creamos el MarginContainer
+	var margin_container = MarginContainer.new()
+	
+	# ESTA ES LA CLAVE: El margen debe expandirse para llenar el ancho de la columna
+	margin_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	
+	# Ajusta este valor para subir o bajar los botones (más alto = más arriba)
+	margin_container.add_theme_constant_override("margin_bottom", 12) 
+	
+	# 2. El CenterContainer (ahora heredará el ancho del MarginContainer)
+	var center_container = CenterContainer.new()
+	center_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	
+	# 3. El HBoxContainer para los botones
+	var hbox = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10) 
+	
+	# --- BOTÓN EDITAR ---
+	var btn_editar = Button.new()
+	btn_editar.text = "📝"
+	btn_editar.custom_minimum_size = Vector2(30, 30)
+	btn_editar.add_theme_font_size_override("font_size", 14)
+	btn_editar.pressed.connect(func(): _on_editar_pulsado(nombre_jugador))
+	
+	# --- BOTÓN BORRAR ---
+	var btn_borrar = Button.new()
+	btn_borrar.text = "❌"
+	btn_borrar.custom_minimum_size = Vector2(30, 30)
+	btn_borrar.add_theme_font_size_override("font_size", 14)
+	btn_borrar.pressed.connect(func(): _on_borrar_pulsado(nombre_jugador))
+	
+	# --- Construcción de la jerarquía ---
+	hbox.add_child(btn_editar)
+	hbox.add_child(btn_borrar)
+	center_container.add_child(hbox)
+	margin_container.add_child(center_container)
+	
+	# Añadimos todo al GridContainer
+	destino.add_child(margin_container)
+
+# --- FUNCIONES DE LOS BOTONES ---
+
+func _on_editar_pulsado(nombre: String):
+	print("Editar: " + nombre)
+
+func _on_borrar_pulsado(nombre: String):
+	# Usamos %s para insertar la variable 'nombre' dentro de la cadena SQL
+	# Importante: Las comillas simples deben envolver al %s
+	var borrarJugador = "DELETE FROM Jugador WHERE nombre = '%s';" % nombre
+	
+	Acciones.db.query("BEGIN TRANSACTION;")
+	Acciones.db.query(borrarJugador)
+	Acciones.db.query("COMMIT;")
+	
+	# Una vez borrado, refrescamos la tabla para que el jugador desaparezca visualmente
+	refrescarVistaActual()
