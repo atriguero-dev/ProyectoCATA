@@ -5,6 +5,8 @@ de modo que todos los botones accedan a la función establecida para su funciona
 # Imports
 extends Button
 
+@export var scriptHistorial: AsignacionHistorial
+
 """
 Funciones en las que se cambia de escena, cada función es un botón diferente
 y cada botón realiza una acción diferente, obteniendo del Script 'AccionBotones'
@@ -14,18 +16,18 @@ func salirDelJuego() -> void:
 	Acciones.salir()
 
 func prepararPartida() -> void:
-	Acciones.cambiarEscena(Acciones.escenas.get("PrepararPartida"))
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
 
 func comenzarPartida() -> void:
 	Acciones.proximaEscenaCarga = "Partida"
 	#Acciones.pararSonido()
-	Acciones.cambiarEscena(Acciones.escenas.get("PantallaDeCarga"))
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))
 
 func modificarConfiguracion() -> void:
-	Acciones.cambiarEscena(Acciones.escenas.get("Configuracion"))
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("Configuracion"))
 
 func mostrarHistorial() -> void:
-	Acciones.cambiarEscena(Acciones.escenas.get("Historial"))
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("Historial"))
 
 func aplicarConfiguracion() -> void:
 	Acciones.guardarConfiguracion()
@@ -68,3 +70,13 @@ func cambioRealizado() -> void:
 
 func pausarPartida() -> void:
 	Acciones.pausarPartida()
+
+func cambiarTablaHistorial() -> void:
+	scriptHistorial.cambiarTabla()
+
+func avanzarPagina() -> void:
+	if scriptHistorial.tablaActual == "HISTORIAL":
+		scriptHistorial.paginaSiguiente()
+
+func retrocederPagina() -> void:
+	scriptHistorial.paginaAnterior()

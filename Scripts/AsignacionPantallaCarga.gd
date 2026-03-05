@@ -36,7 +36,7 @@ func iniciarCarga() -> void:
 	espera = true
 	# 1. Determinar ruta (Simplificado con ternario)
 	var proxima = Acciones.proximaEscenaCarga
-	ruta = Acciones.escenas.get(proxima) if proxima && proxima != "" else Acciones.MenuPrincipal.resource_path
+	ruta = Acciones.ESCENAS.get(proxima) if proxima && proxima != "" else Acciones.MENUPRINCIPAL.resource_path
 	
 	# 2. Iniciar Guardado si procede
 	if Acciones.guardarPartida:

@@ -23,9 +23,9 @@ grow_vertical = 2
 
 [node name="BotonAplicarConfiguracion" type="Button" parent="." unique_id=967866071]
 layout_mode = 0
-offset_left = 459.0
+offset_left = 443.0
 offset_top = 513.0
-offset_right = 715.0
+offset_right = 699.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "Aplicar"
@@ -33,29 +33,29 @@ script = ExtResource("1_bg40f")
 
 [node name="BotonVolver" type="Button" parent="." unique_id=1431915530]
 layout_mode = 0
-offset_left = 30.0
-offset_top = 22.0
-offset_right = 286.0
-offset_bottom = 127.0
+offset_left = 35.0
+offset_top = 25.0
+offset_right = 93.0
+offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
-text = "Volver"
+text = "⮌"
 script = ExtResource("1_bg40f")
 
 [node name="TextoSonidoEfectos" type="Label" parent="." unique_id=1786028181]
 layout_mode = 0
-offset_left = 438.0
-offset_top = 349.0
-offset_right = 741.0
-offset_bottom = 376.0
+offset_left = 424.0
+offset_top = 313.0
+offset_right = 727.0
+offset_bottom = 340.0
 text = "Volumen Efectos"
 horizontal_alignment = 1
 
 [node name="SonidoEfectos" type="HSlider" parent="." unique_id=2027033826]
 layout_mode = 0
-offset_left = 312.0
-offset_top = 369.0
-offset_right = 681.0
-offset_bottom = 394.0
+offset_left = 293.0
+offset_top = 333.0
+offset_right = 662.0
+offset_bottom = 358.0
 scale = Vector2(1.5, 1.5)
 min_value = 0.001
 max_value = 1.0
@@ -65,19 +65,19 @@ script = ExtResource("2_votgj")
 
 [node name="TextoSonidoMusica" type="Label" parent="." unique_id=166525208]
 layout_mode = 0
-offset_left = 433.0
-offset_top = 273.0
-offset_right = 736.0
-offset_bottom = 300.0
+offset_left = 424.0
+offset_top = 237.0
+offset_right = 727.0
+offset_bottom = 264.0
 text = "Volumen Musica"
 horizontal_alignment = 1
 
 [node name="SonidoMusica" type="HSlider" parent="." unique_id=1634968977]
 layout_mode = 0
-offset_left = 312.0
-offset_top = 293.0
-offset_right = 681.0
-offset_bottom = 318.0
+offset_left = 293.0
+offset_top = 257.0
+offset_right = 662.0
+offset_bottom = 282.0
 scale = Vector2(1.5, 1.5)
 min_value = 0.001
 max_value = 1.0
@@ -87,19 +87,19 @@ script = ExtResource("2_votgj")
 
 [node name="TextoSonidoGeneral" type="Label" parent="." unique_id=1313264074]
 layout_mode = 0
-offset_left = 434.0
-offset_top = 191.0
-offset_right = 737.0
-offset_bottom = 218.0
+offset_left = 424.0
+offset_top = 155.0
+offset_right = 727.0
+offset_bottom = 182.0
 text = "Volumen General"
 horizontal_alignment = 1
 
 [node name="SonidoGeneral" type="HSlider" parent="." unique_id=424272913]
 layout_mode = 0
-offset_left = 310.0
-offset_top = 211.0
-offset_right = 679.0
-offset_bottom = 236.0
+offset_left = 291.0
+offset_top = 175.0
+offset_right = 660.0
+offset_bottom = 200.0
 scale = Vector2(1.5, 1.5)
 min_value = 0.001
 max_value = 1.0
@@ -110,9 +110,9 @@ script = ExtResource("2_votgj")
 [node name="SelectorFPS" type="OptionButton" parent="." unique_id=840956948]
 layout_mode = 0
 offset_left = 790.0
-offset_top = 456.0
+offset_top = 435.0
 offset_right = 990.0
-offset_bottom = 487.0
+offset_bottom = 466.0
 item_count = 5
 popup/item_0/text = "60 FPS"
 popup/item_0/id = 2
@@ -128,10 +128,10 @@ script = ExtResource("3_n1rop")
 
 [node name="SelectorResoluciones" type="OptionButton" parent="." unique_id=1856279218]
 layout_mode = 0
-offset_left = 161.0
-offset_top = 460.0
-offset_right = 361.0
-offset_bottom = 491.0
+offset_left = 162.0
+offset_top = 435.0
+offset_right = 362.0
+offset_bottom = 466.0
 item_count = 3
 popup/item_0/text = "1280x720"
 popup/item_0/id = 0
@@ -210,6 +210,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Volver y cancelar"
 script = ExtResource("1_bg40f")
+
+[node name="Label" type="Label" parent="." unique_id=674495543]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -132.0
+offset_right = 132.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 32
+text = "CONFIGURACION"
+horizontal_alignment = 1
+vertical_alignment = 2
 
 [connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="aplicarConfiguracion"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]

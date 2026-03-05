@@ -3,10 +3,10 @@ extends Node
 
 # --- Constantes ---
 # Escena del menú cargada en memoria para acceso rápido
-const MenuPrincipal = preload("res://Escenas/MenuPrincipal.tscn")
+const MENUPRINCIPAL = preload("res://Escenas/MenuPrincipal.tscn")
 
 # Diccionario que centraliza las rutas de todas las escenas del proyecto
-const escenas: Dictionary = {
+const ESCENAS: Dictionary = {
 	"Partida" : "res://Escenas/Partida.tscn",
 	"PrepararPartida" : "res://Escenas/PrepararPartida.tscn",
 	"Configuracion" : "res://Escenas/Configuracion.tscn",
@@ -15,20 +15,20 @@ const escenas: Dictionary = {
 }
 
 # Diccionario para gestionar las rutas de los archivos de audio
-const musicas: Dictionary = {
+const MUSICAS: Dictionary = {
 	"MusicaInicio" : "res://Sonidos/Musica/MusicaPrueba.mp3",
 	"MusicaPartida" : "res://Sonidos/Musica/MusicaPrueba.mp3"
 }
 
 # Opciones de resolución disponibles para el usuario
-const resoluciones: Dictionary = {
+const RESOLUCIONES: Dictionary = {
 	0 : Vector2i(1280, 720),
 	1 : Vector2i(1920, 1080),
 	2 : Vector2i(2560, 1440)
 }
 
 # Opciones de límite de FPS (0 suele significar sin límite en Godot)
-const fotogramasSegundo: Dictionary = {
+const FOTOGRAMASSEGUNDO: Dictionary = {
 	0 : 60, 
 	1 : 120, 
 	2 : 180, 
@@ -67,25 +67,26 @@ func _ready() -> void:
 	obtenerConfiguracion()
 	configurarBaseDeDatos()
 	
+	pruebaBD()
+	
 	centrarVentana()
 
-#func pruebaBD() -> void:
+func pruebaBD() -> void:
 	"""
 	insercion en base de datos
 	"""
-	#db.query("BEGIN TRANSACTION;")
-	#
-	#db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Tester Pro');")
-#
+	db.query("BEGIN TRANSACTION")
+	
+	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Tester Pro')")
+
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
-	#var sql_insert = """
-		#INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		#VALUES ('Tester Pro', 'Guerrero', 99999, '01:20:15', '2024-05-22');
-	#"""
-	#db.query(sql_insert)
-	#
-	#db.query("COMMIT;")
+	var sql_insert = """
+		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
+		VALUES ('Tester Pro', 'Guerrero', 99999, '01:20:15', '2024-05-22')
+	"""
+	db.query(sql_insert)
+	db.query("COMMIT")
 	
 	"""
 	borrado de jugador
@@ -98,12 +99,12 @@ func _ready() -> void:
 func cambiarEscena(escena) -> void:
 	# DETECTAR SI VAMOS A LA PANTALLA DE CARGA:
 	# Si la escena destino es la pantalla de carga, paramos la música.
-	if (escena == escenas.get("PantallaDeCarga")):
+	if (escena == ESCENAS.get("PantallaDeCarga")):
 		pararSonido()
 
 	# Cambio de música si se entra a la fase de juego (tu lógica original)
-	if (get_tree().current_scene.scene_file_path == escenas.get("Partida") && escena != escenas.get("PantallaDeCarga") && escena != escenas.get("Configuracion")):
-		aplicarMusica(musicas.get("MusicaPartida"))
+	if (get_tree().current_scene.scene_file_path == ESCENAS.get("Partida") && escena != ESCENAS.get("PantallaDeCarga") && escena != ESCENAS.get("Configuracion")):
+		aplicarMusica(MUSICAS.get("MusicaPartida"))
 		reproducirSonido()
 	
 	root = get_tree().root
@@ -120,16 +121,16 @@ func configurarBaseDeDatos() -> void:
 	
 	if(db.open_db()):
 		# Activa algunas funciones de sesion
-		db.query("PRAGMA foreign_keys = ON;")
-		db.query("PRAGMA journal_mode = WAL;")
-		db.query("PRAGMA synchronous = NORMAL;")
+		db.query("PRAGMA foreign_keys = ON")
+		db.query("PRAGMA journal_mode = WAL")
+		db.query("PRAGMA synchronous = NORMAL")
 		
 		# Tabla Jugador
 		var sqlJugador = """
 			CREATE TABLE IF NOT EXISTS Jugador (
 			idJugador INTEGER PRIMARY KEY AUTOINCREMENT,
 			nombre TEXT NOT NULL UNIQUE
-			);
+			)
 			"""
 		db.query(sqlJugador)
 
@@ -143,15 +144,15 @@ func configurarBaseDeDatos() -> void:
 			duracion TEXT,
 			fecha TEXT,
 			FOREIGN KEY (nombreJugador) REFERENCES Jugador(nombre) ON DELETE CASCADE
-			);
+			)
 			"""
 		db.query(sqlHistorial)
 
 # Gestiona el flujo hacia atrás o hacia la pantalla de carga desde la partida
 func comprobarEscenaAnterior() -> void:
-	if (get_tree().current_scene.scene_file_path != escenas.get("Partida")):
+	if (get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
 		# Lógica específica para salir de configuración con o sin guardar cambios
-		if(get_tree().current_scene.scene_file_path == escenas.get("Configuracion")):
+		if(get_tree().current_scene.scene_file_path == ESCENAS.get("Configuracion")):
 			if(cambiosPendientes):
 				var confirmarAjustes = get_tree().current_scene.get_node("ConfirmarAjustes")
 				if(confirmarAjustes.visible):
@@ -167,7 +168,7 @@ func comprobarEscenaAnterior() -> void:
 	else:
 		# Si salimos de partida, se prepara la vuelta al menú vía pantalla de carga
 		proximaEscenaCarga = "" 
-		cambiarEscena(escenas.get("PantallaDeCarga"))
+		cambiarEscena(ESCENAS.get("PantallaDeCarga"))
 
 # Libera la escena actual y restaura la que estaba previamente en el root
 func volverEscenaAnterior() -> void:
@@ -181,7 +182,7 @@ func volverEscenaAnterior() -> void:
 # Limpia estados y carga el menú principal directamente
 func volverMenuPrincipal() -> void:
 	proximaEscenaCarga = ""
-	get_tree().change_scene_to_packed(MenuPrincipal)
+	get_tree().change_scene_to_packed(MENUPRINCIPAL)
 	reproducirSonido()
 	get_tree().paused = false # Asegura que el juego no quede pausado en el menú
 
@@ -193,7 +194,7 @@ func salir() -> void:
 func _notification(what: int) -> void:
 	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
 		guardarConfiguracion() # Guarda antes de salir
-		if(!db.query("PRAGMA get_autocommit;")):	
+		if(!db.query("PRAGMA get_autocommit;")):
 			db.query("COMMIT;")
 		db.close_db()
 		get_tree().quit()
@@ -201,14 +202,14 @@ func _notification(what: int) -> void:
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if(get_tree().current_scene.scene_file_path != escenas.get("Partida")):
+		if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
 			comprobarEscenaAnterior()
 		else:
 			pausarPartida()
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
-	if(get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+	if(get_tree().current_scene.scene_file_path == ESCENAS.get("Partida")):
 		var menuPausa = get_tree().current_scene.get_node_or_null("MenuPausa")
 		if(menuPausa.visible):
 			menuPausa.hide()
@@ -219,7 +220,7 @@ func pausarPartida() -> void:
 
 # Alterna el estado de pausa del motor (SceneTree)
 func juegoPausado() -> void:
-	if(get_tree().current_scene && get_tree().current_scene.scene_file_path == escenas.get("Partida")):
+	if(get_tree().current_scene && get_tree().current_scene.scene_file_path == ESCENAS.get("Partida")):
 		get_tree().paused = !get_tree().paused
 	else:
 		get_tree().paused = false
@@ -257,12 +258,12 @@ func obtenerConfiguracion() -> void:
 
 # Cambia temporalmente la resolución elegida
 func resolucionPersonalizada(index: int) -> void:
-	resolucion = resoluciones[index]
+	resolucion = RESOLUCIONES[index]
 	existenCambios()
 
 # Cambia temporalmente los FPS elegidos
 func fpsPersonalizados(index: int) -> void:
-	fps = fotogramasSegundo[index]
+	fps = FOTOGRAMASSEGUNDO[index]
 	existenCambios()
 
 # Verifica si los ajustes seleccionados difieren de los aplicados actualmente
@@ -355,7 +356,7 @@ func generarReproductor() -> void:
 	add_child(reproductorMusica)
 	reproductorMusica.bus = "Musica"
 	reproductorMusica.process_mode = Node.PROCESS_MODE_ALWAYS
-	aplicarMusica(musicas.get("MusicaInicio"))
+	aplicarMusica(MUSICAS.get("MusicaInicio"))
 
 # Carga un archivo de sonido en el reproductor
 func aplicarMusica(musica) -> void:
