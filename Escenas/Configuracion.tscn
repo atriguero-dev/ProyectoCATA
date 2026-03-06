@@ -12,6 +12,18 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sahlx"]
+bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3854925, 0.3854925, 0.38549235, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
 [node name="Configuracion" type="Control" unique_id=1278511690]
 process_mode = 3
 layout_mode = 3
@@ -141,6 +153,20 @@ popup/item_2/text = "2560x1440"
 popup/item_2/id = 2
 script = ExtResource("3_n1rop")
 
+[node name="Label" type="Label" parent="." unique_id=674495543]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -133.0
+offset_right = 133.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 32
+text = "CONFIGURACIÓN"
+horizontal_alignment = 1
+vertical_alignment = 2
+
 [node name="ConfirmarAjustes" type="CanvasLayer" parent="." unique_id=897417873]
 visible = false
 
@@ -199,31 +225,35 @@ offset_bottom = 271.0
 theme_override_constants/separation = 25
 alignment = 1
 
-[node name="Button" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=883379243]
+[node name="Aplicar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=883379243]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Volver y aplicar"
 script = ExtResource("1_bg40f")
 
-[node name="Button2" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=674928397]
+[node name="Cancelar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=674928397]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Volver y cancelar"
 script = ExtResource("1_bg40f")
 
-[node name="Label" type="Label" parent="." unique_id=674495543]
+[node name="ToastLabel" type="Label" parent="." unique_id=1932254712]
+visible = false
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 7
 anchor_left = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-offset_left = -132.0
-offset_right = 132.0
-offset_bottom = 90.0
+anchor_bottom = 1.0
+offset_left = -162.5
+offset_top = -203.0
+offset_right = 162.5
+offset_bottom = -162.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 32
-text = "CONFIGURACION"
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_sahlx")
 horizontal_alignment = 1
-vertical_alignment = 2
+vertical_alignment = 1
 
 [connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="aplicarConfiguracion"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
@@ -232,5 +262,5 @@ vertical_alignment = 2
 [connection signal="value_changed" from="SonidoGeneral" to="SonidoGeneral" method="valorGeneralCambiado"]
 [connection signal="item_selected" from="SelectorFPS" to="SelectorFPS" method="obtenerNuevoValorFotogramaSegundo"]
 [connection signal="item_selected" from="SelectorResoluciones" to="SelectorResoluciones" method="obtenerNuevoValorResolucion"]
-[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Button" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Button" method="confirmarAplicarAjustes"]
-[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Button2" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Button2" method="rechazarAplicarAjustes"]
+[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="confirmarAplicarAjustes"]
+[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="rechazarAplicarAjustes"]

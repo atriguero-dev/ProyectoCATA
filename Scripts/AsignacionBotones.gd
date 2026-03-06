@@ -6,6 +6,7 @@ de modo que todos los botones accedan a la función establecida para su funciona
 extends Button
 
 @export var scriptHistorial: AsignacionHistorial
+var aplicarConf: bool = true
 
 """
 Funciones en las que se cambia de escena, cada función es un botón diferente
@@ -30,8 +31,12 @@ func mostrarHistorial() -> void:
 	Acciones.cambiarEscena(Acciones.ESCENAS.get("Historial"))
 
 func aplicarConfiguracion() -> void:
-	Acciones.guardarConfiguracion()
-	Acciones.centrarVentana()
+	if(Acciones.cambiosPendientes):
+		Acciones.guardarConfiguracion()
+		Acciones.centrarVentana()
+		Acciones.mostrarMensajeTemporal("Configuración aplicada correctamente")
+	else:
+		Acciones.mostrarMensajeTemporal("No hay cambios que aplicar")
 
 """
 Función que comprueba la accion a realizar antes de volver a una escena anterior exceptuando salir guardando que 
@@ -56,17 +61,32 @@ func salirSinGuardar() -> void:
 	Acciones.comprobarEscenaAnterior()
 
 func confirmarAplicarAjustes() -> void:
+	if(!aplicarConf):
+		aplicarConf = true
+	
 	Acciones.guardarConfiguracion()
 	Acciones.centrarVentana()
 	cambioRealizado()
 
 func rechazarAplicarAjustes() -> void:
+	if(aplicarConf):
+		aplicarConf = false
+	
 	Acciones.cancelarAjustesPersonalizados()
 	cambioRealizado()
 
 func cambioRealizado() -> void:
+	var mensaje
+	
+	if(aplicarConf):
+		mensaje = "Configuración aplicada correctamente"
+	else:
+		mensaje = "No se han aplicado los cambios"
+	
+	Acciones.ventanaConfirmacion = false
 	get_tree().current_scene.get_node("ConfirmarAjustes").hide()
 	Acciones.comprobarEscenaAnterior()
+	Acciones.mostrarMensajeTemporal(mensaje)
 
 func pausarPartida() -> void:
 	Acciones.pausarPartida()
@@ -80,3 +100,15 @@ func avanzarPagina() -> void:
 
 func retrocederPagina() -> void:
 	scriptHistorial.paginaAnterior()
+
+func aceptarCambioNombre() -> void:
+	scriptHistorial.aplicarNombre()
+
+func cancelarCambioNombre() -> void:
+	scriptHistorial.cancelarCambioNombre()
+
+func aceptarBorrarJugador() -> void:
+	scriptHistorial.aceptarBorrado()
+
+func cancelarBorrarJugador() -> void:
+	scriptHistorial.cancelarBorrado()

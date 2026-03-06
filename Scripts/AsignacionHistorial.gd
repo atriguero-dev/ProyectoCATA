@@ -10,6 +10,10 @@ class_name AsignacionHistorial
 @onready var tituloTabla = $"../TituloTabla"
 @onready var botonSiguiente = $"../PaginaSiguiente"
 @onready var botonAnterior = $"../PaginaAnterior"
+@onready var nombreNuevo = $"../ConfirmarNombre/ColorRect/Panel/NuevoNombre"
+@onready var panelNuevoNombre = $"../ConfirmarNombre"
+@onready var mensajeTemporal = $"../ToastLabel"
+@onready var panelConfirmarBorrado = $"../ConfirmarBorrado"
 
 const CABECERAS_HISTORIAL = ["JUGADOR", "PERSONAJE", "PUNTUACIÓN", "DURACIÓN", "FECHA"]
 const CABECERAS_JUGADOR = ["JUGADOR", "ACCIONES"]
@@ -20,6 +24,9 @@ var filasPagina: int = 9
 var totalRegistros: int = 0
 
 var tablaActual = "HISTORIAL"
+
+var nombreEditar
+var nombreBorrar
 
 func _ready() -> void:
 	panelJugador.hide()
@@ -73,6 +80,7 @@ func actualizarTablaHistorial() -> void:
 	obtenerTotalRegistros("Historial")
 	textoNadaMostrar.hide()
 	limpiarTablas()
+	# Nos aseguramos de que el botón y título se actualicen antes de mirar los datos
 	botonCambioTabla.text = "JUGADORES"
 	tituloTabla.text = "Historial"
 	agregarCabeceraHistorial()
@@ -94,6 +102,10 @@ func agregarDatosHistorial() -> void:
 	var query = "SELECT nombreJugador, personajeUtilizado, puntuacion, duracion, fecha FROM Historial LIMIT %d OFFSET %d;" % [filasPagina, salto]
 	Acciones.db.query(query)
 	var datos = Acciones.db.query_result
+	
+	# El botón y el título deben actualizarse SIEMPRE
+	botonCambioTabla.text = "JUGADORES"
+	tituloTabla.text = "Historial"
 	
 	if(!datos or datos.size() == 0):
 		textoNadaMostrar.show()
@@ -132,19 +144,30 @@ func agregarDatosJugador() -> void:
 
 func cambiarTabla() -> void:
 	paginaActual = 0 
-	if (panelHistorial.visible):
+	limpiarTablas() # Limpiamos siempre al inicio del cambio
+	
+	if (panelHistorial.visible or tablaActual == "HISTORIAL"):
+		# Cambiando a vista JUGADORES
 		tablaActual = "JUGADORES"
 		panelHistorial.hide()
 		obtenerTotalRegistros("Jugador")
-		limpiarTablas()
+		
+		# Actualización visual garantizada aunque no haya registros
 		botonCambioTabla.text = "HISTORIAL"
 		tituloTabla.text = "Jugadores"
+		
 		agregarCabeceraJugador()
 		agregarDatosJugador()
 		comprobarBotones()
 	else:
+		# Cambiando a vista HISTORIAL
 		tablaActual = "HISTORIAL"
 		panelJugador.hide()
+		
+		# Actualización visual garantizada aunque no haya registros
+		botonCambioTabla.text = "JUGADORES"
+		tituloTabla.text = "Historial"
+		
 		actualizarTablaHistorial()
 		comprobarBotones()
 
@@ -244,16 +267,57 @@ func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 # --- FUNCIONES DE LOS BOTONES ---
 
 func _on_editar_pulsado(nombre: String):
-	print("Editar: " + nombre)
+	if(nombre.to_lower() != "invitado"):
+		Acciones.ventanaConfirmacion = true
+		nombreEditar = nombre
+		panelNuevoNombre.show()
+	else:
+		Acciones.mostrarMensajeTemporal("No es posible editar este jugador")
 
 func _on_borrar_pulsado(nombre: String):
-	# Usamos %s para insertar la variable 'nombre' dentro de la cadena SQL
-	# Importante: Las comillas simples deben envolver al %s
-	var borrarJugador = "DELETE FROM Jugador WHERE nombre = '%s';" % nombre
-	
+	if(nombre.to_lower() != "invitado"):
+		nombreBorrar = nombre
+		panelConfirmarBorrado.show()
+		Acciones.ventanaConfirmacion = true
+	else:
+		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador")
+
+func aplicarNombre() -> void:
+	if(nombreNuevo.text.to_lower() != "invitado"):
+		var actualizarJugador = "UPDATE Jugador SET nombre = '%s' WHERE nombre = '%s';" %[nombreNuevo.text, nombreEditar]
+		Acciones.db.query("BEGIN TRANSACTION;")
+		Acciones.db.query(actualizarJugador)
+		Acciones.db.query("COMMIT;")
+		nombreEditar = null
+		nombreNuevo.text = ""
+		refrescarVistaActual()
+		panelNuevoNombre.hide()
+		Acciones.mostrarMensajeTemporal("Nombre del jugador actualizado correctamente")
+	else:
+		Acciones.mostrarMensajeTemporal("El nombre que desea utilizar no está permitido")
+
+func cancelarCambioNombre() -> void:
+	nombreEditar = null
+	nombreNuevo.text = ""
+	panelNuevoNombre.hide()
+	Acciones.ventanaConfirmacion = false
+	Acciones.mostrarMensajeTemporal("Cambio de nombre cancelado")
+
+func aceptarBorrado() -> void:
+	var borrarJugador = "DELETE FROM Jugador WHERE nombre = '%s';" % nombreBorrar
+		
 	Acciones.db.query("BEGIN TRANSACTION;")
 	Acciones.db.query(borrarJugador)
 	Acciones.db.query("COMMIT;")
 	
 	# Una vez borrado, refrescamos la tabla para que el jugador desaparezca visualmente
 	refrescarVistaActual()
+	nombreBorrar = null
+	panelConfirmarBorrado.hide()
+	Acciones.mostrarMensajeTemporal("Jugador borrado correctamente")
+
+func cancelarBorrado() -> void:
+	nombreBorrar = null
+	panelConfirmarBorrado.hide()
+	Acciones.ventanaConfirmacion = false
+	Acciones.mostrarMensajeTemporal("Borrado del jugador cancelado")

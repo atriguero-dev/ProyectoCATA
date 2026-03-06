@@ -16,8 +16,8 @@ const ESCENAS: Dictionary = {
 
 # Diccionario para gestionar las rutas de los archivos de audio
 const MUSICAS: Dictionary = {
-	"MusicaInicio" : "res://Sonidos/Musica/MusicaPrueba.mp3",
-	"MusicaPartida" : "res://Sonidos/Musica/MusicaPrueba.mp3"
+	"MusicaInicio" : "res://Sonidos/Musica/MusicaInicio.mp3",
+	"MusicaPartida" : "res://Sonidos/Musica/MusicaInicio.mp3"
 }
 
 # Opciones de resolución disponibles para el usuario
@@ -52,6 +52,7 @@ var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
 var proximaEscenaCarga: String = "" # Clave de la escena que debe cargar la pantalla de carga
 var guardarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/terminó
+var ventanaConfirmacion: bool = false
 var rutaBase: String
 var archivoConfiguracion
 var carpetaDatos
@@ -77,13 +78,13 @@ func pruebaBD() -> void:
 	"""
 	db.query("BEGIN TRANSACTION")
 	
-	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Tester Pro')")
+	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Test')")
 
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
 	var sql_insert = """
 		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('Tester Pro', 'Guerrero', 99999, '01:20:15', '2024-05-22')
+		VALUES ('Test', 'Guerrero', 99999, '01:20:15', '2024-05-22')
 	"""
 	db.query(sql_insert)
 	db.query("COMMIT")
@@ -150,9 +151,11 @@ func comprobarEscenaAnterior() -> void:
 				var confirmarAjustes = get_tree().current_scene.get_node("ConfirmarAjustes")
 				if(confirmarAjustes.visible):
 					cancelarAjustesPersonalizados()
+					ventanaConfirmacion = false
 					confirmarAjustes.hide()
 					volverEscenaAnterior()
 				else:
+					ventanaConfirmacion = true
 					confirmarAjustes.show()
 			else:
 				volverEscenaAnterior()
@@ -195,10 +198,11 @@ func _notification(what: int) -> void:
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
-			comprobarEscenaAnterior()
-		else:
-			pausarPartida()
+		if(!ventanaConfirmacion):
+			if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
+				comprobarEscenaAnterior()
+			else:
+				pausarPartida()
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
@@ -370,3 +374,17 @@ func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
 	# Convierte el valor a decibelios
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))
 	guardarConfiguracion()
+
+func mostrarMensajeTemporal(mensaje: String) -> void:
+	var mensajeTemporal = get_tree().current_scene.get_node("ToastLabel")
+	
+	if(!mensajeTemporal.visible):
+		mensajeTemporal.text = mensaje
+		mensajeTemporal.show()
+
+		var tween = create_tween()
+		mensajeTemporal.modulate.a = 0
+		tween.tween_property(mensajeTemporal, "modulate:a", 1.0, 0.2)
+		tween.tween_interval(1.25)
+		tween.tween_property(mensajeTemporal, "modulate:a", 0.0, 0.5)
+		tween.tween_callback(mensajeTemporal.hide)

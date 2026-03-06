@@ -10,6 +10,34 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hja2"]
+bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q4rtn"]
+bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3854925, 0.3854925, 0.38549235, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dbuwy"]
+bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 2
+
 [node name="Historial" type="Control" unique_id=30989175]
 layout_mode = 3
 anchors_preset = 15
@@ -124,9 +152,9 @@ vertical_alignment = 2
 
 [node name="PaginaAnterior" type="Button" parent="." unique_id=196781343 node_paths=PackedStringArray("scriptHistorial")]
 layout_mode = 0
-offset_left = 826.0
+offset_left = 866.0
 offset_top = 565.0
-offset_right = 901.0
+offset_right = 941.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "⬅"
@@ -135,16 +163,179 @@ scriptHistorial = NodePath("../Historial")
 
 [node name="PaginaSiguiente" type="Button" parent="." unique_id=2121035639 node_paths=PackedStringArray("scriptHistorial")]
 layout_mode = 0
-offset_left = 926.0
+offset_left = 966.0
 offset_top = 565.0
-offset_right = 1001.0
+offset_right = 1041.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "⮕"
 script = ExtResource("1_81l5h")
 scriptHistorial = NodePath("../Historial")
 
+[node name="ConfirmarNombre" type="CanvasLayer" parent="." unique_id=1691709767]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="ConfirmarNombre" unique_id=906596209]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.11764706)
+
+[node name="Panel" type="Panel" parent="ConfirmarNombre/ColorRect" unique_id=1645244398]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -265.0
+offset_top = -152.0
+offset_right = 298.0
+offset_bottom = 156.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_0hja2")
+
+[node name="Label" type="Label" parent="ConfirmarNombre/ColorRect/Panel" unique_id=376801232]
+layout_mode = 0
+offset_left = 174.0
+offset_top = 26.0
+offset_right = 395.0
+offset_bottom = 72.0
+theme_override_font_sizes/font_size = 24
+text = "Cambio de nombre"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NuevoNombre" type="LineEdit" parent="ConfirmarNombre/ColorRect/Panel" unique_id=1430242353]
+layout_mode = 0
+offset_left = 171.0
+offset_top = 121.0
+offset_right = 406.0
+offset_bottom = 152.0
+placeholder_text = "Introduzca un nombre..."
+max_length = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ConfirmarNombre/ColorRect/Panel" unique_id=55754622]
+layout_mode = 0
+offset_left = 103.5
+offset_top = 212.0
+offset_right = 469.5
+offset_bottom = 271.0
+theme_override_constants/separation = 25
+alignment = 1
+
+[node name="Aceptar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=695423009 node_paths=PackedStringArray("scriptHistorial")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Aceptar"
+script = ExtResource("1_81l5h")
+scriptHistorial = NodePath("../../../../../Historial")
+
+[node name="Cancelar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=1880959855 node_paths=PackedStringArray("scriptHistorial")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancelar"
+script = ExtResource("1_81l5h")
+scriptHistorial = NodePath("../../../../../Historial")
+
+[node name="ToastLabel" type="Label" parent="." unique_id=1601139469]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -215.0
+offset_top = -83.0
+offset_right = 215.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_q4rtn")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfirmarBorrado" type="CanvasLayer" parent="." unique_id=1428322138]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="ConfirmarBorrado" unique_id=1870431164]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.11764706)
+
+[node name="Panel" type="Panel" parent="ConfirmarBorrado/ColorRect" unique_id=1368719634]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -265.0
+offset_top = -152.0
+offset_right = 298.0
+offset_bottom = 156.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dbuwy")
+
+[node name="Label" type="Label" parent="ConfirmarBorrado/ColorRect/Panel" unique_id=592485691]
+layout_mode = 0
+offset_left = 175.0
+offset_top = 12.0
+offset_right = 391.0
+offset_bottom = 58.0
+theme_override_font_sizes/font_size = 24
+text = "Antes de continuar..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="ConfirmarBorrado/ColorRect/Panel" unique_id=1008178990]
+layout_mode = 0
+offset_left = 106.0
+offset_top = 69.0
+offset_right = 463.0
+offset_bottom = 187.0
+theme_override_font_sizes/font_size = 23
+text = "¿Está seguro que quiere borrar el jugador seleccionado?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ConfirmarBorrado/ColorRect/Panel" unique_id=1868250158]
+layout_mode = 0
+offset_left = 103.5
+offset_top = 212.0
+offset_right = 469.5
+offset_bottom = 271.0
+theme_override_constants/separation = 25
+alignment = 1
+
+[node name="Aceptar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=266969103 node_paths=PackedStringArray("scriptHistorial")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Aceptar"
+script = ExtResource("1_81l5h")
+scriptHistorial = NodePath("../../../../../Historial")
+
+[node name="Cancelar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=801010054 node_paths=PackedStringArray("scriptHistorial")]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancelar"
+script = ExtResource("1_81l5h")
+scriptHistorial = NodePath("../../../../../Historial")
+
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
 [connection signal="pressed" from="CambioTabla" to="CambioTabla" method="cambiarTablaHistorial"]
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="retrocederPagina"]
 [connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
+[connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]
+[connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarCambioNombre"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarBorrarJugador"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarBorrarJugador"]
