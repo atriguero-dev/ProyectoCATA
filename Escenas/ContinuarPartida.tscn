@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://ck4ner8mb87q"]
+
+[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_b4fyx"]
+
+[node name="ContinuarPartida" type="Control" unique_id=1847783813]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BotonVolver" type="Button" parent="." unique_id=914976312]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 25.0
+offset_right = 93.0
+offset_bottom = 78.0
+theme_override_font_sizes/font_size = 32
+text = "↩"
+script = ExtResource("1_b4fyx")
+
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]

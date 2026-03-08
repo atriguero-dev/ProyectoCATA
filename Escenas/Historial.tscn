@@ -74,12 +74,12 @@ layout_mode = 2
 
 [node name="BotonVolver" type="Button" parent="." unique_id=1243282593]
 layout_mode = 0
-offset_left = 52.0
-offset_top = 39.0
-offset_right = 110.0
-offset_bottom = 92.0
+offset_left = 35.0
+offset_top = 25.0
+offset_right = 93.0
+offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
-text = "⮌"
+text = "↩"
 script = ExtResource("1_81l5h")
 
 [node name="Historial" type="PanelContainer" parent="." unique_id=578661120]
@@ -216,7 +216,7 @@ offset_top = 121.0
 offset_right = 406.0
 offset_bottom = 152.0
 placeholder_text = "Introduzca un nombre..."
-max_length = 20
+max_length = 15
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ConfirmarNombre/ColorRect/Panel" unique_id=55754622]
 layout_mode = 0

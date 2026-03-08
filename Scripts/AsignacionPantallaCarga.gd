@@ -53,7 +53,8 @@ func iniciarCarga() -> void:
 
 	# 3. Iniciar carga y visuales
 	ResourceLoader.load_threaded_request(ruta)
-	if videoCarga: videoCarga.play()
+	if (videoCarga): 
+		videoCarga.play()
 	
 	set_process(false)
 	await get_tree().create_timer(1.0).timeout

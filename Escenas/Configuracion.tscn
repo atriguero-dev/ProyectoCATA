@@ -50,7 +50,7 @@ offset_top = 25.0
 offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
-text = "⮌"
+text = "↩"
 script = ExtResource("1_bg40f")
 
 [node name="TextoSonidoEfectos" type="Label" parent="." unique_id=1786028181]

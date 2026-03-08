@@ -11,7 +11,8 @@ const ESCENAS: Dictionary = {
 	"PrepararPartida" : "res://Escenas/PrepararPartida.tscn",
 	"Configuracion" : "res://Escenas/Configuracion.tscn",
 	"Historial" : "res://Escenas/Historial.tscn",
-	"PantallaDeCarga": "res://Escenas/PantallaDeCarga.tscn"
+	"PantallaDeCarga": "res://Escenas/PantallaDeCarga.tscn",
+	"ContinuarPartida": "res://Escenas/ContinuarPartida.tscn"
 }
 
 # Diccionario para gestionar las rutas de los archivos de audio
@@ -55,6 +56,7 @@ var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/ter
 var ventanaConfirmacion: bool = false
 var rutaBase: String
 var archivoConfiguracion
+var archivoPartida
 var carpetaDatos
 var db
 
@@ -84,7 +86,7 @@ func pruebaBD() -> void:
 	## Al no mencionar idHistorial, SQLite lo genera solo
 	var sql_insert = """
 		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('Test', 'Guerrero', 99999, '01:20:15', '2024-05-22')
+		VALUES ('Test', 'Guerrero', 99999, '01:20:15', '2025-05-22')
 	"""
 	db.query(sql_insert)
 	db.query("COMMIT")
@@ -239,6 +241,7 @@ func obtenerConfiguracion() -> void:
 		DirAccess.make_dir_recursive_absolute(rutaFinal)
 	
 	archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
+	archivoPartida = rutaFinal.path_join("Partida.json")
 	
 	if(FileAccess.file_exists(archivoConfiguracion)):
 		var configuracionActual = JSON.parse_string(leerConfiguracion())

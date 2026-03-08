@@ -17,7 +17,10 @@ func salirDelJuego() -> void:
 	Acciones.salir()
 
 func prepararPartida() -> void:
-	Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+	if(!FileAccess.file_exists(Acciones.archivoPartida)):
+		Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+	else:
+		Acciones.cambiarEscena(Acciones.ESCENAS.get("ContinuarPartida"))
 
 func comenzarPartida() -> void:
 	Acciones.proximaEscenaCarga = "Partida"

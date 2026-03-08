@@ -28,6 +28,9 @@ var tablaActual = "HISTORIAL"
 var nombreEditar
 var nombreBorrar
 
+var columnaOrden: String = "FECHA" # Columna por la que se ordena
+var ordenAscendente: bool = false # true = ASC, false = DESC
+
 func _ready() -> void:
 	panelJugador.hide()
 	actualizarTablaHistorial()
@@ -35,24 +38,24 @@ func _ready() -> void:
 # --- LÓGICA DE NAVEGACIÓN ---
 
 func comprobarBotones() -> void:
-	if ((paginaActual + 1) * filasPagina >= totalRegistros):
+	if((paginaActual + 1) * filasPagina >= totalRegistros):
 		botonSiguiente.disabled = true
 	else:
 		botonSiguiente.disabled = false
 	
-	if (paginaActual <= 0):
+	if(paginaActual <= 0):
 		botonAnterior.disabled = true
 	else:
 		botonAnterior.disabled = false
 
 func paginaSiguiente() -> void:
-	if ((paginaActual + 1) * filasPagina < totalRegistros):
+	if((paginaActual + 1) * filasPagina < totalRegistros):
 		paginaActual += 1
 		refrescarVistaActual()
 		comprobarBotones()
 
 func paginaAnterior() -> void:
-	if (paginaActual > 0):
+	if(paginaActual > 0):
 		paginaActual -= 1
 		refrescarVistaActual()
 		comprobarBotones()
@@ -60,7 +63,7 @@ func paginaAnterior() -> void:
 		botonAnterior.disabled = true
 
 func refrescarVistaActual() -> void:
-	if (panelHistorial.visible):
+	if(tablaActual == "HISTORIAL"):
 		actualizarTablaHistorial()
 	else:
 		limpiarTablas()
@@ -71,7 +74,7 @@ func obtenerTotalRegistros(nombre_tabla: String) -> void:
 	var query = "SELECT COUNT(*) as total FROM %s;" % nombre_tabla
 	Acciones.db.query(query)
 	var res = Acciones.db.query_result
-	if (res):
+	if(res):
 		totalRegistros = res[0]["total"]
 
 # --- GESTIÓN DE TABLAS ---
@@ -99,7 +102,14 @@ func agregarCabeceraHistorial() -> void:
 
 func agregarDatosHistorial() -> void:
 	var salto = paginaActual * filasPagina
-	var query = "SELECT nombreJugador, personajeUtilizado, puntuacion, duracion, fecha FROM Historial LIMIT %d OFFSET %d;" % [filasPagina, salto]
+	var orden_sql = "ASC" if ordenAscendente else "DESC"
+	var columna_sql = columnaOrden if columnaOrden != "" else "fecha" # Fecha por defecto
+	
+	# Mapeo de nombres de cabecera a nombres de columna real en BD
+	var mapeo = {"JUGADOR": "nombreJugador", "PERSONAJE": "personajeUtilizado", "PUNTUACIÓN": "puntuacion", "DURACIÓN": "duracion", "FECHA": "fecha"}
+	var columna_real = mapeo.get(columna_sql, "fecha")
+
+	var query = "SELECT nombreJugador, personajeUtilizado, puntuacion, duracion, fecha FROM Historial ORDER BY %s %s LIMIT %d OFFSET %d;" % [columna_real, orden_sql, filasPagina, salto]
 	Acciones.db.query(query)
 	var datos = Acciones.db.query_result
 	
@@ -126,7 +136,10 @@ func agregarCabeceraJugador() -> void:
 
 func agregarDatosJugador() -> void:
 	var salto = paginaActual * filasPagina
-	var query = "SELECT nombre FROM Jugador LIMIT %d OFFSET %d;" % [filasPagina, salto]
+	var orden_sql = "ASC" if ordenAscendente else "DESC"
+	var columna_sql = "nombre" # En Jugadores solo ordenamos por nombre
+	
+	var query = "SELECT nombre FROM Jugador ORDER BY %s %s LIMIT %d OFFSET %d;" % [columna_sql, orden_sql, filasPagina, salto]
 	Acciones.db.query(query)
 	var datos = Acciones.db.query_result
 	
@@ -144,74 +157,99 @@ func agregarDatosJugador() -> void:
 
 func cambiarTabla() -> void:
 	paginaActual = 0 
-	limpiarTablas() # Limpiamos siempre al inicio del cambio
+	limpiarTablas()
 	
-	if (panelHistorial.visible or tablaActual == "HISTORIAL"):
-		# Cambiando a vista JUGADORES
+	if (tablaActual == "HISTORIAL"): 
+		# --- PASAR A VISTA JUGADORES ---
 		tablaActual = "JUGADORES"
-		panelHistorial.hide()
+		columnaOrden = "JUGADOR"
+		ordenAscendente = true
+		
+		panelHistorial.hide() # Ocultamos el panel actual por si acaso
 		obtenerTotalRegistros("Jugador")
 		
-		# Actualización visual garantizada aunque no haya registros
 		botonCambioTabla.text = "HISTORIAL"
 		tituloTabla.text = "Jugadores"
 		
 		agregarCabeceraJugador()
 		agregarDatosJugador()
-		comprobarBotones()
-	else:
-		# Cambiando a vista HISTORIAL
+	else: 
+		# --- PASAR A VISTA HISTORIAL ---
 		tablaActual = "HISTORIAL"
-		panelJugador.hide()
+		columnaOrden = "FECHA"
+		ordenAscendente = false
 		
-		# Actualización visual garantizada aunque no haya registros
+		panelJugador.hide() # Ocultamos el panel actual por si acaso
+		
 		botonCambioTabla.text = "JUGADORES"
 		tituloTabla.text = "Historial"
 		
 		actualizarTablaHistorial()
-		comprobarBotones()
+	
+	comprobarBotones()
 
 # --- FUNCIONES DE CREACIÓN ---
 
 func crearCeldaCabecera(texto: String, destino: GridContainer):
-	if (destino == tablaJugador):
-		var margin_container = MarginContainer.new()
-		margin_container.add_theme_constant_override("margin_left", 75)
+	var btn = Button.new()
+	var flecha = ""
+	
+	if(columnaOrden == texto):
+		flecha = " ▲" if ordenAscendente else " ▼"
+	
+	btn.text = texto + flecha
+	btn.custom_minimum_size.y = 75
+	btn.add_theme_color_override("font_color", Color.GOLD)
+	btn.add_theme_font_size_override("font_size", 18)
+	btn.flat = true
+	
+	if(destino == tablaJugador):
+		# Creamos un contenedor con ancho fijo para la columna JUGADOR
+		var contenedor_fijo = Control.new()
+		contenedor_fijo.custom_minimum_size = Vector2(250, 75) # <--- ANCHO FIJO AQUÍ
 		
-		var label = Label.new()
-		label.text = texto
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_color_override("font_color", Color.GOLD)
-		label.add_theme_font_size_override("font_size", 18)
-		label.custom_minimum_size.y = 75
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.position.x = 75 # El margen que querías
+		btn.custom_minimum_size.x = 175 # El resto del espacio para el botón
 		
-		margin_container.add_child(label)
-		destino.add_child(margin_container)
+		contenedor_fijo.add_child(btn)
+		destino.add_child(contenedor_fijo)
 	else:
-		var label = Label.new()
-		label.text = texto
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.custom_minimum_size.y = 75
-		label.add_theme_color_override("font_color", Color.GOLD)
-		label.add_theme_font_size_override("font_size", 18)
-		destino.add_child(label)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		destino.add_child(btn)
+	
+	btn.pressed.connect(func(): _on_columna_pulsada(texto))
+
+func _on_columna_pulsada(nombre_columna: String):
+	if(nombre_columna != "ACCIONES"):
+	
+		if(columnaOrden == nombre_columna):
+			ordenAscendente = !ordenAscendente # Alternar orden
+		else:
+			columnaOrden = nombre_columna
+			ordenAscendente = true # Resetear a ascendente al cambiar de columna
+	
+		paginaActual = 0 # Volver a la primera página al filtrar
+		refrescarVistaActual()
 
 func crearCeldaDato(texto: String, destino: GridContainer):
-	if (destino == tablaJugador):
-		var margin_container = MarginContainer.new()
-		margin_container.add_theme_constant_override("margin_left", 75)
+	if(destino == tablaJugador):
+		# Contenedor con el mismo ancho fijo que la cabecera
+		var contenedor_fijo = Control.new()
+		contenedor_fijo.custom_minimum_size = Vector2(250, 40) # <--- MISMO ANCHO AQUÍ
 		
 		var label = Label.new()
 		label.text = texto
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.custom_minimum_size.y = 40
 		label.add_theme_color_override("font_color", Color.WHITE)
-		label.custom_minimum_size.y = 40 # Subido un poco para alinear con botones
+		label.position.x = 75 # Mismo desplazamiento que el botón
+		label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		
-		margin_container.add_child(label)
-		destino.add_child(margin_container)
+		contenedor_fijo.add_child(label)
+		destino.add_child(contenedor_fijo)
 	else:
 		var label = Label.new()
 		label.text = texto
@@ -224,34 +262,32 @@ func crearCeldaDato(texto: String, destino: GridContainer):
 # --- FUNCIÓN CORREGIDA PARA CENTRADO PERFECTO DE ICONOS ---
 
 func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
-	# 1. Creamos el MarginContainer
-	var margin_container = MarginContainer.new()
+	# 1. Creamos un Control base con tamaño fijo para que la columna no baile
+	var celda_acciones = Control.new()
+	celda_acciones.custom_minimum_size = Vector2(200, 40) # Ancho fijo para la columna de botones
 	
-	# ESTA ES LA CLAVE: El margen debe expandirse para llenar el ancho de la columna
-	margin_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	
-	# Ajusta este valor para subir o bajar los botones (más alto = más arriba)
-	margin_container.add_theme_constant_override("margin_bottom", 12) 
-	
-	# 2. El CenterContainer (ahora heredará el ancho del MarginContainer)
+	# 2. El CenterContainer para que los botones estén siempre en medio de esos 200px
 	var center_container = CenterContainer.new()
-	center_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Hacemos que el CenterContainer ocupe todo el espacio de la celda
+	center_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	
 	# 3. El HBoxContainer para los botones
 	var hbox = HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 10) 
+	hbox.add_theme_constant_override("separation", 15) # Un poco más de espacio entre iconos
 	
 	# --- BOTÓN EDITAR ---
 	var btn_editar = Button.new()
 	btn_editar.text = "📝"
-	btn_editar.custom_minimum_size = Vector2(30, 30)
+	btn_editar.custom_minimum_size = Vector2(35, 35)
+	btn_editar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_editar.add_theme_font_size_override("font_size", 14)
 	btn_editar.pressed.connect(func(): _on_editar_pulsado(nombre_jugador))
 	
 	# --- BOTÓN BORRAR ---
 	var btn_borrar = Button.new()
 	btn_borrar.text = "❌"
-	btn_borrar.custom_minimum_size = Vector2(30, 30)
+	btn_borrar.custom_minimum_size = Vector2(35, 35)
+	btn_borrar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_borrar.add_theme_font_size_override("font_size", 14)
 	btn_borrar.pressed.connect(func(): _on_borrar_pulsado(nombre_jugador))
 	
@@ -259,10 +295,10 @@ func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 	hbox.add_child(btn_editar)
 	hbox.add_child(btn_borrar)
 	center_container.add_child(hbox)
-	margin_container.add_child(center_container)
+	celda_acciones.add_child(center_container)
 	
-	# Añadimos todo al GridContainer
-	destino.add_child(margin_container)
+	# Añadimos la celda al GridContainer
+	destino.add_child(celda_acciones)
 
 # --- FUNCIONES DE LOS BOTONES ---
 
