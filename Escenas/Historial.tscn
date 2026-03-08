@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_81l5h"]
 [ext_resource type="Script" uid="uid://dm4aoatt4kyak" path="res://Scripts/AsignacionHistorial.gd" id="2_xlrta"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcionHist.gd" id="3_0hja2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xlrta"]
 bg_color = Color(0.17283279, 0.17283261, 0.1728327, 1)
@@ -83,7 +84,6 @@ text = "↩"
 script = ExtResource("1_81l5h")
 
 [node name="Historial" type="PanelContainer" parent="." unique_id=578661120]
-visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -331,6 +331,39 @@ text = "Cancelar"
 script = ExtResource("1_81l5h")
 scriptHistorial = NodePath("../../../../../Historial")
 
+[node name="SelectorNombres" type="OptionButton" parent="." unique_id=1734426161 node_paths=PackedStringArray("scriptHistorial")]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 80.0
+offset_right = 437.0
+offset_bottom = 114.0
+script = ExtResource("3_0hja2")
+scriptHistorial = NodePath("../Historial")
+
+[node name="TituloFiltroNombre" type="Label" parent="SelectorNombres" unique_id=732427244]
+layout_mode = 0
+offset_top = -23.0
+offset_right = 154.0
+text = "Nombre:"
+vertical_alignment = 1
+
+[node name="SelectorPersonajes" type="OptionButton" parent="." unique_id=1685637145 node_paths=PackedStringArray("scriptHistorial")]
+layout_mode = 0
+offset_left = 715.0
+offset_top = 80.0
+offset_right = 958.0
+offset_bottom = 114.0
+script = ExtResource("3_0hja2")
+scriptHistorial = NodePath("../Historial")
+
+[node name="TituloFiltroPersonaje" type="Label" parent="SelectorPersonajes" unique_id=784607768]
+layout_mode = 0
+offset_top = -26.0
+offset_right = 154.0
+offset_bottom = -3.0
+text = "Personaje:"
+vertical_alignment = 1
+
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
 [connection signal="pressed" from="CambioTabla" to="CambioTabla" method="cambiarTablaHistorial"]
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="retrocederPagina"]
@@ -339,3 +372,5 @@ scriptHistorial = NodePath("../../../../../Historial")
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarCambioNombre"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarBorrarJugador"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarBorrarJugador"]
+[connection signal="item_selected" from="SelectorNombres" to="SelectorNombres" method="busquedaPorNombre"]
+[connection signal="item_selected" from="SelectorPersonajes" to="SelectorPersonajes" method="busquedaPorPersonaje"]

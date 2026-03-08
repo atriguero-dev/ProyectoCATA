@@ -37,6 +37,8 @@ const FOTOGRAMASSEGUNDO: Dictionary = {
 	4 : 0
 }
 
+const LISTAPERSONAJES: Array[String] = ["Mago", "Ninja", "Pistolero"]
+
 # --- Variables ---
 # Almacena el tamaño nativo de la pantalla al iniciar
 var resolucionPredeterminada = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
@@ -80,13 +82,13 @@ func pruebaBD() -> void:
 	"""
 	db.query("BEGIN TRANSACTION")
 	
-	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Test')")
+	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Pablo')")
 
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
 	var sql_insert = """
 		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('Test', 'Guerrero', 99999, '01:20:15', '2025-05-22')
+		VALUES ('Pablo', 'Guerrero', 99999, '01:20:15', '2025-05-22')
 	"""
 	db.query(sql_insert)
 	db.query("COMMIT")
