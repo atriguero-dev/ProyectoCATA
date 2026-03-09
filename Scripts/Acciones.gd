@@ -21,6 +21,11 @@ const MUSICAS: Dictionary = {
 	"MusicaPartida" : "res://Sonidos/Musica/MusicaInicio.mp3"
 }
 
+const EFECTOS: Dictionary = {
+	"MusicaInicio" : "res://Sonidos/Musica/MusicaInicio.mp3",
+	"MusicaPartida" : "res://Sonidos/Musica/MusicaInicio.mp3"
+}
+
 # Opciones de resolución disponibles para el usuario
 const RESOLUCIONES: Dictionary = {
 	0 : Vector2i(1280, 720),
@@ -49,6 +54,7 @@ var fpsActual: int
 
 # Gestión de audio, escenas y estado global del juego
 var reproductorMusica: Node = AudioStreamPlayer.new()
+var reproductorSonidos: Node = AudioStreamPlayer.new()
 var escenaAnterior: Node
 var root: Window
 var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
@@ -358,11 +364,20 @@ func generarReproductor() -> void:
 	add_child(reproductorMusica)
 	reproductorMusica.bus = "Musica"
 	reproductorMusica.process_mode = Node.PROCESS_MODE_ALWAYS
+	
+	add_child(reproductorSonidos)
+	reproductorSonidos.bus = "Efectos"
+	reproductorSonidos.process_mode = Node.PROCESS_MODE_ALWAYS
+	
 	aplicarMusica(MUSICAS.get("MusicaInicio"))
 
 # Carga un archivo de sonido en el reproductor
 func aplicarMusica(musica) -> void:
 	reproductorMusica.stream = load(musica)
+
+func aplicarSonido(sonido) -> void:
+	reproductorSonidos.stream = load(sonido)
+	reproductorSonidos.play()
 
 # Inicia la reproducción del audio cargado
 func reproducirSonido() -> void:
