@@ -8,6 +8,7 @@ var ruta: String
 var progreso: Array = []
 var visual: float = 0.0
 var guardadoFinalizado: bool = true
+var cargaFinalizada: bool = true
 var espera: bool = false
 
 
@@ -72,13 +73,17 @@ func _process(delta: float) -> void:
 		visual = lerp(visual, objetivo, 1.0 * delta)
 		barra.value = visual
 		
-		if estado == ResourceLoader.THREAD_LOAD_LOADED && visual >= 99.0 && guardadoFinalizado:
+		if(estado == ResourceLoader.THREAD_LOAD_LOADED && visual >= 99.0 && (guardadoFinalizado || cargaFinalizada)):
 			finalizar()
 
 func finalizar() -> void:
 	set_process(false)
 	barra.value = 100
-	Acciones.guardarPartida = false
+	if(Acciones.guardarPartida):
+		Acciones.guardarPartida = false
+	
+	if(Acciones.cargarPartida):
+		Acciones.cargarPartida = false
 	await get_tree().process_frame
 	
 	#Acciones.proximaEscenaCarga = ""
@@ -87,3 +92,5 @@ func finalizar() -> void:
 		Acciones.volverMenuPrincipal()
 	else:
 		Acciones.cambiarEscena(ruta)
+	
+	
