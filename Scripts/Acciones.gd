@@ -60,6 +60,7 @@ var root: Window
 var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
 var proximaEscenaCarga: String = "" # Clave de la escena que debe cargar la pantalla de carga
 var guardarPartida: bool = false
+var cargarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/terminó
 var ventanaConfirmacion: bool = false
 var rutaBase: String
@@ -78,23 +79,22 @@ func _ready() -> void:
 	obtenerConfiguracion()
 	configurarBaseDeDatos()
 	
-	pruebaBD()
+	insertarUsuarioPredeterminado()
 	
 	centrarVentana()
 
-func pruebaBD() -> void:
-	"""
-	insercion en base de datos
-	"""
+func insertarUsuarioPredeterminado() -> void:
+	
+	# Inserción usuario predeterminado en base de datos
 	db.query("BEGIN TRANSACTION")
 	
-	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('Pablo')")
+	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('sahskafgh')")
 
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
 	var sql_insert = """
 		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('Pablo', 'Guerrero', 99999, '01:20:15', '2025-05-22')
+		VALUES ('sahskafgh', 'Guerrero', 99999, '01:20:15', '2025-05-22')
 	"""
 	db.query(sql_insert)
 	db.query("COMMIT")
@@ -179,6 +179,11 @@ func comprobarEscenaAnterior() -> void:
 # Libera la escena actual y restaura la que estaba previamente en el root
 func volverEscenaAnterior() -> void:
 	if(escenaAnterior):
+		
+		if(escenaAnterior.scene_file_path == ESCENAS.get("ContinuarPartida")):
+			escenaAnterior.queue_free()
+			escenaAnterior = MENUPRINCIPAL.instantiate()
+		
 		root = get_tree().root
 		get_tree().current_scene.queue_free()
 		root.add_child(escenaAnterior)
@@ -408,3 +413,7 @@ func mostrarMensajeTemporal(mensaje: String) -> void:
 		tween.tween_interval(1.25)
 		tween.tween_property(mensajeTemporal, "modulate:a", 0.0, 0.5)
 		tween.tween_callback(mensajeTemporal.hide)
+
+func borrarArchivoPartida() -> void:
+	if(FileAccess.file_exists(archivoPartida)):
+		DirAccess.remove_absolute(archivoPartida)

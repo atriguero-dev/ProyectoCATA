@@ -115,3 +115,11 @@ func aceptarBorrarJugador() -> void:
 
 func cancelarBorrarJugador() -> void:
 	scriptHistorial.cancelarBorrado()
+
+func cancelarContinuarPartida() -> void:
+	Acciones.borrarArchivoPartida()
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+
+func continuarPartida()-> void:
+	Acciones.cargarPartida = true
+	comenzarPartida()

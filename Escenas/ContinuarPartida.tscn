@@ -20,4 +20,24 @@ theme_override_font_sizes/font_size = 32
 text = "↩"
 script = ExtResource("1_b4fyx")
 
+[node name="Continuar" type="Button" parent="." unique_id=214468706]
+layout_mode = 0
+offset_left = 744.0
+offset_top = 365.0
+offset_right = 945.0
+offset_bottom = 430.0
+text = "Continuar"
+script = ExtResource("1_b4fyx")
+
+[node name="CancelarContinuar" type="Button" parent="." unique_id=86436842]
+layout_mode = 0
+offset_left = 278.0
+offset_top = 369.0
+offset_right = 479.0
+offset_bottom = 434.0
+text = "Nueva partida"
+script = ExtResource("1_b4fyx")
+
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="pressed" from="Continuar" to="Continuar" method="continuarPartida"]
+[connection signal="pressed" from="CancelarContinuar" to="CancelarContinuar" method="cancelarContinuarPartida"]

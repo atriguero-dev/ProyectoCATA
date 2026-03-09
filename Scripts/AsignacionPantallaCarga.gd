@@ -8,8 +8,8 @@ var ruta: String
 var progreso: Array = []
 var visual: float = 0.0
 var guardadoFinalizado: bool = true
+var cargaFinalizada: bool = true
 var espera: bool = false
-
 
 func _ready() -> void:
 	if(Acciones.juegoIniciado):
@@ -39,16 +39,27 @@ func iniciarCarga() -> void:
 	ruta = Acciones.ESCENAS.get(proxima) if proxima && proxima != "" else Acciones.MENUPRINCIPAL.resource_path
 	
 	# 2. Iniciar Guardado si procede
-	if Acciones.guardarPartida:
+	if(Acciones.guardarPartida):
 		guardadoFinalizado = false
-		var hilo = Thread.new()
-		hilo.start(func(): 
+		var hiloGuardado = Thread.new()
+		hiloGuardado.start(func(): 
 			"""Aquí tu 
 			lógica de 
 			guardado real: 
 				Acciones.guardar
 				...()"""
-			call_deferred("_terminarHilo", hilo)
+			call_deferred("_terminarHiloGuardado", hiloGuardado)
+		)
+	elif(Acciones.cargarPartida):
+		cargaFinalizada = false
+		var hiloCarga = Thread.new()
+		hiloCarga.start(func(): 
+			"""Aquí tu 
+			lógica de 
+			carga real: 
+				Acciones.cargar
+				...()"""
+			call_deferred("_terminarHiloCarga", hiloCarga)
 		)
 
 	# 3. Iniciar carga y visuales
@@ -60,9 +71,13 @@ func iniciarCarga() -> void:
 	await get_tree().create_timer(1.0).timeout
 	set_process(true)
 
-func _terminarHilo(hilo: Thread):
+func _terminarHiloGuardado(hilo: Thread):
 	hilo.wait_to_finish()
 	guardadoFinalizado = true
+
+func _terminarHiloCarga(hilo: Thread):
+	hilo.wait_to_finish()
+	cargaFinalizada = true
 
 func _process(delta: float) -> void:
 	if(Acciones.juegoIniciado && espera):
@@ -72,13 +87,17 @@ func _process(delta: float) -> void:
 		visual = lerp(visual, objetivo, 1.0 * delta)
 		barra.value = visual
 		
-		if estado == ResourceLoader.THREAD_LOAD_LOADED && visual >= 99.0 && guardadoFinalizado:
+		if(estado == ResourceLoader.THREAD_LOAD_LOADED && visual >= 99.0 && (guardadoFinalizado || cargaFinalizada)):
 			finalizar()
 
 func finalizar() -> void:
 	set_process(false)
 	barra.value = 100
-	Acciones.guardarPartida = false
+	if(Acciones.guardarPartida):
+		Acciones.guardarPartida = false
+	
+	if(Acciones.cargarPartida):
+		Acciones.cargarPartida = false
 	await get_tree().process_frame
 	
 	#Acciones.proximaEscenaCarga = ""
@@ -87,3 +106,5 @@ func finalizar() -> void:
 		Acciones.volverMenuPrincipal()
 	else:
 		Acciones.cambiarEscena(ruta)
+	
+	

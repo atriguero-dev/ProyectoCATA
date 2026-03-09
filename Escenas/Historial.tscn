@@ -84,6 +84,7 @@ text = "↩"
 script = ExtResource("1_81l5h")
 
 [node name="Historial" type="PanelContainer" parent="." unique_id=578661120]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
