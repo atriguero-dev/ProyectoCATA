@@ -11,7 +11,6 @@ var guardadoFinalizado: bool = true
 var cargaFinalizada: bool = true
 var espera: bool = false
 
-
 func _ready() -> void:
 	if(Acciones.juegoIniciado):
 		iniciarCarga()
@@ -40,16 +39,27 @@ func iniciarCarga() -> void:
 	ruta = Acciones.ESCENAS.get(proxima) if proxima && proxima != "" else Acciones.MENUPRINCIPAL.resource_path
 	
 	# 2. Iniciar Guardado si procede
-	if Acciones.guardarPartida:
+	if(Acciones.guardarPartida):
 		guardadoFinalizado = false
-		var hilo = Thread.new()
-		hilo.start(func(): 
+		var hiloGuardado = Thread.new()
+		hiloGuardado.start(func(): 
 			"""Aquí tu 
 			lógica de 
 			guardado real: 
 				Acciones.guardar
 				...()"""
-			call_deferred("_terminarHilo", hilo)
+			call_deferred("_terminarHiloGuardado", hiloGuardado)
+		)
+	elif(Acciones.cargarPartida):
+		cargaFinalizada = false
+		var hiloCarga = Thread.new()
+		hiloCarga.start(func(): 
+			"""Aquí tu 
+			lógica de 
+			carga real: 
+				Acciones.cargar
+				...()"""
+			call_deferred("_terminarHiloCarga", hiloCarga)
 		)
 
 	# 3. Iniciar carga y visuales
@@ -61,9 +71,13 @@ func iniciarCarga() -> void:
 	await get_tree().create_timer(1.0).timeout
 	set_process(true)
 
-func _terminarHilo(hilo: Thread):
+func _terminarHiloGuardado(hilo: Thread):
 	hilo.wait_to_finish()
 	guardadoFinalizado = true
+
+func _terminarHiloCarga(hilo: Thread):
+	hilo.wait_to_finish()
+	cargaFinalizada = true
 
 func _process(delta: float) -> void:
 	if(Acciones.juegoIniciado && espera):
