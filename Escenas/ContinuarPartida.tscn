@@ -39,5 +39,5 @@ text = "Nueva partida"
 script = ExtResource("1_b4fyx")
 
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
-[connection signal="pressed" from="Continuar" to="Continuar" method="continuarPartida"]
+[connection signal="pressed" from="Continuar" to="Continuar" method="cancelarContinuarPartida"]
 [connection signal="pressed" from="CancelarContinuar" to="CancelarContinuar" method="cancelarContinuarPartida"]
