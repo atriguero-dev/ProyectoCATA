@@ -98,8 +98,7 @@ func cambiarTablaHistorial() -> void:
 	scriptHistorial.cambiarTabla()
 
 func avanzarPagina() -> void:
-	if scriptHistorial.tablaActual == "HISTORIAL":
-		scriptHistorial.paginaSiguiente()
+	scriptHistorial.paginaSiguiente()
 
 func retrocederPagina() -> void:
 	scriptHistorial.paginaAnterior()

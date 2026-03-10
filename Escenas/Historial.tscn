@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_81l5h"]
 [ext_resource type="Script" uid="uid://dm4aoatt4kyak" path="res://Scripts/AsignacionHistorial.gd" id="2_xlrta"]
-[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcionHist.gd" id="3_0hja2"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_0hja2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xlrta"]
 bg_color = Color(0.17283279, 0.17283261, 0.1728327, 1)
