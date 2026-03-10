@@ -2,12 +2,34 @@ extends OptionButton
 
 @export var scriptHistorial: AsignacionHistorial
 
-@onready var selectorNombres = $"../SelectorNombres"
-@onready var selectorPersonajes = $"../SelectorPersonajes"
+var selectorNombres
+var selectorPersonajes
+var selectorResoluciones
+var selectorFotogramas
 
 func _ready() -> void:
-	cargarNombresEnSelector()
-	cargarPersonajesEnSelector()
+	if(owner.scene_file_path == Acciones.ESCENAS.get("Historial")):
+		selectorNombres = $"../SelectorNombres"
+		selectorPersonajes = $"../SelectorPersonajes"
+		cargarNombresEnSelector()
+		cargarPersonajesEnSelector()
+	else:
+		selectorResoluciones = $"../SelectorResoluciones"
+		selectorFotogramas = $"../SelectorFPS"
+		obtenerValorInicialFotogramasSegundo()
+		obtenerValorInicialResolucion()
+
+func obtenerValorInicialResolucion() -> void:
+	selectorResoluciones.selected = Acciones.RESOLUCIONES.find_key(Acciones.resolucion) if Acciones.RESOLUCIONES.find_key(Acciones.resolucion) != null else -1
+
+func obtenerValorInicialFotogramasSegundo() -> void:
+	selectorFotogramas.selected = Acciones.FOTOGRAMASSEGUNDO.find_key(Acciones.fps) if Acciones.FOTOGRAMASSEGUNDO.find_key(Acciones.fps) != null else -1
+
+func obtenerNuevoValorFotogramaSegundo(index: int) -> void:
+	Acciones.fpsPersonalizados(index)
+
+func obtenerNuevoValorResolucion(index: int) -> void:
+	Acciones.resolucionPersonalizada(index)
 
 func busquedaPorNombre(_index: int) -> void:
 	_notificar_cambio()

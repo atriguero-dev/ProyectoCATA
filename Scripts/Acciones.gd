@@ -88,13 +88,13 @@ func insertarUsuarioPredeterminado() -> void:
 	# Inserción usuario predeterminado en base de datos
 	db.query("BEGIN TRANSACTION")
 	
-	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('sahskafgh')")
+	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('wqrvs')")
 
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
 	var sql_insert = """
 		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('sahskafgh', 'Guerrero', 99999, '01:20:15', '2025-05-22')
+		VALUES ('wqrvs', 'Guerrero', 99999, '01:20:15', '2025-05-22')
 	"""
 	db.query(sql_insert)
 	db.query("COMMIT")
@@ -213,6 +213,7 @@ func _notification(what: int) -> void:
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		print(ventanaConfirmacion)
 		if(!ventanaConfirmacion):
 			if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
 				comprobarEscenaAnterior()
@@ -253,8 +254,11 @@ func obtenerConfiguracion() -> void:
 	if(!DirAccess.dir_exists_absolute(rutaFinal)):
 		DirAccess.make_dir_recursive_absolute(rutaFinal)
 	
-	archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
-	archivoPartida = rutaFinal.path_join("Partida.json")
+	if(!archivoConfiguracion):
+		archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
+	
+	if(!archivoPartida):
+		archivoPartida = rutaFinal.path_join("Partida.json")
 	
 	if(FileAccess.file_exists(archivoConfiguracion)):
 		var configuracionActual = JSON.parse_string(leerConfiguracion())

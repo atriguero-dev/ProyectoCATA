@@ -244,6 +244,7 @@ func cambiarTabla() -> void:
 	limpiarTablas()
 	
 	if(tablaActual == "HISTORIAL"):
+		filasPagina = 7
 		selectorNombres.visible = false
 		selectorPersonajes.visible = false
 		tablaActual = "JUGADORES"
@@ -256,6 +257,7 @@ func cambiarTabla() -> void:
 		agregarCabeceraJugador()
 		agregarDatosJugador()
 	else:
+		filasPagina = 9
 		selectorNombres.cargarNombresEnSelector()
 		selectorPersonajes.cargarPersonajesEnSelector()
 		selectorNombres.visible = true
