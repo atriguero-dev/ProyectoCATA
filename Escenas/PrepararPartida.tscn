@@ -18,10 +18,10 @@ script = ExtResource("1_kqtsp")
 
 [node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286]
 layout_mode = 0
-offset_left = 490.0
-offset_top = 425.0
-offset_right = 765.0
-offset_bottom = 497.0
+offset_left = 487.0
+offset_top = 487.0
+offset_right = 712.0
+offset_bottom = 540.0
 theme_override_font_sizes/font_size = 32
 text = "Iniciar partida"
 script = ExtResource("1_kqtsp")

@@ -1,0 +1,91 @@
+extends Node
+
+var db
+
+func inicializar(instancia_db) -> void:
+	db = instancia_db
+
+# --- CONSULTAS DE JUGADORES ---
+
+func obtenerJugadores(orden: String, limite: int, offset: int) -> Array:	
+	# Mantenemos el TRIM y el COLLATE NOCASE para que el orden sea perfecto
+	var sql = "SELECT nombre FROM Jugador ORDER BY TRIM(nombre) COLLATE NOCASE %s LIMIT %d OFFSET %d;" % [
+		orden, 
+		limite, 
+		offset
+	]
+	
+	db.query(sql)
+	return db.query_result
+
+func actualizarNombreJugador(nombre_nuevo: String, nombre_antiguo: String) -> bool:
+	var exito = false
+	
+	if db:
+		db.query("BEGIN TRANSACTION;")
+		
+		var sql = "UPDATE Jugador SET nombre = '%s' WHERE nombre = '%s';" % [nombre_nuevo, nombre_antiguo]
+		
+		if db.query(sql):
+			db.query("COMMIT;")
+			exito = true
+		else:
+			db.query("ROLLBACK;")
+	return exito
+
+func obtenerHistorial(filtro: String, columna: String, orden: String, limite: int, offset: int) -> Array:
+	var orden_secundario = ""
+	if columna != "fecha":
+		orden_secundario = ", fecha DESC"
+	
+	var sql = "SELECT nombreJugador, personajeUtilizado, puntuacion, duracion, fecha 
+	           FROM Historial %s 
+	           ORDER BY %s COLLATE NOCASE %s%s 
+			   LIMIT %d OFFSET %d;" % [
+		filtro, 
+		columna, 
+		orden, 
+		orden_secundario, 
+		limite, 
+		offset
+	]
+	
+	db.query(sql)
+	return db.query_result
+
+func eliminarJugador(nombre: String) -> bool:
+	var exito = false
+	
+	if db:
+	
+		db.query("BEGIN TRANSACTION;")
+		
+		var sql = "DELETE FROM Jugador WHERE nombre = '%s';" % nombre
+		
+		if db.query(sql):
+			db.query("COMMIT;")
+			exito = true
+		else:
+			db.query("ROLLBACK;")
+	return exito
+
+func contarRegistros(tabla: String, filtro: String = "") -> int:
+	var total = 0
+	
+	if db:
+		var sql = "SELECT COUNT(*) as total FROM %s %s;" % [tabla, filtro]
+		db.query(sql)
+		
+		var res = db.query_result
+		if res and res.size() > 0:
+			total = int(res[0]["total"])
+	return total
+
+func existeJugador(nombre: String) -> bool:
+	var existe = false
+	
+	if db:
+		db.query("SELECT nombre FROM Jugador WHERE nombre = '%s' COLLATE NOCASE;" % nombre)
+		if db.query_result.size() > 0:
+			existe = true
+	return existe
