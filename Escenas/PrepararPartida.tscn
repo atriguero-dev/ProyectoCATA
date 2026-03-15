@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bu7h5iqtesvaf"]
 
 [ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_kqtsp"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_uljkm"]
 
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
@@ -26,5 +27,32 @@ theme_override_font_sizes/font_size = 32
 text = "Iniciar partida"
 script = ExtResource("1_kqtsp")
 
+[node name="SelectorNombres" type="OptionButton" parent="." unique_id=1860022282]
+layout_mode = 0
+offset_left = 479.0
+offset_top = 337.0
+offset_right = 722.0
+offset_bottom = 371.0
+script = ExtResource("2_uljkm")
+
+[node name="TituloFiltroNombre" type="Label" parent="SelectorNombres" unique_id=1739687759]
+layout_mode = 0
+offset_top = -23.0
+offset_right = 154.0
+text = "Nombre del jugador:"
+vertical_alignment = 1
+
+[node name="IntroducirNombre" type="LineEdit" parent="." unique_id=924352172]
+layout_mode = 0
+offset_left = 482.0
+offset_top = 400.0
+offset_right = 717.0
+offset_bottom = 431.0
+placeholder_text = "Introduzca un nombre..."
+max_length = 15
+script = ExtResource("2_uljkm")
+
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
 [connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]
+[connection signal="item_selected" from="SelectorNombres" to="SelectorNombres" method="introducirNombrePersonaje"]
+[connection signal="text_changed" from="IntroducirNombre" to="IntroducirNombre" method="comprobarContenidoNombre"]

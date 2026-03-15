@@ -5,8 +5,6 @@ var db
 func inicializar(instancia_db) -> void:
 	db = instancia_db
 
-# --- CONSULTAS DE JUGADORES ---
-
 func obtenerJugadores(orden: String, limite: int, offset: int) -> Array:	
 	# Mantenemos el TRIM y el COLLATE NOCASE para que el orden sea perfecto
 	var sql = "SELECT nombre FROM Jugador ORDER BY TRIM(nombre) COLLATE NOCASE %s LIMIT %d OFFSET %d;" % [
@@ -57,7 +55,6 @@ func eliminarJugador(nombre: String) -> bool:
 	var exito = false
 	
 	if db:
-	
 		db.query("BEGIN TRANSACTION;")
 		
 		var sql = "DELETE FROM Jugador WHERE nombre = '%s';" % nombre
@@ -89,3 +86,8 @@ func existeJugador(nombre: String) -> bool:
 		if db.query_result.size() > 0:
 			existe = true
 	return existe
+
+func obtenerNombres() -> Array:
+	var query = "SELECT nombre FROM Jugador ORDER BY nombre ASC;"
+	db.query(query)
+	return db.query_result
