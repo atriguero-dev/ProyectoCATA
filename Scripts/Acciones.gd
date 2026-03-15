@@ -129,6 +129,8 @@ func configurarBaseDeDatos() -> void:
 		db.query("PRAGMA journal_mode = WAL")
 		db.query("PRAGMA synchronous = NORMAL")
 		
+		Dao.inicializar(db)
+		
 		# Tabla Jugador
 		var sqlJugador = """
 			CREATE TABLE IF NOT EXISTS Jugador (

@@ -26,6 +26,7 @@ buses/default_bus_layout="uid://dklbmbeqps1ae"
 [autoload]
 
 Acciones="*uid://ckts5c0jfi344"
+Dao="*uid://dppq2hwly0p4t"
 
 [display]
 

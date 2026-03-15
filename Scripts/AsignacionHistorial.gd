@@ -105,18 +105,12 @@ func filtrarHistorial() -> void:
 # --- GESTIÓN DE TABLAS ---
 
 func obtenerTotalRegistros(nombre_tabla: String) -> void:
-	var filtro
+	var filtro = ""
 	
 	if(nombre_tabla == "Historial"):
 		filtro = obtenerFiltro()
-	else:
-		filtro = ""
 	
-	var query = "SELECT COUNT(*) as total FROM %s %s;" % [nombre_tabla, filtro]
-	Acciones.db.query(query)
-	var res = Acciones.db.query_result
-	if(res):
-		totalRegistros = res[0]["total"]
+	totalRegistros = Dao.contarRegistros(nombre_tabla, filtro)
 
 func actualizarTablaHistorial() -> void:
 	obtenerTotalRegistros("Historial")
@@ -163,30 +157,14 @@ func agregarDatosHistorial() -> void:
 	}
 	
 	var columnaReal = mapeo.get(columnaSql, "fecha")
-	var filtro = obtenerFiltro()
-	
-	# Estabilidad del orden: si no ordenamos por fecha, la usamos como segundo criterio
-	var ordenSecundario = ""
-	if(columnaReal != "fecha"):
-		ordenSecundario = ", fecha DESC"
 
-	# --- LA SOLUCIÓN: COLLATE NOCASE ---
-	# Esto hace que "alberto" y "Zaira" se ordenen alfabéticamente correctamente 
-	# sin importar que uno sea minúscula y el otro mayúscula.
-	var query = "SELECT nombreJugador, personajeUtilizado, puntuacion, duracion, fecha 
-	             FROM Historial %s 
-	             ORDER BY %s COLLATE NOCASE %s%s 
-				 LIMIT %d OFFSET %d;" % [
-		filtro, 
+	var datos = Dao.obtenerHistorial(
+		obtenerFiltro(), 
 		columnaReal, 
 		ordenSql, 
-		ordenSecundario,
 		filasPagina, 
 		salto
-	]
-				
-	Acciones.db.query(query)
-	var datos = Acciones.db.query_result
+	)
 	
 	if(!datos or datos.size() == 0):
 		textoNadaMostrar.show()
@@ -213,19 +191,7 @@ func agregarDatosJugador() -> void:
 	else:
 		ordenSql = "DESC"
 	
-	# Usamos TRIM para limpiar espacios y COLLATE NOCASE para ignorar mayúsculas
-	# 'nombre' es el nombre de la columna en tu tabla Jugador
-	var query = "SELECT nombre FROM Jugador ORDER BY TRIM(nombre) COLLATE NOCASE %s LIMIT %d OFFSET %d;" % [
-		ordenSql, 
-		filasPagina, 
-		salto
-	]
-	
-	# Opcional: Descomenta para ver la query en consola si sigue fallando
-	# print("Query Jugadores: ", query)
-	
-	Acciones.db.query(query)
-	var datos = Acciones.db.query_result
+	var datos = Dao.obtenerJugadores(ordenSql, filasPagina, salto)
 	
 	if(!datos or datos.size() == 0):
 		textoNadaMostrar.show()
@@ -385,18 +351,21 @@ func _on_borrar_pulsado(nombre: String):
 		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador")
 
 func aplicarNombre() -> void:
-	if(nombreNuevo.text.to_lower() != "invitado"):
-		var actualizarJugador = "UPDATE Jugador SET nombre = '%s' WHERE nombre = '%s';" %[nombreNuevo.text, nombreEditar]
-		Acciones.db.query("BEGIN TRANSACTION;")
-		Acciones.db.query(actualizarJugador)
-		Acciones.db.query("COMMIT;")
-		nombreEditar = null
-		nombreNuevo.text = ""
-		refrescarVistaActual()
-		panelNuevoNombre.hide()
-		Acciones.mostrarMensajeTemporal("Nombre del jugador actualizado correctamente")
+	var nuevo = nombreNuevo.text.strip_edges() # Limpiamos espacios accidentales
+	
+	# 1. Validación de reglas de negocio
+	if nuevo.to_lower() == "invitado" || Dao.existeJugador(nuevo):
+		Acciones.mostrarMensajeTemporal("El nombre que desea utilizar no está permitido o ya está en uso")
 	else:
-		Acciones.mostrarMensajeTemporal("El nombre que desea utilizar no está permitido")
+		if Dao.actualizarNombreJugador(nuevo, nombreEditar):
+			# 3. Limpieza de UI tras éxito
+			nombreEditar = null
+			nombreNuevo.text = ""
+			panelNuevoNombre.hide()
+			refrescarVistaActual()
+			Acciones.mostrarMensajeTemporal("Nombre del jugador actualizado correctamente")
+		else:
+			Acciones.mostrarMensajeTemporal("El nombre ya está en uso o no se pudo actualizar")
 
 func cancelarCambioNombre() -> void:
 	nombreEditar = null
@@ -406,14 +375,14 @@ func cancelarCambioNombre() -> void:
 	Acciones.mostrarMensajeTemporal("Cambio de nombre cancelado")
 
 func aceptarBorrado() -> void:
-	var borrarJugador = "DELETE FROM Jugador WHERE nombre = '%s';" % nombreBorrar
-	Acciones.db.query("BEGIN TRANSACTION;")
-	Acciones.db.query(borrarJugador)
-	Acciones.db.query("COMMIT;")
-	refrescarVistaActual()
-	nombreBorrar = null
-	panelConfirmarBorrado.hide()
-	Acciones.mostrarMensajeTemporal("Jugador borrado correctamente")
+	if Dao.eliminarJugador(nombreBorrar):
+		nombreBorrar = null
+		panelConfirmarBorrado.hide()
+		refrescarVistaActual()
+		Acciones.mostrarMensajeTemporal("Jugador borrado correctamente")
+	else:
+		# En caso de error (por ejemplo, si el registro está bloqueado)
+		Acciones.mostrarMensajeTemporal("Error al borrar el jugador")
 
 func cancelarBorrado() -> void:
 	nombreBorrar = null
