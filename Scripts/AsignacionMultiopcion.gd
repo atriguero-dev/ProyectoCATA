@@ -1,4 +1,4 @@
-extends OptionButton
+extends Control
 
 @export var scriptHistorial: AsignacionHistorial
 
@@ -6,6 +6,8 @@ var selectorNombres
 var selectorPersonajes
 var selectorResoluciones
 var selectorFotogramas
+var introducirNombre
+var botonIniciarPartida
 
 func _ready() -> void:
 	if(owner.scene_file_path == Acciones.ESCENAS.get("Historial")):
@@ -13,11 +15,17 @@ func _ready() -> void:
 		selectorPersonajes = $"../SelectorPersonajes"
 		cargarNombresEnSelector()
 		cargarPersonajesEnSelector()
-	else:
+	elif(owner.scene_file_path == Acciones.ESCENAS.get("Configuracion")):
 		selectorResoluciones = $"../SelectorResoluciones"
 		selectorFotogramas = $"../SelectorFPS"
 		obtenerValorInicialFotogramasSegundo()
 		obtenerValorInicialResolucion()
+	else:
+		selectorNombres = $"../SelectorNombres"
+		introducirNombre = $"../IntroducirNombre"
+		botonIniciarPartida = $"../BotonIniciarPartida"
+		botonIniciarPartida.disabled = true
+		cargarNombresEnSelector()
 
 func obtenerValorInicialResolucion() -> void:
 	selectorResoluciones.selected = Acciones.RESOLUCIONES.find_key(Acciones.resolucion) if Acciones.RESOLUCIONES.find_key(Acciones.resolucion) != null else -1
@@ -43,9 +51,7 @@ func _notificar_cambio() -> void:
 func cargarNombresEnSelector() -> void:
 	selectorNombres.clear()
 	
-	var query = "SELECT nombre FROM Jugador ORDER BY nombre ASC;"
-	Acciones.db.query(query)
-	var datos = Acciones.db.query_result
+	var datos = Dao.obtenerNombres()
 	
 	if datos and datos.size() > 0:
 		selectorNombres.disabled = false
@@ -75,3 +81,29 @@ func cargarPersonajesEnSelector() -> void:
 	
 	var popup = selectorPersonajes.get_popup()
 	popup.max_size.y = 200
+
+func introducirNombrePersonaje(_index: int) -> void:
+	var seleccion = selectorNombres.get_item_text(selectorNombres.selected)
+	
+	if seleccion == "Ninguno":
+		introducirNombre.editable = true
+		introducirNombre.text = ""
+		_deshabilitarBotonInicio()
+	else:
+		introducirNombre.text = seleccion
+		introducirNombre.editable = false
+		_habilitarBotonInicio()
+
+func _habilitarBotonInicio() -> void:
+	if(botonIniciarPartida.disabled):
+		botonIniciarPartida.disabled = false
+
+func _deshabilitarBotonInicio() -> void:
+	if(!botonIniciarPartida.disabled):
+		botonIniciarPartida.disabled = true
+
+func comprobarContenidoNombre(_texto: String) -> void:
+	if introducirNombre.text.strip_edges().is_empty():
+		_deshabilitarBotonInicio()
+	else:
+		_habilitarBotonInicio()
