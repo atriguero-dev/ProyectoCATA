@@ -129,7 +129,11 @@ func comprobarContenidoNombre(_texto: String) -> void:
 	if introducirNombre.text.strip_edges().is_empty():
 		_deshabilitarBotonInicio()
 	else:
-		_habilitarBotonInicio()
+		if !Dao.existeJugador(introducirNombre.text):
+			_habilitarBotonInicio()
+		else:
+			Acciones.mostrarMensajeTemporal("El jugador ya existe, escogelo del selector")
+			_deshabilitarBotonInicio()
 
 """
 Funciones para aplicar el cambio de volumen en los diferentes Buses de sonido, el valor recibido en cada función es el valor del volumen del sonido para cada
@@ -187,7 +191,6 @@ func escenaAnterior() -> void:
 func salirGuardando() -> void:
 	if(!Acciones.guardarPartida):
 		Acciones.guardarPartida = true
-	#Acciones.pararSonido()
 	escenaAnterior()
 
 """
@@ -196,7 +199,6 @@ Esta función únicamente será usada para salir sin guardar ya que llama direct
 func salirSinGuardar() -> void:
 	if(Acciones.guardarPartida):
 		Acciones.guardarPartida = false
-	#Acciones.pararSonido()
 	Acciones.comprobarEscenaAnterior()
 
 func confirmarAplicarAjustes() -> void:

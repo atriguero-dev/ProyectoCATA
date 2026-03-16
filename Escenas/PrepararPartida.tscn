@@ -2,6 +2,18 @@
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_uljkm"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kqtsp"]
+bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3854925, 0.3854925, 0.38549235, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
 anchors_preset = 0
@@ -29,9 +41,9 @@ script = ExtResource("2_uljkm")
 [node name="SelectorNombres" type="OptionButton" parent="." unique_id=1860022282]
 layout_mode = 0
 offset_left = 479.0
-offset_top = 337.0
+offset_top = 271.0
 offset_right = 722.0
-offset_bottom = 371.0
+offset_bottom = 305.0
 script = ExtResource("2_uljkm")
 
 [node name="TituloFiltroNombre" type="Label" parent="SelectorNombres" unique_id=1739687759]
@@ -41,12 +53,23 @@ offset_right = 154.0
 text = "Nombre del jugador:"
 vertical_alignment = 1
 
+[node name="ToastLabel" type="Label" parent="." unique_id=701775412]
+visible = false
+layout_mode = 0
+offset_left = 330.0
+offset_top = 410.0
+offset_right = 856.5
+offset_bottom = 451.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_kqtsp")
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="IntroducirNombre" type="LineEdit" parent="." unique_id=924352172]
 layout_mode = 0
 offset_left = 482.0
-offset_top = 400.0
+offset_top = 320.0
 offset_right = 717.0
-offset_bottom = 431.0
+offset_bottom = 351.0
 placeholder_text = "Introduzca un nombre..."
 max_length = 15
 script = ExtResource("2_uljkm")
