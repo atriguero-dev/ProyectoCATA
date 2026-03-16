@@ -1,7 +1,5 @@
 [gd_scene format=3 uid="uid://bhv38ehpis6lb"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_bg40f"]
-[ext_resource type="Script" uid="uid://ltjkbdtfhapy" path="res://Scripts/AsignacionDeslizadores.gd" id="2_votgj"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_n1rop"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n1rop"]
@@ -41,7 +39,7 @@ offset_right = 699.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "Aplicar"
-script = ExtResource("1_bg40f")
+script = ExtResource("3_n1rop")
 
 [node name="BotonVolver" type="Button" parent="." unique_id=1431915530]
 layout_mode = 0
@@ -51,7 +49,7 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 text = "↩"
-script = ExtResource("1_bg40f")
+script = ExtResource("3_n1rop")
 
 [node name="TextoSonidoEfectos" type="Label" parent="." unique_id=1786028181]
 layout_mode = 0
@@ -73,7 +71,7 @@ min_value = 0.001
 max_value = 1.0
 step = 0.001
 value = 1.0
-script = ExtResource("2_votgj")
+script = ExtResource("3_n1rop")
 
 [node name="TextoSonidoMusica" type="Label" parent="." unique_id=166525208]
 layout_mode = 0
@@ -95,7 +93,7 @@ min_value = 0.001
 max_value = 1.0
 step = 0.001
 value = 1.0
-script = ExtResource("2_votgj")
+script = ExtResource("3_n1rop")
 
 [node name="TextoSonidoGeneral" type="Label" parent="." unique_id=1313264074]
 layout_mode = 0
@@ -117,7 +115,7 @@ min_value = 0.001
 max_value = 1.0
 step = 0.001
 value = 1.0
-script = ExtResource("2_votgj")
+script = ExtResource("3_n1rop")
 
 [node name="SelectorFPS" type="OptionButton" parent="." unique_id=840956948]
 layout_mode = 0
@@ -229,13 +227,13 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Volver y aplicar"
-script = ExtResource("1_bg40f")
+script = ExtResource("3_n1rop")
 
 [node name="Cancelar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=674928397]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Volver y cancelar"
-script = ExtResource("1_bg40f")
+script = ExtResource("3_n1rop")
 
 [node name="ToastLabel" type="Label" parent="." unique_id=1932254712]
 visible = false

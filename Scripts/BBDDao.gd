@@ -91,3 +91,12 @@ func obtenerNombres() -> Array:
 	var query = "SELECT nombre FROM Jugador ORDER BY nombre ASC;"
 	db.query(query)
 	return db.query_result
+
+func insertarJugador(nombre: String) -> void:
+	if db:
+		db.query("BEGIN TRANSACTION;")
+		
+		var sql = "INSERT OR IGNORE INTO Jugador (nombre) VALUES ('%s');" % nombre
+		db.query(sql)
+		
+		db.query("COMMIT;")

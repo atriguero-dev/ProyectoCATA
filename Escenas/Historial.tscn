@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://c1ut1pullpmun"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_81l5h"]
 [ext_resource type="Script" uid="uid://dm4aoatt4kyak" path="res://Scripts/AsignacionHistorial.gd" id="2_xlrta"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_0hja2"]
 
@@ -81,7 +80,7 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 text = "↩"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 
 [node name="Historial" type="PanelContainer" parent="." unique_id=578661120]
 visible = false
@@ -129,14 +128,13 @@ text = "No hay nada que mostrar"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CambioTabla" type="Button" parent="." unique_id=329220048 node_paths=PackedStringArray("scriptHistorial")]
+[node name="CambioTabla" type="Button" parent="." unique_id=329220048]
 layout_mode = 0
 offset_left = 95.0
 offset_top = 565.0
 offset_right = 287.0
 offset_bottom = 607.0
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../Historial")
+script = ExtResource("3_0hja2")
 
 [node name="TituloTabla" type="Label" parent="." unique_id=438439938]
 layout_mode = 1
@@ -151,7 +149,7 @@ theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="PaginaAnterior" type="Button" parent="." unique_id=196781343 node_paths=PackedStringArray("scriptHistorial")]
+[node name="PaginaAnterior" type="Button" parent="." unique_id=196781343]
 layout_mode = 0
 offset_left = 866.0
 offset_top = 565.0
@@ -159,10 +157,9 @@ offset_right = 941.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "⬅"
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../Historial")
+script = ExtResource("3_0hja2")
 
-[node name="PaginaSiguiente" type="Button" parent="." unique_id=2121035639 node_paths=PackedStringArray("scriptHistorial")]
+[node name="PaginaSiguiente" type="Button" parent="." unique_id=2121035639]
 layout_mode = 0
 offset_left = 966.0
 offset_top = 565.0
@@ -170,8 +167,7 @@ offset_right = 1041.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "⮕"
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../Historial")
+script = ExtResource("3_0hja2")
 
 [node name="ConfirmarNombre" type="CanvasLayer" parent="." unique_id=1691709767]
 visible = false
@@ -228,19 +224,17 @@ offset_bottom = 271.0
 theme_override_constants/separation = 25
 alignment = 1
 
-[node name="Aceptar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=695423009 node_paths=PackedStringArray("scriptHistorial")]
+[node name="Aceptar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=695423009]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Aceptar"
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../../../../../Historial")
+script = ExtResource("3_0hja2")
 
-[node name="Cancelar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=1880959855 node_paths=PackedStringArray("scriptHistorial")]
+[node name="Cancelar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=1880959855]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancelar"
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../../../../../Historial")
+script = ExtResource("3_0hja2")
 
 [node name="ToastLabel" type="Label" parent="." unique_id=1601139469]
 visible = false
@@ -318,19 +312,17 @@ offset_bottom = 271.0
 theme_override_constants/separation = 25
 alignment = 1
 
-[node name="Aceptar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=266969103 node_paths=PackedStringArray("scriptHistorial")]
+[node name="Aceptar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=266969103]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Aceptar"
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../../../../../Historial")
+script = ExtResource("3_0hja2")
 
-[node name="Cancelar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=801010054 node_paths=PackedStringArray("scriptHistorial")]
+[node name="Cancelar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=801010054]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancelar"
-script = ExtResource("1_81l5h")
-scriptHistorial = NodePath("../../../../../Historial")
+script = ExtResource("3_0hja2")
 
 [node name="SelectorNombres" type="OptionButton" parent="." unique_id=1734426161 node_paths=PackedStringArray("scriptHistorial")]
 layout_mode = 0
@@ -371,7 +363,7 @@ vertical_alignment = 1
 [connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarCambioNombre"]
-[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarBorrarJugador"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarBorrarJugador"]
 [connection signal="item_selected" from="SelectorNombres" to="SelectorNombres" method="busquedaPorNombre"]
 [connection signal="item_selected" from="SelectorPersonajes" to="SelectorPersonajes" method="busquedaPorPersonaje"]

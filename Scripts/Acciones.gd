@@ -85,19 +85,16 @@ func _ready() -> void:
 
 func insertarUsuarioPredeterminado() -> void:
 	
-	# Inserción usuario predeterminado en base de datos
-	db.query("BEGIN TRANSACTION")
-	
-	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('wqrvs')")
+	Dao.insertarJugador("Invitado")
 
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
-	var sql_insert = """
-		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('wqrvs', 'Guerrero', 99999, '01:20:15', '2025-05-22')
-	"""
-	db.query(sql_insert)
-	db.query("COMMIT")
+	#var sql_insert = """
+		#INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
+		#VALUES ('wqrvs', 'Guerrero', 99999, '01:20:15', '2025-05-22')
+	#"""
+	#db.query(sql_insert)
+	#db.query("COMMIT")
 
 # Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
@@ -215,7 +212,6 @@ func _notification(what: int) -> void:
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		print(ventanaConfirmacion)
 		if(!ventanaConfirmacion):
 			if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
 				comprobarEscenaAnterior()
