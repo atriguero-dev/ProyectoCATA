@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://67goem2eaq5h"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_v4vew"]
 [ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_x3clf"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
 animations = [{
@@ -50,7 +50,7 @@ offset_top = 31.0
 offset_right = 107.0
 offset_bottom = 62.0
 text = "pausar"
-script = ExtResource("1_v4vew")
+script = ExtResource("2_x3clf")
 
 [node name="MenuPausa" type="CanvasLayer" parent="." unique_id=768424768]
 process_mode = 3
@@ -103,22 +103,22 @@ theme_override_constants/separation = 40
 [node name="Button4" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451]
 layout_mode = 2
 text = "Continuar partida"
-script = ExtResource("1_v4vew")
+script = ExtResource("2_x3clf")
 
 [node name="Button3" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347]
 layout_mode = 2
 text = "Configuración"
-script = ExtResource("1_v4vew")
+script = ExtResource("2_x3clf")
 
 [node name="Button" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061]
 layout_mode = 2
 text = "Salir sin guardar"
-script = ExtResource("1_v4vew")
+script = ExtResource("2_x3clf")
 
 [node name="Button2" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040]
 layout_mode = 2
 text = "Guardar y salir"
-script = ExtResource("1_v4vew")
+script = ExtResource("2_x3clf")
 
 [connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="pausarPartida"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="pausarPartida"]

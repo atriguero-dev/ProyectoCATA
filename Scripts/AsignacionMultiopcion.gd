@@ -1,6 +1,12 @@
 extends Control
 
 @export var scriptHistorial: AsignacionHistorial
+@export var sonidoGeneral: String = "Master"
+@export var sonidoMusica: String = "Musica"
+@export var sonidoEfectos: String = "Efectos"
+
+var aplicarConf: bool = true
+var nombreJugador
 
 var selectorNombres
 var selectorPersonajes
@@ -8,24 +14,41 @@ var selectorResoluciones
 var selectorFotogramas
 var introducirNombre
 var botonIniciarPartida
+var rutaSonidoEfectos
+var rutaSonidoMusica
+var rutaSonidoGeneral
 
 func _ready() -> void:
-	if(owner.scene_file_path == Acciones.ESCENAS.get("Historial")):
-		selectorNombres = $"../SelectorNombres"
-		selectorPersonajes = $"../SelectorPersonajes"
+	var escena_actual = owner.scene_file_path
+	
+	if escena_actual == Acciones.ESCENAS.get("Historial"):
+		selectorNombres = owner.find_child("SelectorNombres", true, false)
+		selectorPersonajes = owner.find_child("SelectorPersonajes", true, false)
 		cargarNombresEnSelector()
 		cargarPersonajesEnSelector()
-	elif(owner.scene_file_path == Acciones.ESCENAS.get("Configuracion")):
-		selectorResoluciones = $"../SelectorResoluciones"
-		selectorFotogramas = $"../SelectorFPS"
+		
+	elif escena_actual == Acciones.ESCENAS.get("Configuracion"):
+		rutaSonidoEfectos = owner.find_child("SonidoEfectos", true, false)
+		rutaSonidoMusica = owner.find_child("SonidoMusica", true, false)
+		rutaSonidoGeneral = owner.find_child("SonidoGeneral", true, false)
+		selectorResoluciones = owner.find_child("SelectorResoluciones", true, false)
+		selectorFotogramas = owner.find_child("SelectorFPS", true, false)
+		aplicarValoresSonidos()
 		obtenerValorInicialFotogramasSegundo()
 		obtenerValorInicialResolucion()
+		
 	else:
-		selectorNombres = $"../SelectorNombres"
-		introducirNombre = $"../IntroducirNombre"
-		botonIniciarPartida = $"../BotonIniciarPartida"
-		botonIniciarPartida.disabled = true
-		cargarNombresEnSelector()
+		selectorNombres = owner.find_child("SelectorNombres", true, false)
+		introducirNombre = owner.find_child("IntroducirNombre", true, false)
+		botonIniciarPartida = owner.find_child("BotonIniciarPartida", true, false)
+		
+		if selectorNombres: cargarNombresEnSelector()
+		if botonIniciarPartida: botonIniciarPartida.disabled = true
+
+func aplicarValoresSonidos() -> void:
+	rutaSonidoEfectos.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoEfectos)))
+	rutaSonidoMusica.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoMusica)))
+	rutaSonidoGeneral.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoGeneral)))
 
 func obtenerValorInicialResolucion() -> void:
 	selectorResoluciones.selected = Acciones.RESOLUCIONES.find_key(Acciones.resolucion) if Acciones.RESOLUCIONES.find_key(Acciones.resolucion) != null else -1
@@ -107,3 +130,131 @@ func comprobarContenidoNombre(_texto: String) -> void:
 		_deshabilitarBotonInicio()
 	else:
 		_habilitarBotonInicio()
+
+"""
+Funciones para aplicar el cambio de volumen en los diferentes Buses de sonido, el valor recibido en cada función es el valor del volumen del sonido para cada
+deslizador. Con la modificación de cada deslizador de volumen se enviará el nombre del Bus de sonido junto al valor recibido.
+"""
+func valorGeneralCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoGeneral, valor)
+
+func valorMusicaCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoMusica, valor)
+
+func valorEfectosCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoEfectos, valor)
+
+"""
+Funciones en las que se cambia de escena, cada función es un botón diferente
+y cada botón realiza una acción diferente, obteniendo del Script 'AccionBotones'
+las constantes y llamando al metodo 'cambiarEscena' enviando como parámetro dicha escena.
+"""
+func salirDelJuego() -> void:
+	Acciones.salir()
+
+func prepararPartida() -> void:
+	if(!FileAccess.file_exists(Acciones.archivoPartida)):
+		Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+	else:
+		Acciones.cambiarEscena(Acciones.ESCENAS.get("ContinuarPartida"))
+
+func comenzarPartida() -> void:
+	Acciones.proximaEscenaCarga = "Partida"
+	Dao.insertarJugador(introducirNombre.text)
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))
+
+func modificarConfiguracion() -> void:
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("Configuracion"))
+
+func mostrarHistorial() -> void:
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("Historial"))
+
+func aplicarConfiguracion() -> void:
+	if(Acciones.cambiosPendientes):
+		Acciones.guardarConfiguracion()
+		Acciones.centrarVentana()
+		Acciones.mostrarMensajeTemporal("Configuración aplicada correctamente")
+	else:
+		Acciones.mostrarMensajeTemporal("No hay cambios que aplicar")
+
+"""
+Función que comprueba la accion a realizar antes de volver a una escena anterior exceptuando salir guardando que 
+llevará directamente al menú principal guardando el estado de la partida.
+"""
+func escenaAnterior() -> void:
+	Acciones.comprobarEscenaAnterior()
+
+func salirGuardando() -> void:
+	if(!Acciones.guardarPartida):
+		Acciones.guardarPartida = true
+	#Acciones.pararSonido()
+	escenaAnterior()
+
+"""
+Esta función únicamente será usada para salir sin guardar ya que llama directamente a la función dedicada para ello
+"""
+func salirSinGuardar() -> void:
+	if(Acciones.guardarPartida):
+		Acciones.guardarPartida = false
+	#Acciones.pararSonido()
+	Acciones.comprobarEscenaAnterior()
+
+func confirmarAplicarAjustes() -> void:
+	if(!aplicarConf):
+		aplicarConf = true
+	
+	Acciones.guardarConfiguracion()
+	Acciones.centrarVentana()
+	cambioRealizado()
+
+func rechazarAplicarAjustes() -> void:
+	if(aplicarConf):
+		aplicarConf = false
+	
+	Acciones.cancelarAjustesPersonalizados()
+	cambioRealizado()
+
+func cambioRealizado() -> void:
+	var mensaje
+	
+	if(aplicarConf):
+		mensaje = "Configuración aplicada correctamente"
+	else:
+		mensaje = "No se han aplicado los cambios"
+	
+	Acciones.ventanaConfirmacion = false
+	get_tree().current_scene.get_node("ConfirmarAjustes").hide()
+	Acciones.comprobarEscenaAnterior()
+	Acciones.mostrarMensajeTemporal(mensaje)
+
+func pausarPartida() -> void:
+	Acciones.pausarPartida()
+
+func cambiarTablaHistorial() -> void:
+	scriptHistorial.cambiarTabla()
+
+func avanzarPagina() -> void:
+	scriptHistorial.paginaSiguiente()
+
+func retrocederPagina() -> void:
+	scriptHistorial.paginaAnterior()
+
+func aceptarCambioNombre() -> void:
+	scriptHistorial.aplicarNombre()
+
+func cancelarCambioNombre() -> void:
+	scriptHistorial.cancelarCambioNombre()
+
+func aceptarBorrarJugador() -> void:
+	scriptHistorial.aceptarBorrado()
+
+func cancelarBorrarJugador() -> void:
+	scriptHistorial.cancelarBorrado()
+
+func cancelarContinuarPartida() -> void:
+	Acciones.borrarArchivoPartida()
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+
+func continuarPartida()-> void:
+	Acciones.cargarPartida = true
+	comenzarPartida()
