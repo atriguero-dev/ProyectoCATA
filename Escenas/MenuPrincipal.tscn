@@ -98,7 +98,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_20qv4")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[connection signal="mouse_entered" from="BotonConfiguracion" to="BotonConfiguracion" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="modificarConfiguracion"]
+[connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonSalir" to="BotonSalir" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonSalir" to="BotonSalir" method="salirDelJuego"]
+[connection signal="pressed" from="BotonSalir" to="BotonSalir" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonPrepararPartida" to="BotonPrepararPartida" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonPrepararPartida" to="BotonPrepararPartida" method="prepararPartida"]
+[connection signal="pressed" from="BotonPrepararPartida" to="BotonPrepararPartida" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonHistorial" to="BotonHistorial" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonHistorial" to="BotonHistorial" method="mostrarHistorial"]
+[connection signal="pressed" from="BotonHistorial" to="BotonHistorial" method="sonidoPresionarBoton"]

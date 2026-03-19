@@ -19,31 +19,32 @@ var rutaSonidoMusica
 var rutaSonidoGeneral
 
 func _ready() -> void:
-	var escena_actual = owner.scene_file_path
-	
-	if escena_actual == Acciones.ESCENAS.get("Historial"):
-		selectorNombres = owner.find_child("SelectorNombres", true, false)
-		selectorPersonajes = owner.find_child("SelectorPersonajes", true, false)
-		cargarNombresEnSelector()
-		cargarPersonajesEnSelector()
+	if(owner != null):
+		var escena_actual = owner.scene_file_path
 		
-	elif escena_actual == Acciones.ESCENAS.get("Configuracion"):
-		rutaSonidoEfectos = owner.find_child("SonidoEfectos", true, false)
-		rutaSonidoMusica = owner.find_child("SonidoMusica", true, false)
-		rutaSonidoGeneral = owner.find_child("SonidoGeneral", true, false)
-		selectorResoluciones = owner.find_child("SelectorResoluciones", true, false)
-		selectorFotogramas = owner.find_child("SelectorFPS", true, false)
-		aplicarValoresSonidos()
-		obtenerValorInicialFotogramasSegundo()
-		obtenerValorInicialResolucion()
-		
-	else:
-		selectorNombres = owner.find_child("SelectorNombres", true, false)
-		introducirNombre = owner.find_child("IntroducirNombre", true, false)
-		botonIniciarPartida = owner.find_child("BotonIniciarPartida", true, false)
-		
-		if selectorNombres: cargarNombresEnSelector()
-		if botonIniciarPartida: botonIniciarPartida.disabled = true
+		if escena_actual == Acciones.ESCENAS.get("Historial"):
+			selectorNombres = owner.find_child("SelectorNombres", true, false)
+			selectorPersonajes = owner.find_child("SelectorPersonajes", true, false)
+			cargarNombresEnSelector()
+			cargarPersonajesEnSelector()
+			
+		elif escena_actual == Acciones.ESCENAS.get("Configuracion"):
+			rutaSonidoEfectos = owner.find_child("SonidoEfectos", true, false)
+			rutaSonidoMusica = owner.find_child("SonidoMusica", true, false)
+			rutaSonidoGeneral = owner.find_child("SonidoGeneral", true, false)
+			selectorResoluciones = owner.find_child("SelectorResoluciones", true, false)
+			selectorFotogramas = owner.find_child("SelectorFPS", true, false)
+			aplicarValoresSonidos()
+			obtenerValorInicialFotogramasSegundo()
+			obtenerValorInicialResolucion()
+			
+		else:
+			selectorNombres = owner.find_child("SelectorNombres", true, false)
+			introducirNombre = owner.find_child("IntroducirNombre", true, false)
+			botonIniciarPartida = owner.find_child("BotonIniciarPartida", true, false)
+			
+			if selectorNombres: cargarNombresEnSelector()
+			if botonIniciarPartida: botonIniciarPartida.disabled = true
 
 func aplicarValoresSonidos() -> void:
 	rutaSonidoEfectos.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoEfectos)))
@@ -154,6 +155,8 @@ y cada botón realiza una acción diferente, obteniendo del Script 'AccionBotone
 las constantes y llamando al metodo 'cambiarEscena' enviando como parámetro dicha escena.
 """
 func salirDelJuego() -> void:
+	# Tiempo de espera para que el sonido del boton al salir comience a sonar
+	await get_tree().create_timer(0.1).timeout
 	Acciones.salir()
 
 func prepararPartida() -> void:
@@ -260,3 +263,14 @@ func cancelarContinuarPartida() -> void:
 func continuarPartida()-> void:
 	Acciones.cargarPartida = true
 	comenzarPartida()
+
+func sonidoSeleccionBoton() -> void:
+	# Buscamos qué objeto de la interfaz tiene el ratón encima ahora mismo
+	var objeto = get_viewport().gui_get_hovered_control()
+	
+	# Si es un botón y está habilitado, reproducimos el sonido
+	if objeto is Button and not objeto.disabled:
+		Acciones.aplicarSonido(Acciones.EFECTOS.get("SeleccionBoton"))
+
+func sonidoPresionarBoton() -> void:
+	Acciones.aplicarSonido(Acciones.EFECTOS.get("ClicBoton"))
