@@ -22,8 +22,8 @@ const MUSICAS: Dictionary = {
 }
 
 const EFECTOS: Dictionary = {
-	"MusicaInicio" : "res://Sonidos/Musica/MusicaInicio.mp3",
-	"MusicaPartida" : "res://Sonidos/Musica/MusicaInicio.mp3"
+	"ClicBoton" : "res://Sonidos/Efectos/Botones/ClicBoton.mp3",
+	"SeleccionBoton" : "res://Sonidos/Efectos/Botones/SeleccionBoton.mp3"
 }
 
 # Opciones de resolución disponibles para el usuario

@@ -317,6 +317,7 @@ func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 	btn_editar.custom_minimum_size = Vector2(35, 35)
 	btn_editar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_editar.add_theme_font_size_override("font_size", 14)
+	_aplicar_script_boton(btn_editar)
 	btn_editar.pressed.connect(func(): _on_editar_pulsado(nombre_jugador))
 	
 	var btn_borrar = Button.new()
@@ -324,6 +325,7 @@ func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 	btn_borrar.custom_minimum_size = Vector2(35, 35)
 	btn_borrar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_borrar.add_theme_font_size_override("font_size", 14)
+	_aplicar_script_boton(btn_borrar)
 	btn_borrar.pressed.connect(func(): _on_borrar_pulsado(nombre_jugador))
 	
 	hbox.add_child(btn_editar)
@@ -331,6 +333,12 @@ func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 	center_container.add_child(hbox)
 	celda_acciones.add_child(center_container)
 	destino.add_child(celda_acciones)
+
+func _aplicar_script_boton(btn) -> void:
+	var script = load("res://Scripts/AsignacionMultiopcion.gd")
+	btn.set_script(script)
+	btn.mouse_entered.connect(btn.sonidoSeleccionBoton)
+	btn.pressed.connect(btn.sonidoPresionarBoton)
 
 # --- FUNCIONES DE LOS BOTONES ---
 

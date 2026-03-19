@@ -38,6 +38,12 @@ offset_bottom = 434.0
 text = "Nueva partida"
 script = ExtResource("1_b4fyx")
 
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="Continuar" to="Continuar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="Continuar" to="Continuar" method="continuarPartida"]
+[connection signal="pressed" from="Continuar" to="Continuar" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="CancelarContinuar" to="CancelarContinuar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="CancelarContinuar" to="CancelarContinuar" method="cancelarContinuarPartida"]
+[connection signal="pressed" from="CancelarContinuar" to="CancelarContinuar" method="sonidoPresionarBoton"]
