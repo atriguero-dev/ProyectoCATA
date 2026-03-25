@@ -68,6 +68,7 @@ var archivoConfiguracion
 var archivoPartida
 var carpetaDatos
 var db
+var personajeUtilizado
 
 # --- Funciones ---
 

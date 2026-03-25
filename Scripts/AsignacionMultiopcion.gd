@@ -6,6 +6,7 @@ extends Control
 @export var sonidoEfectos: String = "Efectos"
 
 var aplicarConf: bool = true
+
 var nombreJugador
 
 var selectorNombres
@@ -17,18 +18,23 @@ var botonIniciarPartida
 var rutaSonidoEfectos
 var rutaSonidoMusica
 var rutaSonidoGeneral
+var botonPrimerPersonaje
+var botonSegundoPersonaje
+var botonTercerPersonaje
+
+var botonPrevio
 
 func _ready() -> void:
 	if(owner != null):
-		var escena_actual = owner.scene_file_path
+		var escenaActual = owner.scene_file_path
 		
-		if escena_actual == Acciones.ESCENAS.get("Historial"):
+		if escenaActual == Acciones.ESCENAS.get("Historial"):
 			selectorNombres = owner.find_child("SelectorNombres", true, false)
 			selectorPersonajes = owner.find_child("SelectorPersonajes", true, false)
 			cargarNombresEnSelector()
 			cargarPersonajesEnSelector()
 			
-		elif escena_actual == Acciones.ESCENAS.get("Configuracion"):
+		elif escenaActual == Acciones.ESCENAS.get("Configuracion"):
 			rutaSonidoEfectos = owner.find_child("SonidoEfectos", true, false)
 			rutaSonidoMusica = owner.find_child("SonidoMusica", true, false)
 			rutaSonidoGeneral = owner.find_child("SonidoGeneral", true, false)
@@ -38,13 +44,32 @@ func _ready() -> void:
 			obtenerValorInicialFotogramasSegundo()
 			obtenerValorInicialResolucion()
 			
-		else:
+		elif escenaActual == Acciones.ESCENAS.get("PrepararPartida"):
 			selectorNombres = owner.find_child("SelectorNombres", true, false)
 			introducirNombre = owner.find_child("IntroducirNombre", true, false)
 			botonIniciarPartida = owner.find_child("BotonIniciarPartida", true, false)
 			
-			if selectorNombres: cargarNombresEnSelector()
-			if botonIniciarPartida: botonIniciarPartida.disabled = true
+			botonPrimerPersonaje = owner.find_child("BotonPrimerPersonaje", true, false)
+			botonSegundoPersonaje = owner.find_child("BotonSegundoPersonaje", true, false)
+			botonTercerPersonaje = owner.find_child("BotonTercerPersonaje", true, false)
+			botonPrimerPersonaje.pressed.connect(_asignarPersonaje.bind(botonPrimerPersonaje))
+			botonSegundoPersonaje.pressed.connect(_asignarPersonaje.bind(botonSegundoPersonaje))
+			botonTercerPersonaje.pressed.connect(_asignarPersonaje.bind(botonTercerPersonaje))
+			
+			if selectorNombres:
+				cargarNombresEnSelector()
+			if botonIniciarPartida:
+				botonIniciarPartida.disabled = true
+
+func _asignarPersonaje(boton: Button):
+	if botonPrevio != null:
+		botonPrevio.disabled = false
+	botonPrevio = boton
+	
+	boton.disabled = true
+	Acciones.mostrarMensajeTemporal("Personaje seleccionado: " + boton.accessibility_description)
+	Acciones.personajeUtilizado = boton.accessibility_name
+	_comprobarPersonajeUtilizado()
 
 func aplicarValoresSonidos() -> void:
 	rutaSonidoEfectos.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoEfectos)))
@@ -112,29 +137,25 @@ func introducirNombrePersonaje(_index: int) -> void:
 	if seleccion == "Ninguno":
 		introducirNombre.editable = true
 		introducirNombre.text = ""
-		_deshabilitarBotonInicio()
+		_comprobarPersonajeUtilizado()
 	else:
 		introducirNombre.text = seleccion
 		introducirNombre.editable = false
-		_habilitarBotonInicio()
+		_comprobarPersonajeUtilizado()
 
-func _habilitarBotonInicio() -> void:
+func _comprobarPersonajeUtilizado() -> void:
+	if Acciones.personajeUtilizado != "" && Acciones.personajeUtilizado != null:
+		_habilitarBotonInicioPartida()
+	else:
+		_deshabilitarBotonInicioPartida()
+
+func _habilitarBotonInicioPartida() -> void:
 	if(botonIniciarPartida.disabled):
 		botonIniciarPartida.disabled = false
 
-func _deshabilitarBotonInicio() -> void:
+func _deshabilitarBotonInicioPartida() -> void:
 	if(!botonIniciarPartida.disabled):
 		botonIniciarPartida.disabled = true
-
-func comprobarContenidoNombre(_texto: String) -> void:
-	if introducirNombre.text.strip_edges().is_empty():
-		_deshabilitarBotonInicio()
-	else:
-		if !Dao.existeJugador(introducirNombre.text):
-			_habilitarBotonInicio()
-		else:
-			Acciones.mostrarMensajeTemporal("El jugador ya existe, escogelo del selector")
-			_deshabilitarBotonInicio()
 
 """
 Funciones para aplicar el cambio de volumen en los diferentes Buses de sonido, el valor recibido en cada función es el valor del volumen del sonido para cada
@@ -167,6 +188,9 @@ func prepararPartida() -> void:
 
 func comenzarPartida() -> void:
 	Acciones.proximaEscenaCarga = "Partida"
+	if introducirNombre.text.strip_edges().is_empty():
+		introducirNombre.text = "Invitado"
+	
 	Dao.insertarJugador(introducirNombre.text)
 	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))
 
@@ -189,6 +213,7 @@ Función que comprueba la accion a realizar antes de volver a una escena anterio
 llevará directamente al menú principal guardando el estado de la partida.
 """
 func escenaAnterior() -> void:
+	_limpiarPersonajeUtilizado()
 	Acciones.comprobarEscenaAnterior()
 
 func salirGuardando() -> void:
@@ -202,7 +227,7 @@ Esta función únicamente será usada para salir sin guardar ya que llama direct
 func salirSinGuardar() -> void:
 	if(Acciones.guardarPartida):
 		Acciones.guardarPartida = false
-	Acciones.comprobarEscenaAnterior()
+	escenaAnterior()
 
 func confirmarAplicarAjustes() -> void:
 	if(!aplicarConf):
@@ -274,3 +299,7 @@ func sonidoSeleccionBoton() -> void:
 
 func sonidoPresionarBoton() -> void:
 	Acciones.aplicarSonido(Acciones.EFECTOS.get("ClicBoton"))
+
+func _limpiarPersonajeUtilizado() -> void:
+	if(Acciones.personajeUtilizado != "" || Acciones.personajeUtilizado != null):
+		Acciones.personajeUtilizado = ""

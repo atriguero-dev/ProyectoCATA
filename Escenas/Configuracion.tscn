@@ -161,7 +161,7 @@ offset_right = 133.0
 offset_bottom = 90.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 32
-text = "CONFIGURACIÓN"
+text = "Configuración"
 horizontal_alignment = 1
 vertical_alignment = 2
 
@@ -254,19 +254,19 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [connection signal="mouse_entered" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="aplicarConfiguracion"]
 [connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="aplicarConfiguracion"]
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
 [connection signal="value_changed" from="SonidoEfectos" to="SonidoEfectos" method="valorEfectosCambiado"]
 [connection signal="value_changed" from="SonidoMusica" to="SonidoMusica" method="valorMusicaCambiado"]
 [connection signal="value_changed" from="SonidoGeneral" to="SonidoGeneral" method="valorGeneralCambiado"]
 [connection signal="item_selected" from="SelectorFPS" to="SelectorFPS" method="obtenerNuevoValorFotogramaSegundo"]
 [connection signal="item_selected" from="SelectorResoluciones" to="SelectorResoluciones" method="obtenerNuevoValorResolucion"]
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="confirmarAplicarAjustes"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="confirmarAplicarAjustes"]
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="rechazarAplicarAjustes"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="rechazarAplicarAjustes"]

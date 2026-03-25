@@ -1,22 +1,173 @@
 [gd_scene format=3 uid="uid://67goem2eaq5h"]
 
 [ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
+[ext_resource type="Texture2D" uid="uid://c8t1k35e1boi2" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/expert druid/ExpertDruid.png" id="2_jyd4g"]
+[ext_resource type="Texture2D" uid="uid://byvkorhxxct50" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/novice pyromancer/NovicePyromancer.png" id="2_njkxd"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_x3clf"]
+[ext_resource type="Texture2D" uid="uid://btacyglv88qpd" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/deft sorceress/DeftSorceress.png" id="4_tgxwg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5neiv"]
+atlas = ExtResource("2_jyd4g")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m45sm"]
+atlas = ExtResource("2_jyd4g")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tapli"]
+atlas = ExtResource("2_jyd4g")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bl2ew"]
+atlas = ExtResource("2_jyd4g")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ljy7"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyd4g"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tgxwg"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ykrkv"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y6kpi"]
+atlas = ExtResource("4_tgxwg")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j4uhm"]
+atlas = ExtResource("4_tgxwg")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kqhj"]
+atlas = ExtResource("4_tgxwg")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6cnp"]
+atlas = ExtResource("4_tgxwg")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0c2xs"]
+atlas = ExtResource("2_jyd4g")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0ifp"]
+atlas = ExtResource("2_jyd4g")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njkxd"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nnmwu"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e1rhn"]
+atlas = ExtResource("4_tgxwg")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1fiae"]
+atlas = ExtResource("4_tgxwg")
+region = Rect2(32, 0, 16, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5neiv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m45sm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tapli")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bl2ew")
+}],
 "loop": true,
-"name": &"Movimiento",
+"name": &"Movimiento_Druid",
 "speed": 5.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ljy7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jyd4g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tgxwg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ykrkv")
+}],
 "loop": true,
-"name": &"Quieto",
+"name": &"Movimiento_Pyromancer",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y6kpi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j4uhm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kqhj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6cnp")
+}],
+"loop": true,
+"name": &"Movimiento_Sorceress",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0c2xs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0ifp")
+}],
+"loop": true,
+"name": &"Quieto_Druid",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_njkxd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nnmwu")
+}],
+"loop": true,
+"name": &"Quieto_Pyromancer",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e1rhn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1fiae")
+}],
+"loop": true,
+"name": &"Quieto_Sorceress",
+"speed": 1.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6maih"]
+radius = 13.0
+height = 42.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x3clf"]
 bg_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
@@ -33,11 +184,14 @@ position = Vector2(1941, 951)
 script = ExtResource("1_x3clf")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1126914570]
-scale = Vector2(0.016874952, 0.011874902)
+texture_filter = 1
+position = Vector2(6.999996, -27.999968)
+scale = Vector2(3.018, 3)
 sprite_frames = SubResource("SpriteFrames_fwstw")
-animation = &"Quieto"
+animation = &"Movimiento_Druid"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=416278872]
+position = Vector2(6, -25)
 shape = SubResource("CapsuleShape2D_6maih")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1520785263]
@@ -121,17 +275,17 @@ text = "Guardar y salir"
 script = ExtResource("2_x3clf")
 
 [connection signal="mouse_entered" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="pausarPartida"]
 [connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="pausarPartida"]
 [connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="pausarPartida"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="pausarPartida"]
 [connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="modificarConfiguracion"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="modificarConfiguracion"]
 [connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="salirSinGuardar"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="salirSinGuardar"]
 [connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="salirGuardando"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="salirGuardando"]
