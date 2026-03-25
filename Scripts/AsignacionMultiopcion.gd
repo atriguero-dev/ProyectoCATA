@@ -21,6 +21,7 @@ var rutaSonidoGeneral
 var botonPrimerPersonaje
 var botonSegundoPersonaje
 var botonTercerPersonaje
+var botonVolver
 
 var botonPrevio
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 			selectorNombres = owner.find_child("SelectorNombres", true, false)
 			introducirNombre = owner.find_child("IntroducirNombre", true, false)
 			botonIniciarPartida = owner.find_child("BotonIniciarPartida", true, false)
+			botonVolver = owner.find_child("BotonVolver", true, false)
 			
 			botonPrimerPersonaje = owner.find_child("BotonPrimerPersonaje", true, false)
 			botonSegundoPersonaje = owner.find_child("BotonSegundoPersonaje", true, false)
@@ -187,9 +189,13 @@ func prepararPartida() -> void:
 		Acciones.cambiarEscena(Acciones.ESCENAS.get("ContinuarPartida"))
 
 func comenzarPartida() -> void:
+	botonIniciarPartida.disabled = true
+	botonVolver.disabled = true
 	Acciones.proximaEscenaCarga = "Partida"
 	if introducirNombre.text.strip_edges().is_empty():
 		introducirNombre.text = "Invitado"
+		Acciones.mostrarMensajeTemporal("Aplicando el nombre predeterminado...")
+		await get_tree().create_timer(2).timeout
 	
 	Dao.insertarJugador(introducirNombre.text)
 	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))

@@ -70,6 +70,8 @@ var carpetaDatos
 var db
 var personajeUtilizado
 
+var _tween: Tween
+
 # --- Funciones ---
 
 # Inicialización del Singleton: Configura audio, carga ajustes y centra la ventana
@@ -405,17 +407,19 @@ func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
 
 func mostrarMensajeTemporal(mensaje: String) -> void:
 	var mensajeTemporal = get_tree().current_scene.get_node("ToastLabel")
-	
-	if(!mensajeTemporal.visible):
-		mensajeTemporal.text = mensaje
-		mensajeTemporal.show()
 
-		var tween = create_tween()
-		mensajeTemporal.modulate.a = 0
-		tween.tween_property(mensajeTemporal, "modulate:a", 1.0, 0.2)
-		tween.tween_interval(1.25)
-		tween.tween_property(mensajeTemporal, "modulate:a", 0.0, 0.5)
-		tween.tween_callback(mensajeTemporal.hide)
+	if _tween and _tween.is_running():
+		_tween.kill()
+
+	mensajeTemporal.text = mensaje
+	mensajeTemporal.modulate.a = 0
+	mensajeTemporal.show()
+
+	_tween = create_tween()
+	_tween.tween_property(mensajeTemporal, "modulate:a", 1.0, 0.2)
+	_tween.tween_interval(1.25)
+	_tween.tween_property(mensajeTemporal, "modulate:a", 0.0, 0.5)
+	_tween.tween_callback(mensajeTemporal.hide)
 
 func borrarArchivoPartida() -> void:
 	if(FileAccess.file_exists(archivoPartida)):
