@@ -1,6 +1,18 @@
 [gd_scene format=3 uid="uid://bu7h5iqtesvaf"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_kqtsp"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_uljkm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kqtsp"]
+bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3854925, 0.3854925, 0.38549235, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
 
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
@@ -14,17 +26,111 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 text = "↩"
-script = ExtResource("1_kqtsp")
+script = ExtResource("2_uljkm")
 
 [node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286]
 layout_mode = 0
-offset_left = 490.0
-offset_top = 425.0
-offset_right = 765.0
-offset_bottom = 497.0
+offset_left = 463.0
+offset_top = 480.0
+offset_right = 688.0
+offset_bottom = 533.0
 theme_override_font_sizes/font_size = 32
 text = "Iniciar partida"
-script = ExtResource("1_kqtsp")
+script = ExtResource("2_uljkm")
 
+[node name="SelectorNombres" type="OptionButton" parent="." unique_id=1860022282]
+layout_mode = 0
+offset_left = 455.0
+offset_top = 195.0
+offset_right = 698.0
+offset_bottom = 229.0
+script = ExtResource("2_uljkm")
+
+[node name="TituloFiltroNombre" type="Label" parent="SelectorNombres" unique_id=1739687759]
+layout_mode = 0
+offset_top = -23.0
+offset_right = 154.0
+text = "Nombre del jugador:"
+vertical_alignment = 1
+
+[node name="ToastLabel" type="Label" parent="." unique_id=701775412]
+visible = false
+layout_mode = 0
+offset_left = 312.0
+offset_top = 420.0
+offset_right = 838.5
+offset_bottom = 461.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_kqtsp")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IntroducirNombre" type="LineEdit" parent="." unique_id=924352172]
+layout_mode = 0
+offset_left = 458.0
+offset_top = 244.0
+offset_right = 693.0
+offset_bottom = 275.0
+placeholder_text = "Introduzca un nombre..."
+max_length = 15
+script = ExtResource("2_uljkm")
+
+[node name="BotonTercerPersonaje" type="Button" parent="." unique_id=949333223]
+layout_mode = 0
+offset_left = 715.0
+offset_top = 324.0
+offset_right = 817.0
+offset_bottom = 385.0
+accessibility_name = "Sorceress"
+accessibility_description = "Hechicero"
+text = "Hechicero"
+script = ExtResource("2_uljkm")
+
+[node name="BotonSegundoPersonaje" type="Button" parent="." unique_id=1749398331]
+layout_mode = 1
+offset_left = 525.0
+offset_top = 324.0
+offset_right = 627.0
+offset_bottom = 385.0
+accessibility_name = "Druid"
+accessibility_description = "Druida"
+text = "Druida"
+script = ExtResource("2_uljkm")
+
+[node name="BotonPrimerPersonaje" type="Button" parent="." unique_id=1674170484]
+layout_mode = 0
+offset_left = 335.0
+offset_top = 324.0
+offset_right = 437.0
+offset_bottom = 385.0
+accessibility_name = "Pyromancer"
+accessibility_description = "Piromante"
+text = "Piromante"
+script = ExtResource("2_uljkm")
+
+[node name="Label" type="Label" parent="." unique_id=918901696]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 443.0
+offset_right = 709.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 32
+text = "Preparar partida"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="mouse_entered" from="BotonIniciarPartida" to="BotonIniciarPartida" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]
+[connection signal="item_selected" from="SelectorNombres" to="SelectorNombres" method="introducirNombrePersonaje"]
+[connection signal="mouse_entered" from="BotonTercerPersonaje" to="BotonTercerPersonaje" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="BotonTercerPersonaje" to="BotonTercerPersonaje" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonSegundoPersonaje" to="BotonSegundoPersonaje" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="BotonSegundoPersonaje" to="BotonSegundoPersonaje" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonPrimerPersonaje" to="BotonPrimerPersonaje" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="BotonPrimerPersonaje" to="BotonPrimerPersonaje" method="sonidoPresionarBoton"]

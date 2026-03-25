@@ -22,8 +22,8 @@ const MUSICAS: Dictionary = {
 }
 
 const EFECTOS: Dictionary = {
-	"MusicaInicio" : "res://Sonidos/Musica/MusicaInicio.mp3",
-	"MusicaPartida" : "res://Sonidos/Musica/MusicaInicio.mp3"
+	"ClicBoton" : "res://Sonidos/Efectos/Botones/ClicBoton.mp3",
+	"SeleccionBoton" : "res://Sonidos/Efectos/Botones/SeleccionBoton.mp3"
 }
 
 # Opciones de resolución disponibles para el usuario
@@ -68,6 +68,7 @@ var archivoConfiguracion
 var archivoPartida
 var carpetaDatos
 var db
+var personajeUtilizado
 
 # --- Funciones ---
 
@@ -85,19 +86,16 @@ func _ready() -> void:
 
 func insertarUsuarioPredeterminado() -> void:
 	
-	# Inserción usuario predeterminado en base de datos
-	db.query("BEGIN TRANSACTION")
-	
-	db.query("INSERT OR IGNORE INTO Jugador (nombre) VALUES ('sahskafgh')")
+	Dao.insertarJugador("Invitado")
 
 	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
 	## Al no mencionar idHistorial, SQLite lo genera solo
-	var sql_insert = """
-		INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		VALUES ('sahskafgh', 'Guerrero', 99999, '01:20:15', '2025-05-22')
-	"""
-	db.query(sql_insert)
-	db.query("COMMIT")
+	#var sql_insert = """
+		#INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
+		#VALUES ('wqrvs', 'Guerrero', 99999, '01:20:15', '2025-05-22')
+	#"""
+	#db.query(sql_insert)
+	#db.query("COMMIT")
 
 # Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
@@ -128,6 +126,8 @@ func configurarBaseDeDatos() -> void:
 		db.query("PRAGMA foreign_keys = ON")
 		db.query("PRAGMA journal_mode = WAL")
 		db.query("PRAGMA synchronous = NORMAL")
+		
+		Dao.inicializar(db)
 		
 		# Tabla Jugador
 		var sqlJugador = """
@@ -253,8 +253,11 @@ func obtenerConfiguracion() -> void:
 	if(!DirAccess.dir_exists_absolute(rutaFinal)):
 		DirAccess.make_dir_recursive_absolute(rutaFinal)
 	
-	archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
-	archivoPartida = rutaFinal.path_join("Partida.json")
+	if(!archivoConfiguracion):
+		archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
+	
+	if(!archivoPartida):
+		archivoPartida = rutaFinal.path_join("Partida.json")
 	
 	if(FileAccess.file_exists(archivoConfiguracion)):
 		var configuracionActual = JSON.parse_string(leerConfiguracion())

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d1dp02vq4aeyx"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_20qv4"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="1_20qv4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_20qv4"]
 bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
@@ -98,7 +98,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_20qv4")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[connection signal="mouse_entered" from="BotonConfiguracion" to="BotonConfiguracion" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="modificarConfiguracion"]
+[connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonSalir" to="BotonSalir" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonSalir" to="BotonSalir" method="salirDelJuego"]
+[connection signal="pressed" from="BotonSalir" to="BotonSalir" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonPrepararPartida" to="BotonPrepararPartida" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonPrepararPartida" to="BotonPrepararPartida" method="prepararPartida"]
+[connection signal="pressed" from="BotonPrepararPartida" to="BotonPrepararPartida" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="BotonHistorial" to="BotonHistorial" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonHistorial" to="BotonHistorial" method="mostrarHistorial"]
+[connection signal="pressed" from="BotonHistorial" to="BotonHistorial" method="sonidoPresionarBoton"]

@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://c1ut1pullpmun"]
 
-[ext_resource type="Script" uid="uid://m4oj37l753p6" path="res://Scripts/AsignacionBotones.gd" id="1_81l5h"]
 [ext_resource type="Script" uid="uid://dm4aoatt4kyak" path="res://Scripts/AsignacionHistorial.gd" id="2_xlrta"]
-[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcionHist.gd" id="3_0hja2"]
+[ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_0hja2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xlrta"]
 bg_color = Color(0.17283279, 0.17283261, 0.1728327, 1)
@@ -73,7 +72,7 @@ columns = 2
 [node name="HBoxContainer" type="HBoxContainer" parent="Jugador/VBoxContainer" unique_id=190556119]
 layout_mode = 2
 
-[node name="BotonVolver" type="Button" parent="." unique_id=1243282593]
+[node name="BotonVolver" type="Button" parent="." unique_id=1243282593 node_paths=PackedStringArray("scriptHistorial")]
 layout_mode = 0
 offset_left = 35.0
 offset_top = 25.0
@@ -81,7 +80,8 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 text = "↩"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
+scriptHistorial = NodePath("../Historial")
 
 [node name="Historial" type="PanelContainer" parent="." unique_id=578661120]
 visible = false
@@ -135,7 +135,7 @@ offset_left = 95.0
 offset_top = 565.0
 offset_right = 287.0
 offset_bottom = 607.0
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
 
 [node name="TituloTabla" type="Label" parent="." unique_id=438439938]
@@ -159,7 +159,7 @@ offset_right = 941.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "⬅"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
 
 [node name="PaginaSiguiente" type="Button" parent="." unique_id=2121035639 node_paths=PackedStringArray("scriptHistorial")]
@@ -170,7 +170,7 @@ offset_right = 1041.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 text = "⮕"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
 
 [node name="ConfirmarNombre" type="CanvasLayer" parent="." unique_id=1691709767]
@@ -232,14 +232,14 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Aceptar"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
 
 [node name="Cancelar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=1880959855 node_paths=PackedStringArray("scriptHistorial")]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancelar"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
 
 [node name="ToastLabel" type="Label" parent="." unique_id=1601139469]
@@ -250,10 +250,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -215.0
-offset_top = -83.0
-offset_right = 215.0
-offset_bottom = -42.0
+offset_left = -263.25
+offset_top = -80.0
+offset_right = 263.25
+offset_bottom = -39.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_q4rtn")
@@ -322,14 +322,14 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Aceptar"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
 
 [node name="Cancelar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=801010054 node_paths=PackedStringArray("scriptHistorial")]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancelar"
-script = ExtResource("1_81l5h")
+script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
 
 [node name="SelectorNombres" type="OptionButton" parent="." unique_id=1734426161 node_paths=PackedStringArray("scriptHistorial")]
@@ -365,13 +365,29 @@ offset_bottom = -3.0
 text = "Personaje:"
 vertical_alignment = 1
 
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="mouse_entered" from="CambioTabla" to="CambioTabla" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="CambioTabla" to="CambioTabla" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="CambioTabla" to="CambioTabla" method="cambiarTablaHistorial"]
+[connection signal="mouse_entered" from="PaginaAnterior" to="PaginaAnterior" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="retrocederPagina"]
+[connection signal="mouse_entered" from="PaginaSiguiente" to="PaginaSiguiente" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
+[connection signal="mouse_entered" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]
+[connection signal="mouse_entered" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarCambioNombre"]
-[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarBorrarJugador"]
+[connection signal="mouse_entered" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]
+[connection signal="mouse_entered" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarBorrarJugador"]
 [connection signal="item_selected" from="SelectorNombres" to="SelectorNombres" method="busquedaPorNombre"]
 [connection signal="item_selected" from="SelectorPersonajes" to="SelectorPersonajes" method="busquedaPorPersonaje"]

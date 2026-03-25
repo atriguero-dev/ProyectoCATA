@@ -58,10 +58,10 @@ correspondiente pasando por parámetro el nombre de la animación en cuestión.
 func realizarMovimiento() -> void:
 	if(direccion):
 		velocity = direccion * VELOCIDAD
-		animacion = "Movimiento"
+		animacion = "Movimiento_" + Acciones.personajeUtilizado
 	else:
 		velocity = direccion
-		animacion = "Quieto"
+		animacion = "Quieto_" + Acciones.personajeUtilizado
 	
 	animacionYDireccionSprite()
 

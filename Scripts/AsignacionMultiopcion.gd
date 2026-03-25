@@ -1,0 +1,305 @@
+extends Control
+
+@export var scriptHistorial: AsignacionHistorial
+@export var sonidoGeneral: String = "Master"
+@export var sonidoMusica: String = "Musica"
+@export var sonidoEfectos: String = "Efectos"
+
+var aplicarConf: bool = true
+
+var nombreJugador
+
+var selectorNombres
+var selectorPersonajes
+var selectorResoluciones
+var selectorFotogramas
+var introducirNombre
+var botonIniciarPartida
+var rutaSonidoEfectos
+var rutaSonidoMusica
+var rutaSonidoGeneral
+var botonPrimerPersonaje
+var botonSegundoPersonaje
+var botonTercerPersonaje
+
+var botonPrevio
+
+func _ready() -> void:
+	if(owner != null):
+		var escenaActual = owner.scene_file_path
+		
+		if escenaActual == Acciones.ESCENAS.get("Historial"):
+			selectorNombres = owner.find_child("SelectorNombres", true, false)
+			selectorPersonajes = owner.find_child("SelectorPersonajes", true, false)
+			cargarNombresEnSelector()
+			cargarPersonajesEnSelector()
+			
+		elif escenaActual == Acciones.ESCENAS.get("Configuracion"):
+			rutaSonidoEfectos = owner.find_child("SonidoEfectos", true, false)
+			rutaSonidoMusica = owner.find_child("SonidoMusica", true, false)
+			rutaSonidoGeneral = owner.find_child("SonidoGeneral", true, false)
+			selectorResoluciones = owner.find_child("SelectorResoluciones", true, false)
+			selectorFotogramas = owner.find_child("SelectorFPS", true, false)
+			aplicarValoresSonidos()
+			obtenerValorInicialFotogramasSegundo()
+			obtenerValorInicialResolucion()
+			
+		elif escenaActual == Acciones.ESCENAS.get("PrepararPartida"):
+			selectorNombres = owner.find_child("SelectorNombres", true, false)
+			introducirNombre = owner.find_child("IntroducirNombre", true, false)
+			botonIniciarPartida = owner.find_child("BotonIniciarPartida", true, false)
+			
+			botonPrimerPersonaje = owner.find_child("BotonPrimerPersonaje", true, false)
+			botonSegundoPersonaje = owner.find_child("BotonSegundoPersonaje", true, false)
+			botonTercerPersonaje = owner.find_child("BotonTercerPersonaje", true, false)
+			botonPrimerPersonaje.pressed.connect(_asignarPersonaje.bind(botonPrimerPersonaje))
+			botonSegundoPersonaje.pressed.connect(_asignarPersonaje.bind(botonSegundoPersonaje))
+			botonTercerPersonaje.pressed.connect(_asignarPersonaje.bind(botonTercerPersonaje))
+			
+			if selectorNombres:
+				cargarNombresEnSelector()
+			if botonIniciarPartida:
+				botonIniciarPartida.disabled = true
+
+func _asignarPersonaje(boton: Button):
+	if botonPrevio != null:
+		botonPrevio.disabled = false
+	botonPrevio = boton
+	
+	boton.disabled = true
+	Acciones.mostrarMensajeTemporal("Personaje seleccionado: " + boton.accessibility_description)
+	Acciones.personajeUtilizado = boton.accessibility_name
+	_comprobarPersonajeUtilizado()
+
+func aplicarValoresSonidos() -> void:
+	rutaSonidoEfectos.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoEfectos)))
+	rutaSonidoMusica.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoMusica)))
+	rutaSonidoGeneral.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(sonidoGeneral)))
+
+func obtenerValorInicialResolucion() -> void:
+	selectorResoluciones.selected = Acciones.RESOLUCIONES.find_key(Acciones.resolucion) if Acciones.RESOLUCIONES.find_key(Acciones.resolucion) != null else -1
+
+func obtenerValorInicialFotogramasSegundo() -> void:
+	selectorFotogramas.selected = Acciones.FOTOGRAMASSEGUNDO.find_key(Acciones.fps) if Acciones.FOTOGRAMASSEGUNDO.find_key(Acciones.fps) != null else -1
+
+func obtenerNuevoValorFotogramaSegundo(index: int) -> void:
+	Acciones.fpsPersonalizados(index)
+
+func obtenerNuevoValorResolucion(index: int) -> void:
+	Acciones.resolucionPersonalizada(index)
+
+func busquedaPorNombre(_index: int) -> void:
+	_notificar_cambio()
+
+func busquedaPorPersonaje(_index: int) -> void:
+	_notificar_cambio()
+
+func _notificar_cambio() -> void:
+	scriptHistorial.filtrarHistorial()
+
+func cargarNombresEnSelector() -> void:
+	selectorNombres.clear()
+	
+	var datos = Dao.obtenerNombres()
+	
+	if datos and datos.size() > 0:
+		selectorNombres.disabled = false
+		selectorNombres.add_item("Ninguno")
+		for fila in datos:
+			selectorNombres.add_item(str(fila["nombre"]))
+		selectorNombres.selected = 0
+	else:
+		selectorNombres.add_item("Sin nombres")
+		selectorNombres.disabled = true
+		
+	var popup = selectorNombres.get_popup()
+	popup.max_size.y = 200
+
+func cargarPersonajesEnSelector() -> void:
+	selectorPersonajes.clear()
+	
+	if Acciones.LISTAPERSONAJES.size() > 0:
+		selectorPersonajes.disabled = false
+		selectorPersonajes.add_item("Ninguno")
+		for personaje in Acciones.LISTAPERSONAJES:
+			selectorPersonajes.add_item(str(personaje))
+		selectorPersonajes.selected = 0
+	else:
+		selectorPersonajes.add_item("Sin Personajes")
+		selectorPersonajes.disabled = true
+	
+	var popup = selectorPersonajes.get_popup()
+	popup.max_size.y = 200
+
+func introducirNombrePersonaje(_index: int) -> void:
+	var seleccion = selectorNombres.get_item_text(selectorNombres.selected)
+	
+	if seleccion == "Ninguno":
+		introducirNombre.editable = true
+		introducirNombre.text = ""
+		_comprobarPersonajeUtilizado()
+	else:
+		introducirNombre.text = seleccion
+		introducirNombre.editable = false
+		_comprobarPersonajeUtilizado()
+
+func _comprobarPersonajeUtilizado() -> void:
+	if Acciones.personajeUtilizado != "" && Acciones.personajeUtilizado != null:
+		_habilitarBotonInicioPartida()
+	else:
+		_deshabilitarBotonInicioPartida()
+
+func _habilitarBotonInicioPartida() -> void:
+	if(botonIniciarPartida.disabled):
+		botonIniciarPartida.disabled = false
+
+func _deshabilitarBotonInicioPartida() -> void:
+	if(!botonIniciarPartida.disabled):
+		botonIniciarPartida.disabled = true
+
+"""
+Funciones para aplicar el cambio de volumen en los diferentes Buses de sonido, el valor recibido en cada función es el valor del volumen del sonido para cada
+deslizador. Con la modificación de cada deslizador de volumen se enviará el nombre del Bus de sonido junto al valor recibido.
+"""
+func valorGeneralCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoGeneral, valor)
+
+func valorMusicaCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoMusica, valor)
+
+func valorEfectosCambiado(valor: float) -> void:
+	Acciones.cambiarSonido(sonidoEfectos, valor)
+
+"""
+Funciones en las que se cambia de escena, cada función es un botón diferente
+y cada botón realiza una acción diferente, obteniendo del Script 'AccionBotones'
+las constantes y llamando al metodo 'cambiarEscena' enviando como parámetro dicha escena.
+"""
+func salirDelJuego() -> void:
+	# Tiempo de espera para que el sonido del boton al salir comience a sonar
+	await get_tree().create_timer(0.1).timeout
+	Acciones.salir()
+
+func prepararPartida() -> void:
+	if(!FileAccess.file_exists(Acciones.archivoPartida)):
+		Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+	else:
+		Acciones.cambiarEscena(Acciones.ESCENAS.get("ContinuarPartida"))
+
+func comenzarPartida() -> void:
+	Acciones.proximaEscenaCarga = "Partida"
+	if introducirNombre.text.strip_edges().is_empty():
+		introducirNombre.text = "Invitado"
+	
+	Dao.insertarJugador(introducirNombre.text)
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))
+
+func modificarConfiguracion() -> void:
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("Configuracion"))
+
+func mostrarHistorial() -> void:
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("Historial"))
+
+func aplicarConfiguracion() -> void:
+	if(Acciones.cambiosPendientes):
+		Acciones.guardarConfiguracion()
+		Acciones.centrarVentana()
+		Acciones.mostrarMensajeTemporal("Configuración aplicada correctamente")
+	else:
+		Acciones.mostrarMensajeTemporal("No hay cambios que aplicar")
+
+"""
+Función que comprueba la accion a realizar antes de volver a una escena anterior exceptuando salir guardando que 
+llevará directamente al menú principal guardando el estado de la partida.
+"""
+func escenaAnterior() -> void:
+	_limpiarPersonajeUtilizado()
+	Acciones.comprobarEscenaAnterior()
+
+func salirGuardando() -> void:
+	if(!Acciones.guardarPartida):
+		Acciones.guardarPartida = true
+	escenaAnterior()
+
+"""
+Esta función únicamente será usada para salir sin guardar ya que llama directamente a la función dedicada para ello
+"""
+func salirSinGuardar() -> void:
+	if(Acciones.guardarPartida):
+		Acciones.guardarPartida = false
+	escenaAnterior()
+
+func confirmarAplicarAjustes() -> void:
+	if(!aplicarConf):
+		aplicarConf = true
+	
+	Acciones.guardarConfiguracion()
+	Acciones.centrarVentana()
+	cambioRealizado()
+
+func rechazarAplicarAjustes() -> void:
+	if(aplicarConf):
+		aplicarConf = false
+	
+	Acciones.cancelarAjustesPersonalizados()
+	cambioRealizado()
+
+func cambioRealizado() -> void:
+	var mensaje
+	
+	if(aplicarConf):
+		mensaje = "Configuración aplicada correctamente"
+	else:
+		mensaje = "No se han aplicado los cambios"
+	
+	Acciones.ventanaConfirmacion = false
+	get_tree().current_scene.get_node("ConfirmarAjustes").hide()
+	Acciones.comprobarEscenaAnterior()
+	Acciones.mostrarMensajeTemporal(mensaje)
+
+func pausarPartida() -> void:
+	Acciones.pausarPartida()
+
+func cambiarTablaHistorial() -> void:
+	scriptHistorial.cambiarTabla()
+
+func avanzarPagina() -> void:
+	scriptHistorial.paginaSiguiente()
+
+func retrocederPagina() -> void:
+	scriptHistorial.paginaAnterior()
+
+func aceptarCambioNombre() -> void:
+	scriptHistorial.aplicarNombre()
+
+func cancelarCambioNombre() -> void:
+	scriptHistorial.cancelarCambioNombre()
+
+func aceptarBorrarJugador() -> void:
+	scriptHistorial.aceptarBorrado()
+
+func cancelarBorrarJugador() -> void:
+	scriptHistorial.cancelarBorrado()
+
+func cancelarContinuarPartida() -> void:
+	Acciones.borrarArchivoPartida()
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PrepararPartida"))
+
+func continuarPartida()-> void:
+	Acciones.cargarPartida = true
+	comenzarPartida()
+
+func sonidoSeleccionBoton() -> void:
+	# Buscamos qué objeto de la interfaz tiene el ratón encima ahora mismo
+	var objeto = get_viewport().gui_get_hovered_control()
+	
+	# Si es un botón y está habilitado, reproducimos el sonido
+	if objeto is Button and not objeto.disabled:
+		Acciones.aplicarSonido(Acciones.EFECTOS.get("SeleccionBoton"))
+
+func sonidoPresionarBoton() -> void:
+	Acciones.aplicarSonido(Acciones.EFECTOS.get("ClicBoton"))
+
+func _limpiarPersonajeUtilizado() -> void:
+	if(Acciones.personajeUtilizado != "" || Acciones.personajeUtilizado != null):
+		Acciones.personajeUtilizado = ""
