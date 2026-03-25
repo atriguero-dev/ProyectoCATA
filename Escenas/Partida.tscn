@@ -289,3 +289,4 @@ script = ExtResource("2_x3clf")
 [connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="salirGuardando"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoPresionarBoton"]
