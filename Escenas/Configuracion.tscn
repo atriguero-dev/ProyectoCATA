@@ -259,6 +259,7 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="value_changed" from="SonidoEfectos" to="SonidoEfectos" method="valorEfectosCambiado"]
 [connection signal="value_changed" from="SonidoMusica" to="SonidoMusica" method="valorMusicaCambiado"]
 [connection signal="value_changed" from="SonidoGeneral" to="SonidoGeneral" method="valorGeneralCambiado"]
@@ -270,3 +271,4 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="rechazarAplicarAjustes"]
+[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
