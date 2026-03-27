@@ -198,7 +198,7 @@ shape = SubResource("CapsuleShape2D_6maih")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1772808135]
 
-[node name="Button4" type="Button" parent="CanvasLayer" unique_id=1614513934]
+[node name="BotonPausa" type="Button" parent="CanvasLayer" unique_id=1614513934]
 offset_left = 45.0
 offset_top = 31.0
 offset_right = 107.0
@@ -254,39 +254,38 @@ offset_right = 484.0
 offset_bottom = 388.0
 theme_override_constants/separation = 40
 
-[node name="Button4" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451]
+[node name="BotonReanudar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451]
 layout_mode = 2
 text = "Continuar partida"
 script = ExtResource("2_x3clf")
 
-[node name="Button3" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347]
+[node name="BotonConfiguracion" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347]
 layout_mode = 2
 text = "Configuración"
 script = ExtResource("2_x3clf")
 
-[node name="Button" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061]
+[node name="BotonSalirSinGuardar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061]
 layout_mode = 2
 text = "Salir sin guardar"
 script = ExtResource("2_x3clf")
 
-[node name="Button2" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040]
+[node name="BotonSalirGuardando" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040]
 layout_mode = 2
 text = "Guardar y salir"
 script = ExtResource("2_x3clf")
 
-[connection signal="mouse_entered" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="CanvasLayer/Button4" to="CanvasLayer/Button4" method="pausarPartida"]
-[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button4" method="pausarPartida"]
-[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button3" method="modificarConfiguracion"]
-[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button" method="salirSinGuardar"]
-[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="salirGuardando"]
-[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" to="MenuPausa/ColorRect/Panel/VBoxContainer/Button2" method="sonidoPresionarBoton"]
+[connection signal="mouse_entered" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="pausarPartida"]
+[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" method="pausarPartida"]
+[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonConfiguracion" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonConfiguracion" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonConfiguracion" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonConfiguracion" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonConfiguracion" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonConfiguracion" method="modificarConfiguracion"]
+[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirSinGuardar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirSinGuardar" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirSinGuardar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirSinGuardar" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirSinGuardar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirSinGuardar" method="salirSinGuardar"]
+[connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando" method="salirGuardando"]

@@ -225,8 +225,15 @@ func escenaAnterior() -> void:
 func salirGuardando() -> void:
 	if(!Acciones.guardarPartida):
 		Acciones.guardarPartida = true
+	
+	_crearArchivoPartida()
 	escenaAnterior()
 
+func _crearArchivoPartida() -> void:
+	var JsonString = JSON.stringify("", "\t")
+	var archivo = FileAccess.open(Acciones.archivoPartida, FileAccess.WRITE)
+	archivo.store_line(JsonString)
+	archivo.close()
 """
 Esta función únicamente será usada para salir sin guardar ya que llama directamente a la función dedicada para ello
 """
@@ -293,7 +300,13 @@ func cancelarContinuarPartida() -> void:
 
 func continuarPartida()-> void:
 	Acciones.cargarPartida = true
+	_obtenerInformacionPartida()
 	comenzarPartida()
+
+func _obtenerInformacionPartida() -> void:
+	if(FileAccess.file_exists(Acciones.archivoPartida)):
+		#TODO
+		pass
 
 func sonidoSeleccionBoton() -> void:
 	# Buscamos qué objeto de la interfaz tiene el ratón encima ahora mismo

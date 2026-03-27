@@ -30,7 +30,8 @@ const EFECTOS: Dictionary = {
 const RESOLUCIONES: Dictionary = {
 	0 : Vector2i(1280, 720),
 	1 : Vector2i(1920, 1080),
-	2 : Vector2i(2560, 1440)
+	2 : Vector2i(2560, 1440),
+	3 : Vector2i(3420, 2224)
 }
 
 # Opciones de límite de FPS (0 suele significar sin límite en Godot)
@@ -42,7 +43,7 @@ const FOTOGRAMASSEGUNDO: Dictionary = {
 	4 : 0
 }
 
-const LISTAPERSONAJES: Array[String] = ["Mago", "Ninja", "Pistolero"]
+const LISTAPERSONAJES: Array[String] = ["Piromante", "Druida", "Hechicero"]
 
 # --- Variables ---
 # Almacena el tamaño nativo de la pantalla al iniciar

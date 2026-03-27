@@ -100,3 +100,7 @@ func insertarJugador(nombre: String) -> void:
 		db.query(sql)
 		
 		db.query("COMMIT;")
+
+func insertarPartidaFinalizada() -> void:
+	#TODO
+	pass
