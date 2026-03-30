@@ -58,10 +58,19 @@ func _ready() -> void:
 			botonSegundoPersonaje.pressed.connect(_asignarPersonaje.bind(botonSegundoPersonaje))
 			botonTercerPersonaje.pressed.connect(_asignarPersonaje.bind(botonTercerPersonaje))
 			
+			_comprobarDesbloqueables()
+			
 			if selectorNombres:
 				cargarNombresEnSelector()
 			if botonIniciarPartida:
 				botonIniciarPartida.disabled = true
+
+func _comprobarDesbloqueables() -> void:
+	if Acciones.desbloqueables == 1:
+		botonSegundoPersonaje.disabled = true
+		botonTercerPersonaje.disabled = true
+	elif Acciones.desbloqueables == 2:
+		botonTercerPersonaje.disabled = true
 
 func _asignarPersonaje(boton: Button):
 	if botonPrevio != null:

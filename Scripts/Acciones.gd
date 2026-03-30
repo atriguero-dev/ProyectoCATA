@@ -27,6 +27,7 @@ const EFECTOS: Dictionary = {
 }
 
 # Opciones de resolución disponibles para el usuario
+# La opción 3 es una resolución específica para mac
 const RESOLUCIONES: Dictionary = {
 	0 : Vector2i(1280, 720),
 	1 : Vector2i(1920, 1080),
@@ -34,7 +35,7 @@ const RESOLUCIONES: Dictionary = {
 	3 : Vector2i(3420, 2224)
 }
 
-# Opciones de límite de FPS (0 suele significar sin límite en Godot)
+# Opciones de límite de FPS (la opción 0 es para fps ilimitados)
 const FOTOGRAMASSEGUNDO: Dictionary = {
 	0 : 60, 
 	1 : 120, 
@@ -62,9 +63,10 @@ var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
 var proximaEscenaCarga: String = "" # Clave de la escena que debe cargar la pantalla de carga
 var guardarPartida: bool = false
 var cargarPartida: bool = false
-var juegoIniciado: bool = false # Controla si el video de intro ya se saltó/terminó
+var juegoIniciado: bool = false # Controla si el video de intro ya se saltó o terminó
 var ventanaConfirmacion: bool = false
 var rutaBase: String
+var desbloqueables
 var archivoConfiguracion
 var archivoPartida
 var carpetaDatos
@@ -266,6 +268,7 @@ func obtenerConfiguracion() -> void:
 		var configuracionActual = JSON.parse_string(leerConfiguracion())
 		resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
 		fps = configuracionActual["fps"]
+		desbloqueables = configuracionActual["desbloqueables"]
 		cambiarSonido("Master", configuracionActual["volumen_master"])
 		cambiarSonido("Musica", configuracionActual["volumen_musica"])
 		cambiarSonido("Efectos", configuracionActual["volumen_efectos"])
@@ -332,7 +335,8 @@ func guardarConfiguracion() -> void:
 		"fps": fps,
 		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
 		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
-		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
+		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos"))),
+		"desbloqueables": 1
 		}
 	var JsonString = JSON.stringify(datos, "\t")
 	var archivo = FileAccess.open(archivoConfiguracion, FileAccess.WRITE)
@@ -349,7 +353,8 @@ func actualizarConfiguracion() -> Dictionary:
 		"fps": fps,
 		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
 		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
-		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos")))
+		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos"))),
+		"desbloqueables": desbloqueables
 	}
 	for clave in nuevosDatos:
 		if(contenidoJson[clave] != nuevosDatos[clave]):
