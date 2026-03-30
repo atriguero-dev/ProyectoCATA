@@ -21,6 +21,7 @@ func videoInicioFinalizado() -> void:
 	Acciones.juegoIniciado = true
 	iniciarCarga()
 
+# Permite saltar el video al iniciar el juego haciendo clic
 func inicioTerminado(event: InputEvent) -> void:
 	if(!Acciones.juegoIniciado):
 		if(event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
@@ -31,7 +32,6 @@ func inicioTerminado(event: InputEvent) -> void:
 func iniciarCarga() -> void:
 	videoInicio.hide()
 	videoCarga.show()
-	videoCarga.play()
 	barra.show()
 	espera = true
 	# 1. Determinar ruta (Simplificado con ternario)

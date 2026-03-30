@@ -12,8 +12,6 @@ var direccion
 var animacion
 var colision
 
-# Como una buena práctica, deberia de reemplazar las acciones UI por acciones personalizadas.
-
 """
 Esta función se ejecuta cada frame.
 De forma predeterminada se llama _process, al ponerle _physics delante se encarga a su vez de gestionar todo el sistema de físicas

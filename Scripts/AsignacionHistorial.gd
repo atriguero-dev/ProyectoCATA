@@ -14,8 +14,6 @@ class_name AsignacionHistorial
 @onready var panelNuevoNombre = $"../ConfirmarNombre"
 @onready var mensajeTemporal = $"../ToastLabel"
 @onready var panelConfirmarBorrado = $"../ConfirmarBorrado"
-
-# Referencias a los selectores (Ajusta las rutas según tu escena)
 @onready var selectorNombres = $"../SelectorNombres"
 @onready var selectorPersonajes = $"../SelectorPersonajes"
 
@@ -80,19 +78,16 @@ func obtenerFiltro() -> String:
 	var condiciones = []
 	var filtro = ""
 	
-	# 1. Validamos que el selector de nombres exista y tenga elementos cargados
 	if(selectorNombres and selectorNombres.item_count > 0):
 		var nombre_sel = selectorNombres.get_item_text(selectorNombres.selected)
 		if(nombre_sel != "Ninguno" and nombre_sel != "Sin nombres"):
 			condiciones.append("nombreJugador = '%s'" % nombre_sel)
 	
-	# 2. Validamos que el selector de personajes exista y tenga elementos cargados
 	if(selectorPersonajes and selectorPersonajes.item_count > 0):
 		var personaje_sel = selectorPersonajes.get_item_text(selectorPersonajes.selected)
 		if(personaje_sel != "Ninguno" and personaje_sel != "Sin Personajes"):
 			condiciones.append("personajeUtilizado = '%s'" % personaje_sel)
 	
-	# 3. Construimos la cláusula WHERE si hay filtros activos
 	if(condiciones.size() > 0):
 		filtro = " WHERE " + " AND ".join(condiciones)
 	
@@ -198,8 +193,6 @@ func agregarDatosJugador() -> void:
 		panelJugador.hide()
 	else:
 		textoNadaMostrar.hide()
-		# Importante: limpiar antes de añadir para que no se dupliquen al ordenar
-		# (Aunque limpiarTablas ya se llama en cambiarTabla y refrescarVistaActual)
 		for fila in datos:
 			crearCeldaDato(str(fila["nombre"]), tablaJugador)
 			crearCeldaAcciones(str(fila["nombre"]), tablaJugador)
@@ -238,7 +231,7 @@ func cambiarTabla() -> void:
 	
 	comprobarBotones()
 
-# --- FUNCIONES DE CREACIÓN ---
+# --- FUNCIONES DE CREACIÓN BOTONES ---
 
 func crearCeldaCabecera(texto: String, destino: GridContainer):
 	var btn = Button.new()
@@ -359,14 +352,12 @@ func _on_borrar_pulsado(nombre: String):
 		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador")
 
 func aplicarNombre() -> void:
-	var nuevo = nombreNuevo.text.strip_edges() # Limpiamos espacios accidentales
+	var nuevo = nombreNuevo.text.strip_edges()
 	
-	# 1. Validación de reglas de negocio
 	if nuevo.to_lower() == "invitado" || Dao.existeJugador(nuevo):
 		Acciones.mostrarMensajeTemporal("El nombre que desea utilizar no está permitido o ya está en uso")
 	else:
 		if Dao.actualizarNombreJugador(nuevo, nombreEditar):
-			# 3. Limpieza de UI tras éxito
 			nombreEditar = null
 			nombreNuevo.text = ""
 			panelNuevoNombre.hide()
@@ -389,7 +380,6 @@ func aceptarBorrado() -> void:
 		refrescarVistaActual()
 		Acciones.mostrarMensajeTemporal("Jugador borrado correctamente")
 	else:
-		# En caso de error (por ejemplo, si el registro está bloqueado)
 		Acciones.mostrarMensajeTemporal("Error al borrar el jugador")
 
 func cancelarBorrado() -> void:

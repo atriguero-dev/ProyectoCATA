@@ -58,10 +58,19 @@ func _ready() -> void:
 			botonSegundoPersonaje.pressed.connect(_asignarPersonaje.bind(botonSegundoPersonaje))
 			botonTercerPersonaje.pressed.connect(_asignarPersonaje.bind(botonTercerPersonaje))
 			
+			_comprobarDesbloqueables()
+			
 			if selectorNombres:
 				cargarNombresEnSelector()
 			if botonIniciarPartida:
 				botonIniciarPartida.disabled = true
+
+func _comprobarDesbloqueables() -> void:
+	if Acciones.desbloqueables == 1:
+		botonSegundoPersonaje.disabled = true
+		botonTercerPersonaje.disabled = true
+	elif Acciones.desbloqueables == 2:
+		botonTercerPersonaje.disabled = true
 
 func _asignarPersonaje(boton: Button):
 	if botonPrevio != null:
@@ -225,8 +234,15 @@ func escenaAnterior() -> void:
 func salirGuardando() -> void:
 	if(!Acciones.guardarPartida):
 		Acciones.guardarPartida = true
+	
+	_crearArchivoPartida()
 	escenaAnterior()
 
+func _crearArchivoPartida() -> void:
+	var JsonString = JSON.stringify("", "\t")
+	var archivo = FileAccess.open(Acciones.archivoPartida, FileAccess.WRITE)
+	archivo.store_line(JsonString)
+	archivo.close()
 """
 Esta función únicamente será usada para salir sin guardar ya que llama directamente a la función dedicada para ello
 """
@@ -293,7 +309,13 @@ func cancelarContinuarPartida() -> void:
 
 func continuarPartida()-> void:
 	Acciones.cargarPartida = true
+	_obtenerInformacionPartida()
 	comenzarPartida()
+
+func _obtenerInformacionPartida() -> void:
+	if(FileAccess.file_exists(Acciones.archivoPartida)):
+		#TODO
+		pass
 
 func sonidoSeleccionBoton() -> void:
 	# Buscamos qué objeto de la interfaz tiene el ratón encima ahora mismo
