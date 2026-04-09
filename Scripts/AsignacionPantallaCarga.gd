@@ -53,7 +53,7 @@ func iniciarCarga() -> void:
 	elif(Acciones.cargarPartida):
 		cargaFinalizada = false
 		var hiloCarga = Thread.new()
-		hiloCarga.start(func(): 
+		hiloCarga.start(func():
 			"""Aquí tu 
 			lógica de 
 			carga real: 
@@ -73,6 +73,10 @@ func iniciarCarga() -> void:
 
 func _terminarHiloGuardado(hilo: Thread):
 	hilo.wait_to_finish()
+	Acciones.guardarPartida = false
+	if Acciones.personajeMuerto:
+		Acciones.personajeMuerto = false
+		#TODO
 	guardadoFinalizado = true
 
 func _terminarHiloCarga(hilo: Thread):

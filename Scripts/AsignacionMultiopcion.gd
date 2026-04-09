@@ -1,4 +1,5 @@
 extends Control
+class_name AsignacionMultiopcion
 
 @export var scriptHistorial: AsignacionHistorial
 @export var sonidoGeneral: String = "Master"

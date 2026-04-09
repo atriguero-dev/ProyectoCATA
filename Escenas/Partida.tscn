@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://67goem2eaq5h"]
 
 [ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
-[ext_resource type="Texture2D" uid="uid://c8t1k35e1boi2" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/expert druid/ExpertDruid.png" id="2_jyd4g"]
-[ext_resource type="Texture2D" uid="uid://byvkorhxxct50" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/novice pyromancer/NovicePyromancer.png" id="2_njkxd"]
+[ext_resource type="Texture2D" uid="uid://c8t1k35e1boi2" path="res://Imagenes/Sprites/Personajes/basic magical animations/expert druid/ExpertDruid.png" id="2_jyd4g"]
+[ext_resource type="Texture2D" uid="uid://byvkorhxxct50" path="res://Imagenes/Sprites/Personajes/basic magical animations/novice pyromancer/NovicePyromancer.png" id="2_njkxd"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_x3clf"]
-[ext_resource type="Texture2D" uid="uid://btacyglv88qpd" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/deft sorceress/DeftSorceress.png" id="4_tgxwg"]
+[ext_resource type="Texture2D" uid="uid://btacyglv88qpd" path="res://Imagenes/Sprites/Personajes/basic magical animations/deft sorceress/DeftSorceress.png" id="4_tgxwg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5neiv"]
 atlas = ExtResource("2_jyd4g")
@@ -179,22 +179,23 @@ shadow_size = 2
 
 [node name="Partida" type="Node2D" unique_id=123224328]
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=600427641]
+[node name="Personaje" type="CharacterBody2D" parent="." unique_id=600427641]
+z_index = 1
 position = Vector2(1941, 951)
 script = ExtResource("1_x3clf")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1126914570]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Personaje" unique_id=1126914570]
 texture_filter = 1
 position = Vector2(6.999996, -27.999968)
 scale = Vector2(3.018, 3)
 sprite_frames = SubResource("SpriteFrames_fwstw")
 animation = &"Movimiento_Druid"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=416278872]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Personaje" unique_id=416278872]
 position = Vector2(6, -25)
 shape = SubResource("CapsuleShape2D_6maih")
 
-[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1520785263]
+[node name="Camera2D" type="Camera2D" parent="Personaje" unique_id=1520785263]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1772808135]
 

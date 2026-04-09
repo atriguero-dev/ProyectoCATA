@@ -80,9 +80,9 @@ offset_left = 715.0
 offset_top = 324.0
 offset_right = 817.0
 offset_bottom = 385.0
-accessibility_name = "Sorceress"
-accessibility_description = "Hechicero"
-text = "Hechicero"
+accessibility_name = "Pyromancer"
+accessibility_description = "Piromante"
+text = "Piromante"
 script = ExtResource("2_uljkm")
 
 [node name="BotonSegundoPersonaje" type="Button" parent="." unique_id=1749398331]
@@ -102,9 +102,9 @@ offset_left = 335.0
 offset_top = 324.0
 offset_right = 437.0
 offset_bottom = 385.0
-accessibility_name = "Pyromancer"
-accessibility_description = "Piromante"
-text = "Piromante"
+accessibility_name = "Sorceress"
+accessibility_description = "Hechicero"
+text = "Hechicero"
 script = ExtResource("2_uljkm")
 
 [node name="Label" type="Label" parent="." unique_id=918901696]
