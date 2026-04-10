@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://67goem2eaq5h"]
 
+[ext_resource type="Script" uid="uid://bd4fq0iikxdd3" path="res://Scripts/EnemigoSpawner.gd" id="1_tgxwg"]
 [ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
-[ext_resource type="Texture2D" uid="uid://c8t1k35e1boi2" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/expert druid/ExpertDruid.png" id="2_jyd4g"]
-[ext_resource type="Texture2D" uid="uid://byvkorhxxct50" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/novice pyromancer/NovicePyromancer.png" id="2_njkxd"]
+[ext_resource type="Texture2D" uid="uid://c8t1k35e1boi2" path="res://Imagenes/Sprites/Personajes/basic magical animations/expert druid/ExpertDruid.png" id="2_jyd4g"]
+[ext_resource type="Texture2D" uid="uid://byvkorhxxct50" path="res://Imagenes/Sprites/Personajes/basic magical animations/novice pyromancer/NovicePyromancer.png" id="2_njkxd"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_x3clf"]
-[ext_resource type="Texture2D" uid="uid://btacyglv88qpd" path="res://Imagenes/Sprites/Basic Character Pack/basic magical animations/deft sorceress/DeftSorceress.png" id="4_tgxwg"]
+[ext_resource type="Texture2D" uid="uid://btacyglv88qpd" path="res://Imagenes/Sprites/Personajes/basic magical animations/deft sorceress/DeftSorceress.png" id="4_tgxwg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5neiv"]
 atlas = ExtResource("2_jyd4g")
@@ -166,7 +167,7 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6maih"]
-radius = 13.0
+radius = 14.0
 height = 42.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x3clf"]
@@ -178,27 +179,29 @@ corner_radius_bottom_left = 8
 shadow_size = 2
 
 [node name="Partida" type="Node2D" unique_id=123224328]
+script = ExtResource("1_tgxwg")
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=600427641]
-position = Vector2(1941, 951)
+[node name="Personaje" type="CharacterBody2D" parent="." unique_id=600427641 node_paths=PackedStringArray("scriptBotones") groups=["Jugador"]]
+z_index = 1
+position = Vector2(1947, 946)
 script = ExtResource("1_x3clf")
+scriptBotones = NodePath("../MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1126914570]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Personaje" unique_id=1126914570]
 texture_filter = 1
-position = Vector2(6.999996, -27.999968)
+position = Vector2(-3.33786e-06, -3.0517578e-05)
 scale = Vector2(3.018, 3)
 sprite_frames = SubResource("SpriteFrames_fwstw")
 animation = &"Movimiento_Druid"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=416278872]
-position = Vector2(6, -25)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Personaje" unique_id=416278872]
 shape = SubResource("CapsuleShape2D_6maih")
 
-[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1520785263]
+[node name="Camera2D" type="Camera2D" parent="Personaje" unique_id=1520785263]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1772808135]
 
-[node name="BotonPausa" type="Button" parent="CanvasLayer" unique_id=1614513934]
+[node name="BotonPausa" type="Button" parent="CanvasLayer" unique_id=1614513934 groups=["Boton"]]
 offset_left = 45.0
 offset_top = 31.0
 offset_right = 107.0
@@ -254,22 +257,22 @@ offset_right = 484.0
 offset_bottom = 388.0
 theme_override_constants/separation = 40
 
-[node name="BotonReanudar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451]
+[node name="BotonReanudar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451 groups=["Boton"]]
 layout_mode = 2
 text = "Continuar partida"
 script = ExtResource("2_x3clf")
 
-[node name="BotonConfiguracion" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347]
+[node name="BotonConfiguracion" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347 groups=["Boton"]]
 layout_mode = 2
 text = "Configuración"
 script = ExtResource("2_x3clf")
 
-[node name="BotonSalirSinGuardar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061]
+[node name="BotonSalirSinGuardar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061 groups=["Boton"]]
 layout_mode = 2
 text = "Salir sin guardar"
 script = ExtResource("2_x3clf")
 
-[node name="BotonSalirGuardando" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040]
+[node name="BotonSalirGuardando" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040 groups=["Boton"]]
 layout_mode = 2
 text = "Guardar y salir"
 script = ExtResource("2_x3clf")

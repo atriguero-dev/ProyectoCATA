@@ -66,12 +66,13 @@ var cargarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó o terminó
 var ventanaConfirmacion: bool = false
 var rutaBase: String
-var desbloqueables
-var archivoConfiguracion
-var archivoPartida
-var carpetaDatos
+var desbloqueables: int
+var archivoConfiguracion: String
+var archivoPartida: String
+var carpetaDatos: String
 var db
-var personajeUtilizado
+var personajeUtilizado: String
+var personajeMuerto: bool = false
 
 var _tween: Tween
 

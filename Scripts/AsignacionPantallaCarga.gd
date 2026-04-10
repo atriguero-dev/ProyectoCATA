@@ -42,18 +42,24 @@ func iniciarCarga() -> void:
 	if(Acciones.guardarPartida):
 		guardadoFinalizado = false
 		var hiloGuardado = Thread.new()
-		hiloGuardado.start(func(): 
+		hiloGuardado.start(func():
+			if Acciones.personajeMuerto:
+				pass
+			else:
+				pass
 			"""Aquí tu 
 			lógica de 
 			guardado real: 
 				Acciones.guardar
-				...()"""
+				si el personaje ha muerto
+				que haga el guardado 
+				en la base de datos()"""
 			call_deferred("_terminarHiloGuardado", hiloGuardado)
 		)
 	elif(Acciones.cargarPartida):
 		cargaFinalizada = false
 		var hiloCarga = Thread.new()
-		hiloCarga.start(func(): 
+		hiloCarga.start(func():
 			"""Aquí tu 
 			lógica de 
 			carga real: 
@@ -73,6 +79,10 @@ func iniciarCarga() -> void:
 
 func _terminarHiloGuardado(hilo: Thread):
 	hilo.wait_to_finish()
+	Acciones.guardarPartida = false
+	if Acciones.personajeMuerto:
+		Acciones.personajeMuerto = false
+		Acciones.borrarArchivoPartida()
 	guardadoFinalizado = true
 
 func _terminarHiloCarga(hilo: Thread):

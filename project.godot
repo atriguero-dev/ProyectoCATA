@@ -40,6 +40,13 @@ window/vsync/vsync_mode=0
 
 enabled=PackedStringArray("res://addons/godot-sqlite/plugin.cfg")
 
+[global_group]
+
+Boton=""
+Selector=""
+BarraSonido=""
+IntroducirTexto=""
+
 [input]
 
 ui_left={
