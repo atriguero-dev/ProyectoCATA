@@ -16,14 +16,16 @@ var animacion
 var colision
 var barraVida: ProgressBar
 var disparandoProyectil: bool = false
-var cooldown: float = 0.6
+var cooldown: float = 0.3
 var tiempo_ultimo_disparo: float = 0.0
 var invencible: bool = false
-var vida = 100
+var vida: int = 100
+var monedas: int = 0
 
 func _ready() -> void:
 	_aplicarVida()
 	_crearBarraVida()
+	_crearAreaProteccion()
 
 func _aplicarVida() -> void:
 	match Acciones.personajeUtilizado:
@@ -34,14 +36,47 @@ func _aplicarVida() -> void:
 		_: 
 			vida = 100
 
+func _crearAreaProteccion() -> void:
+	var lado := maxf(get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y)
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(lado, lado)
+
+	var collision := CollisionShape2D.new()
+	collision.shape = shape
+
+	var area := Area2D.new()
+	area.name = "SpawnArea"
+	area.add_child(collision)
+	add_child(area)
+
 func _crearBarraVida() -> void:
 	barraVida = ProgressBar.new()
 	barraVida.max_value = vida
 	barraVida.value = vida
-	barraVida.size = Vector2(50, 6)
-	barraVida.position = Vector2(-25, 20)  # centrada y debajo del personaje
+	barraVida.custom_minimum_size = Vector2(40, 3)
+	barraVida.set_deferred("size", Vector2(40, 3))
+	barraVida.position = Vector2(-20, 30)
 	barraVida.show_percentage = false
+	barraVida.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color(0.2, 0.2, 0.2)
+	fondo.corner_radius_top_left = 2
+	fondo.corner_radius_top_right = 2
+	fondo.corner_radius_bottom_left = 2
+	fondo.corner_radius_bottom_right = 2
+
+	var _estiloVida = StyleBoxFlat.new()
+	_estiloVida.bg_color = Color.GREEN
+	_estiloVida.corner_radius_top_left = 2
+	_estiloVida.corner_radius_top_right = 2
+	_estiloVida.corner_radius_bottom_left = 2
+	_estiloVida.corner_radius_bottom_right = 2
+
+	barraVida.add_theme_stylebox_override("background", fondo)
+	barraVida.add_theme_stylebox_override("fill", _estiloVida)
 	add_child(barraVida)
+
 """
 Esta función se ejecuta cada frame.
 De forma predeterminada se llama _process, al ponerle _physics delante se encarga a su vez de gestionar todo el sistema de físicas
@@ -80,6 +115,8 @@ El método comprobarColision comprueba la colision guardada anteriormente guarda
 Este método comprueba si hay colision o no para realizar una acción o no hacer nada.
 """
 func comprobarColision() -> void:
+	#TODO si la colision es una pared poner un sonido de chocando con pared
+	# si es un enemigo poner un sonido de daño
 	if colision:
 		print("El personaje se ha chocado")
 
@@ -133,7 +170,7 @@ func dispararProyectil() -> void:
 	var pos_raton = get_global_mouse_position()
 	proyectil.global_position = global_position
 	proyectil.direccion = (pos_raton - global_position).normalized()
-	proyectil.global_position = global_position + Vector2(0, -25)
+	proyectil.global_position = global_position + Vector2(0, 0)
 	get_tree().root.add_child(proyectil)
 
 func recibirDanho(danho: int) -> void:
@@ -141,6 +178,8 @@ func recibirDanho(danho: int) -> void:
 		vida = max(vida - danho, 0) # Devuelve la resta de la vida con el daño en caso de ser mayor y si no devuelve cero para mantener el valor
 		barraVida.value = vida
 		if vida <= 0:
+			#TODO mejorar salir guardando para que haga una animacion de muerte antes de volver al menu principal
+			Acciones.personajeMuerto = true
 			scriptBotones.salirGuardando()
 		else:
 			_animacionDanho()

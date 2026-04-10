@@ -18,7 +18,7 @@ corner_radius_bottom_left = 20
 layout_mode = 3
 anchors_preset = 0
 
-[node name="BotonVolver" type="Button" parent="." unique_id=1492900422]
+[node name="BotonVolver" type="Button" parent="." unique_id=1492900422 groups=["Boton"]]
 layout_mode = 0
 offset_left = 35.0
 offset_top = 25.0
@@ -28,7 +28,7 @@ theme_override_font_sizes/font_size = 32
 text = "↩"
 script = ExtResource("2_uljkm")
 
-[node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286]
+[node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286 groups=["Boton"]]
 layout_mode = 0
 offset_left = 463.0
 offset_top = 480.0
@@ -38,7 +38,7 @@ theme_override_font_sizes/font_size = 32
 text = "Iniciar partida"
 script = ExtResource("2_uljkm")
 
-[node name="SelectorNombres" type="OptionButton" parent="." unique_id=1860022282]
+[node name="SelectorNombres" type="OptionButton" parent="." unique_id=1860022282 groups=["Selector"]]
 layout_mode = 0
 offset_left = 455.0
 offset_top = 195.0
@@ -64,7 +64,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_kqtsp")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="IntroducirNombre" type="LineEdit" parent="." unique_id=924352172]
+[node name="IntroducirNombre" type="LineEdit" parent="." unique_id=924352172 groups=["IntroducirTexto"]]
 layout_mode = 0
 offset_left = 458.0
 offset_top = 244.0
@@ -74,7 +74,7 @@ placeholder_text = "Introduzca un nombre..."
 max_length = 15
 script = ExtResource("2_uljkm")
 
-[node name="BotonTercerPersonaje" type="Button" parent="." unique_id=949333223]
+[node name="BotonTercerPersonaje" type="Button" parent="." unique_id=949333223 groups=["Boton"]]
 layout_mode = 0
 offset_left = 715.0
 offset_top = 324.0
@@ -85,7 +85,7 @@ accessibility_description = "Piromante"
 text = "Piromante"
 script = ExtResource("2_uljkm")
 
-[node name="BotonSegundoPersonaje" type="Button" parent="." unique_id=1749398331]
+[node name="BotonSegundoPersonaje" type="Button" parent="." unique_id=1749398331 groups=["Boton"]]
 layout_mode = 1
 offset_left = 525.0
 offset_top = 324.0
@@ -96,7 +96,7 @@ accessibility_description = "Druida"
 text = "Druida"
 script = ExtResource("2_uljkm")
 
-[node name="BotonPrimerPersonaje" type="Button" parent="." unique_id=1674170484]
+[node name="BotonPrimerPersonaje" type="Button" parent="." unique_id=1674170484 groups=["Boton"]]
 layout_mode = 0
 offset_left = 335.0
 offset_top = 324.0

@@ -240,10 +240,8 @@ func salirGuardando() -> void:
 	escenaAnterior()
 
 func _crearArchivoPartida() -> void:
-	var JsonString = JSON.stringify("", "\t")
-	var archivo = FileAccess.open(Acciones.archivoPartida, FileAccess.WRITE)
-	archivo.store_line(JsonString)
-	archivo.close()
+	FileAccess.open(Acciones.archivoPartida, FileAccess.WRITE).close()
+
 """
 Esta función únicamente será usada para salir sin guardar ya que llama directamente a la función dedicada para ello
 """
