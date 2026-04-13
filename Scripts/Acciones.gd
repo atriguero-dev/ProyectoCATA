@@ -3,6 +3,8 @@ extends Node
 
 # --- Constantes ---
 # Escena del menú cargada en memoria para acceso rápido
+const CANTIDAD_EFECTOS_SIMULTANEOS: int = 8
+
 const MENUPRINCIPAL = preload("res://Escenas/MenuPrincipal.tscn")
 
 # Diccionario que centraliza las rutas de todas las escenas del proyecto
@@ -56,7 +58,8 @@ var fpsActual: int
 
 # Gestión de audio, escenas y estado global del juego
 var reproductorMusica: Node = AudioStreamPlayer.new()
-var reproductorSonidos: Node = AudioStreamPlayer.new()
+
+var reproductorEfectos: Array[AudioStreamPlayer] = []
 var escenaAnterior: Node
 var root: Window
 var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
@@ -108,12 +111,12 @@ func cambiarEscena(escena) -> void:
 	# DETECTAR SI VAMOS A LA PANTALLA DE CARGA:
 	# Si la escena destino es la pantalla de carga, paramos la música.
 	if (escena == ESCENAS.get("PantallaDeCarga")):
-		pararSonido()
+		pararMusica()
 
 	# Cambio de música si se entra a la fase de juego (tu lógica original)
 	if (get_tree().current_scene.scene_file_path == ESCENAS.get("Partida") && escena != ESCENAS.get("PantallaDeCarga") && escena != ESCENAS.get("Configuracion")):
 		aplicarMusica(MUSICAS.get("MusicaPartida"))
-		reproducirSonido()
+		reproducirMusica()
 	
 	root = get_tree().root
 	escenaAnterior = get_tree().current_scene
@@ -200,7 +203,7 @@ func volverEscenaAnterior() -> void:
 func volverMenuPrincipal() -> void:
 	proximaEscenaCarga = ""
 	get_tree().change_scene_to_packed(MENUPRINCIPAL)
-	reproducirSonido()
+	reproducirMusica()
 	get_tree().paused = false # Asegura que el juego no quede pausado en el menú
 
 # Propaga el cierre de la ventana hacia el sistema de notificaciones
@@ -382,9 +385,12 @@ func generarReproductor() -> void:
 	reproductorMusica.bus = "Musica"
 	reproductorMusica.process_mode = Node.PROCESS_MODE_ALWAYS
 	
-	add_child(reproductorSonidos)
-	reproductorSonidos.bus = "Efectos"
-	reproductorSonidos.process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in CANTIDAD_EFECTOS_SIMULTANEOS:
+		var player := AudioStreamPlayer.new()
+		player.bus = "Efectos"
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(player)
+		reproductorEfectos.append(player)
 	
 	aplicarMusica(MUSICAS.get("MusicaInicio"))
 
@@ -393,15 +399,19 @@ func aplicarMusica(musica) -> void:
 	reproductorMusica.stream = load(musica)
 
 func aplicarSonido(sonido) -> void:
-	reproductorSonidos.stream = load(sonido)
-	reproductorSonidos.play()
+	var i := 0
+	while i < reproductorEfectos.size() and reproductorEfectos[i].playing:
+		i += 1
+	if i < reproductorEfectos.size():
+		reproductorEfectos[i].stream = load(sonido)
+		reproductorEfectos[i].play()
 
 # Inicia la reproducción del audio cargado
-func reproducirSonido() -> void:
+func reproducirMusica() -> void:
 	reproductorMusica.play()
 
 # Detiene el audio
-func pararSonido() -> void:
+func pararMusica() -> void:
 	reproductorMusica.stop()
 
 # Ajusta el volumen de un bus (Master, Musica, Efectos) y guarda en el archivo
