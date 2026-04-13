@@ -1,6 +1,6 @@
 extends Node
 
-const max_enemigos = 100
+const max_enemigos = 250
 var _timer: Timer
 var _rng := RandomNumberGenerator.new()
 var min_interval: float = 0.1
@@ -10,7 +10,7 @@ var limite_mapa: Rect2
 
 func _ready() -> void:
 	_iniciar_spawner()
-	await _timer.ready
+	await get_tree().create_timer(0.0).timeout
 	_inicializar()
 
 func _inicializar() -> void:

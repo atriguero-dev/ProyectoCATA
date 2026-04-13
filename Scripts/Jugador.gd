@@ -55,7 +55,7 @@ func _crearBarraVida() -> void:
 	barraVida.value = vida
 	barraVida.custom_minimum_size = Vector2(40, 3)
 	barraVida.set_deferred("size", Vector2(40, 3))
-	barraVida.position = Vector2(-20, 30)
+	barraVida.position = Vector2(-20, 20)
 	barraVida.show_percentage = false
 	barraVida.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -118,7 +118,10 @@ func comprobarColision() -> void:
 	#TODO si la colision es una pared poner un sonido de chocando con pared
 	# si es un enemigo poner un sonido de daño
 	if colision:
-		print("El personaje se ha chocado")
+		if colision.get_collider().is_in_group("Enemigo"):
+			print("El personaje se ha chocado")
+		else:
+			Acciones.aplicarEfecto(Acciones.EFECTOS.get("ColisionPersonaje"))
 
 """
 La función comprobarMov recoge la pulsación de las teclas de movimiento, en caso de no pulsarse ninguna

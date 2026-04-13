@@ -202,7 +202,7 @@ scriptBotones = NodePath("../MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirG
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Personaje" unique_id=1126914570]
 texture_filter = 1
 position = Vector2(-3.33786e-06, -3.0517578e-05)
-scale = Vector2(3.018, 3)
+scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_fwstw")
 animation = &"Movimiento_Druid"
 
@@ -210,7 +210,6 @@ animation = &"Movimiento_Druid"
 shape = SubResource("CapsuleShape2D_6maih")
 
 [node name="Camera2D" type="Camera2D" parent="Personaje" unique_id=1520785263]
-zoom = Vector2(0.5, 0.5)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1772808135]
 

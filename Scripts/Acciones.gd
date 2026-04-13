@@ -24,8 +24,9 @@ const MUSICAS: Dictionary = {
 }
 
 const EFECTOS: Dictionary = {
-	"ClicBoton" : "res://Sonidos/Efectos/Botones/ClicBoton.mp3",
-	"SeleccionBoton" : "res://Sonidos/Efectos/Botones/SeleccionBoton.mp3"
+	"ClicBoton": "res://Sonidos/Efectos/Botones/ClicBoton.mp3",
+	"SeleccionBoton": "res://Sonidos/Efectos/Botones/SeleccionBoton.mp3",
+	"ColisionPersonaje": "res://Sonidos/Efectos/Personaje/ColisionPersonaje.mp3"
 }
 
 # Opciones de resolución disponibles para el usuario
@@ -398,7 +399,7 @@ func generarReproductor() -> void:
 func aplicarMusica(musica) -> void:
 	reproductorMusica.stream = load(musica)
 
-func aplicarSonido(sonido) -> void:
+func aplicarEfecto(sonido) -> void:
 	var i := 0
 	while i < reproductorEfectos.size() and reproductorEfectos[i].playing:
 		i += 1
