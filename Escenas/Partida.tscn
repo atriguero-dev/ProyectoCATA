@@ -196,6 +196,7 @@ script = ExtResource("1_tgxwg")
 [node name="Personaje" type="CharacterBody2D" parent="." unique_id=600427641 node_paths=PackedStringArray("scriptBotones") groups=["Jugador"]]
 z_index = 1
 position = Vector2(1947, 946)
+collision_mask = 3
 script = ExtResource("1_x3clf")
 scriptBotones = NodePath("../MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando")
 

@@ -10,7 +10,6 @@ var limite_mapa: Rect2
 
 func _ready() -> void:
 	_iniciar_spawner()
-	await get_tree().create_timer(0.0).timeout
 	_inicializar()
 
 func _inicializar() -> void:
@@ -40,6 +39,7 @@ func _spawn_enemy() -> void:
 		var enemy := Enemigo.new()
 		enemy.global_position = _spawn_fuera_area()
 		add_child(enemy)
+		print("grupos del enemigo: ", enemy.get_groups())
 	_schedule_next()
 
 func _spawn_fuera_area() -> Vector2:

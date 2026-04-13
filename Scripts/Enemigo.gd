@@ -1,7 +1,7 @@
 class_name Enemigo
 extends CharacterBody2D
 
-const VELOCIDAD: float = 130.0
+const VELOCIDAD: float = 125.0
 
 const ENEMIGOS: Dictionary = {
 	"Abominacion": [8, 40],
@@ -80,4 +80,10 @@ func recibirDanho(cantidad: int) -> void:
 		queue_free()
 
 func generarRecompensa() -> void:
+	# generar la recompensa en la misma posicion de muerte del enemigo
+	# es necesario un script nuevo que contenga esta linea al inicio del todo
+	# -> class_name Recompensa
+	# tambien tiene que extender de CharacterBody2D
+	# el script de la recompensa debe obtener al jugador para poder acceder al método
+	# para obtener experiencia
 	pass

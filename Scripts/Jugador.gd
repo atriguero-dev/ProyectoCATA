@@ -16,11 +16,12 @@ var animacion
 var colision
 var barraVida: ProgressBar
 var disparandoProyectil: bool = false
-var cooldown: float = 0.3
+var cooldownDisparo: float = 0.3
 var tiempo_ultimo_disparo: float = 0.0
 var invencible: bool = false
 var vida: int = 100
 var monedas: int = 0
+var _cooldown_colision: float = 0.0
 
 func _ready() -> void:
 	_aplicarVida()
@@ -96,13 +97,13 @@ func _physics_process(delta: float) -> void:
 	
 	colision = move_and_collide(velocity * delta)
 	
-	comprobarColision()
+	comprobarColision(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			disparandoProyectil = true
-			tiempo_ultimo_disparo = cooldown
+			tiempo_ultimo_disparo = cooldownDisparo
 
 
 func _input(event: InputEvent) -> void:
@@ -114,15 +115,20 @@ func _input(event: InputEvent) -> void:
 El método comprobarColision comprueba la colision guardada anteriormente guardando la colision o un valor nulo.
 Este método comprueba si hay colision o no para realizar una acción o no hacer nada.
 """
-func comprobarColision() -> void:
+func comprobarColision(delta) -> void:
+	
+	if _cooldown_colision > 0.0:
+		_cooldown_colision -= delta
 	#TODO si la colision es una pared poner un sonido de chocando con pared
 	# si es un enemigo poner un sonido de daño
 	if colision:
 		if colision.get_collider().is_in_group("Enemigo"):
 			print("El personaje se ha chocado")
-		else:
+		elif _cooldown_colision <= 0.0:
 			Acciones.aplicarEfecto(Acciones.EFECTOS.get("ColisionPersonaje"))
-
+			_cooldown_colision = 1.0
+	else:
+		_cooldown_colision = 0.0
 """
 La función comprobarMov recoge la pulsación de las teclas de movimiento, en caso de no pulsarse ninguna
 el valor sera nulo y el personaje no se moverá, de lo contrario recogerá el valor pulsado guardandolo en la variable asignada.
@@ -133,7 +139,7 @@ func comprobarMovimiento() -> void:
 func comprobarProyectil(delta: float) -> void:
 	if disparandoProyectil:
 		tiempo_ultimo_disparo += delta
-		if tiempo_ultimo_disparo >= cooldown:
+		if tiempo_ultimo_disparo >= cooldownDisparo:
 			tiempo_ultimo_disparo = 0.0
 			dispararProyectil()
 
