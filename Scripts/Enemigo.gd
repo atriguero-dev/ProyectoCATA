@@ -79,11 +79,15 @@ func recibirDanho(cantidad: int) -> void:
 		generarRecompensa()
 		queue_free()
 
-func generarRecompensa() -> void:
-	# generar la recompensa en la misma posicion de muerte del enemigo
+# generar la recompensa en la misma posicion de muerte del enemigo
 	# es necesario un script nuevo que contenga esta linea al inicio del todo
 	# -> class_name Recompensa
 	# tambien tiene que extender de CharacterBody2D
 	# el script de la recompensa debe obtener al jugador para poder acceder al método
 	# para obtener experiencia
-	pass
+func generarRecompensa() -> void:
+	var recompensa_scene = load("res://Escenas/Recompensa.tscn") # Asume que la recompensa es una escena
+	var recompensa_instance = recompensa_scene.instantiate()
+	get_parent().add_child(recompensa_instance)
+	recompensa_instance.global_position = global_position
+	recompensa_instance.recompensa_recogida.connect(_jugador.recibirExperiencia) # Conecta la señal a un método del jugador
