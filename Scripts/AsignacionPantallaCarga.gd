@@ -11,7 +11,10 @@ var guardadoFinalizado: bool = true
 var cargaFinalizada: bool = true
 var espera: bool = false
 
+var finalizado = false
+
 func _ready() -> void:
+	finalizado = false
 	if(Acciones.juegoIniciado):
 		iniciarCarga()
 	else:
@@ -101,20 +104,15 @@ func _process(delta: float) -> void:
 			finalizar()
 
 func finalizar() -> void:
-	set_process(false)
-	barra.value = 100
-	if(Acciones.guardarPartida):
-		Acciones.guardarPartida = false
-	
-	if(Acciones.cargarPartida):
-		Acciones.cargarPartida = false
-	await get_tree().process_frame
-	
-	#Acciones.proximaEscenaCarga = ""
-	
-	if (!Acciones.proximaEscenaCarga || Acciones.proximaEscenaCarga == ""):
-		Acciones.volverMenuPrincipal()
-	else:
-		Acciones.cambiarEscena(ruta)
-	
-	
+	if !finalizado:
+		finalizado = true
+		set_process(false)
+		barra.value = 100
+		if Acciones.guardarPartida:
+			Acciones.guardarPartida = false
+		if Acciones.cargarPartida:
+			Acciones.cargarPartida = false
+		if !Acciones.proximaEscenaCarga || Acciones.proximaEscenaCarga == "":
+			Acciones.volverMenuPrincipal()
+		else:
+			Acciones.cambiarEscena(ruta)

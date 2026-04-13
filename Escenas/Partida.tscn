@@ -178,19 +178,32 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tgxwg"]
+size = Vector2(6000, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ykrkv"]
+size = Vector2(6000, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nnmwu"]
+size = Vector2(10, 6000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5neiv"]
+size = Vector2(10, 6000)
+
 [node name="Partida" type="Node2D" unique_id=123224328]
 script = ExtResource("1_tgxwg")
 
 [node name="Personaje" type="CharacterBody2D" parent="." unique_id=600427641 node_paths=PackedStringArray("scriptBotones") groups=["Jugador"]]
 z_index = 1
 position = Vector2(1947, 946)
+collision_mask = 3
 script = ExtResource("1_x3clf")
 scriptBotones = NodePath("../MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Personaje" unique_id=1126914570]
 texture_filter = 1
 position = Vector2(-3.33786e-06, -3.0517578e-05)
-scale = Vector2(3.018, 3)
+scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_fwstw")
 animation = &"Movimiento_Druid"
 
@@ -276,6 +289,30 @@ script = ExtResource("2_x3clf")
 layout_mode = 2
 text = "Guardar y salir"
 script = ExtResource("2_x3clf")
+
+[node name="LimiteArriba" type="StaticBody2D" parent="." unique_id=1045088387]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteArriba" unique_id=1610498438]
+position = Vector2(0, -3000)
+shape = SubResource("RectangleShape2D_tgxwg")
+
+[node name="LimiteAbajo" type="StaticBody2D" parent="." unique_id=750032019]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteAbajo" unique_id=309194804]
+position = Vector2(0, 3000)
+shape = SubResource("RectangleShape2D_ykrkv")
+
+[node name="LimiteDerecha" type="StaticBody2D" parent="." unique_id=1203994506]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteDerecha" unique_id=1657339722]
+position = Vector2(3000, 0)
+shape = SubResource("RectangleShape2D_nnmwu")
+
+[node name="LimiteIzquierda" type="StaticBody2D" parent="." unique_id=73497467]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteIzquierda" unique_id=908613549]
+position = Vector2(-3000, 0)
+shape = SubResource("RectangleShape2D_5neiv")
 
 [connection signal="mouse_entered" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="sonidoPresionarBoton"]

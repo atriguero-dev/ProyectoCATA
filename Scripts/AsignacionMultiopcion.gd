@@ -322,10 +322,10 @@ func sonidoSeleccionBoton() -> void:
 	
 	# Si es un botón y está habilitado, reproducimos el sonido
 	if objeto is Button and not objeto.disabled:
-		Acciones.aplicarSonido(Acciones.EFECTOS.get("SeleccionBoton"))
+		Acciones.aplicarEfecto(Acciones.EFECTOS.get("SeleccionBoton"))
 
 func sonidoPresionarBoton() -> void:
-	Acciones.aplicarSonido(Acciones.EFECTOS.get("ClicBoton"))
+	Acciones.aplicarEfecto(Acciones.EFECTOS.get("ClicBoton"))
 
 func _limpiarPersonajeUtilizado() -> void:
 	if(Acciones.personajeUtilizado != "" || Acciones.personajeUtilizado != null):
