@@ -229,7 +229,6 @@ Función que comprueba la accion a realizar antes de volver a una escena anterio
 llevará directamente al menú principal guardando el estado de la partida.
 """
 func escenaAnterior() -> void:
-	_limpiarPersonajeUtilizado()
 	Acciones.comprobarEscenaAnterior()
 
 func salirGuardando() -> void:
@@ -237,6 +236,7 @@ func salirGuardando() -> void:
 		Acciones.guardarPartida = true
 	
 	_crearArchivoPartida()
+	_limpiarPersonajeUtilizado()
 	escenaAnterior()
 
 func _crearArchivoPartida() -> void:
@@ -248,6 +248,7 @@ Esta función únicamente será usada para salir sin guardar ya que llama direct
 func salirSinGuardar() -> void:
 	if(Acciones.guardarPartida):
 		Acciones.guardarPartida = false
+	_limpiarPersonajeUtilizado()
 	escenaAnterior()
 
 func confirmarAplicarAjustes() -> void:

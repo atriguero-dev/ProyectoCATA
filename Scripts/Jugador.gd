@@ -7,7 +7,7 @@ extends CharacterBody2D
 @export var scriptBotones: AsignacionMultiopcion
 
 # Constantes
-const VELOCIDAD: float = 150.0
+const VELOCIDAD: float = 200.0
 const ProyectilScript = preload("res://Scripts/Proyectil.gd")
 
 # Variables
@@ -15,6 +15,7 @@ var direccion
 var animacion
 var colision
 var barraVida: ProgressBar
+var barraExperiencia: ProgressBar
 var disparandoProyectil: bool = false
 var cooldownDisparo: float = 0.3
 var tiempo_ultimo_disparo: float = 0.0
@@ -23,9 +24,17 @@ var vida: int = 100
 var monedas: int = 0
 var _cooldown_colision: float = 0.0
 
+var experienciaNecesitada: int = 30
+var experienciaActual: int = 0
+var experienciaSobrante: int = 0
+var nivel: int = 1
+
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_aplicarVida()
 	_crearBarraVida()
+	_crearBarraExperiencia()
 	_crearAreaProteccion()
 
 func _aplicarVida() -> void:
@@ -49,6 +58,34 @@ func _crearAreaProteccion() -> void:
 	area.name = "SpawnArea"
 	area.add_child(collision)
 	add_child(area)
+
+func _crearBarraExperiencia() -> void:
+	barraExperiencia = ProgressBar.new()
+	barraExperiencia.max_value = experienciaNecesitada
+	barraExperiencia.value = experienciaActual
+	barraExperiencia.custom_minimum_size = Vector2(40, 3)
+	barraExperiencia.set_deferred("size", Vector2(40, 3))
+	barraExperiencia.position = Vector2(-20, 35)  # Un poco más abajo que la de vida
+	barraExperiencia.show_percentage = false
+	barraExperiencia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color(0.2, 0.2, 0.2)
+	fondo.corner_radius_top_left = 2
+	fondo.corner_radius_top_right = 2
+	fondo.corner_radius_bottom_left = 2
+	fondo.corner_radius_bottom_right = 2
+
+	var estiloExp := StyleBoxFlat.new()
+	estiloExp.bg_color = Color(0.0, 0.4, 1.0)  # Azul para experiencia
+	estiloExp.corner_radius_top_left = 2
+	estiloExp.corner_radius_top_right = 2
+	estiloExp.corner_radius_bottom_left = 2
+	estiloExp.corner_radius_bottom_right = 2
+
+	barraExperiencia.add_theme_stylebox_override("background", fondo)
+	barraExperiencia.add_theme_stylebox_override("fill", estiloExp)
+	add_child(barraExperiencia)
 
 func _crearBarraVida() -> void:
 	barraVida = ProgressBar.new()
@@ -91,13 +128,14 @@ El metodo move_and_collide permite usar la velocidad asignada y delta multiplica
 además devuelve la colision, la cual se puede guardar en una variable y usarla posteriormente 
 """
 func _physics_process(delta: float) -> void:
-	comprobarMovimiento()
-	comprobarProyectil(delta)
-	realizarMovimiento()
-	
-	colision = move_and_collide(velocity * delta)
-	
-	comprobarColision(delta)
+	if !Acciones.personajeMuerto:
+		comprobarMovimiento()
+		comprobarProyectil(delta)
+		realizarMovimiento()
+		
+		colision = move_and_collide(velocity * delta)
+		
+		comprobarColision(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -185,13 +223,26 @@ func dispararProyectil() -> void:
 func recibirDanho(danho: int) -> void:
 	if !invencible:
 		vida = max(vida - danho, 0) # Devuelve la resta de la vida con el daño en caso de ser mayor y si no devuelve cero para mantener el valor
+		Acciones.aplicarEfecto(Acciones.EFECTOS.get("RecibirDanho"))
 		barraVida.value = vida
 		if vida <= 0:
 			#TODO mejorar salir guardando para que haga una animacion de muerte antes de volver al menu principal
-			Acciones.personajeMuerto = true
-			scriptBotones.salirGuardando()
+			_muertePersonaje()
 		else:
 			_animacionDanho()
+
+func _muertePersonaje() -> void:
+	Acciones.personajeMuerto = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Acciones.juegoPausado()
+	Acciones.aplicarEfecto(Acciones.EFECTOS.get("SonidoMuerte"))
+	await get_tree().create_timer(1.0).timeout
+	Acciones.aplicarEfecto(Acciones.EFECTOS.get("EfectoMuerte"))
+	scale = Vector2(0.2, 0.2)
+	$AnimatedSprite2D.play("AnimacionMuerte")
+	await $AnimatedSprite2D.animation_finished
+	Acciones.juegoPausado()
+	scriptBotones.salirGuardando()
 
 func _animacionDanho() -> void:
 	invencible = true
@@ -204,3 +255,15 @@ func _animacionDanho() -> void:
 	
 	await timer.timeout
 	tween.kill()
+
+func recibirExperiencia(experiencia: int) -> void:
+	experienciaActual += experiencia
+
+	if experienciaActual >= experienciaNecesitada:
+		nivel += 1
+		experienciaSobrante = (experienciaActual - experienciaNecesitada) if (experienciaActual - experienciaNecesitada) > 0 else 0
+		experienciaActual = experienciaSobrante
+		experienciaNecesitada = int(experienciaNecesitada * 1.5)
+		barraExperiencia.max_value = experienciaNecesitada  # Actualizar el máximo al subir de nivel
+
+	barraExperiencia.value = experienciaActual

@@ -3,7 +3,7 @@ extends Node
 
 # --- Constantes ---
 # Escena del menú cargada en memoria para acceso rápido
-const CANTIDAD_EFECTOS_SIMULTANEOS: int = 8
+const CANTIDAD_EFECTOS_SIMULTANEOS: int = 16
 
 const MENUPRINCIPAL = preload("res://Escenas/MenuPrincipal.tscn")
 
@@ -24,9 +24,17 @@ const MUSICAS: Dictionary = {
 }
 
 const EFECTOS: Dictionary = {
-	"ClicBoton": "res://Sonidos/Efectos/Botones/ClicBoton.mp3",
-	"SeleccionBoton": "res://Sonidos/Efectos/Botones/SeleccionBoton.mp3",
-	"ColisionPersonaje": "res://Sonidos/Efectos/Personaje/ColisionPersonaje.mp3"
+	"ClicBoton" : "res://Sonidos/Efectos/Botones/ClicBoton.mp3",
+	"SeleccionBoton" : "res://Sonidos/Efectos/Botones/SeleccionBoton.mp3",
+	"ColisionPersonaje" : "res://Sonidos/Efectos/Personaje/ColisionPersonaje.mp3",
+	"RecogerMoneda" : "res://Sonidos/Efectos/Recompensa/RecogerMoneda.mp3",
+	"RecibirDanho" : "res://Sonidos/Efectos/Personaje/RecibirDanho.mp3",
+	"DanhoEnemigo" : "res://Sonidos/Efectos/Enemigos/DanhoEnemigo.mp3",
+	"HechizoFuego" : "res://Sonidos/Efectos/Proyectiles/HechizoFuego.mp3",
+	"HechizoViento" : "res://Sonidos/Efectos/Proyectiles/HechizoViento.mp3",
+	"HechizoNormal" : "res://Sonidos/Efectos/Proyectiles/HechizoNormal.mp3",
+	"EfectoMuerte" : "res://Sonidos/Efectos/Personaje/EfectoMuerte.mp3",
+	"SonidoMuerte" : "res://Sonidos/Efectos/Personaje/SonidoMuerte.mp3"
 }
 
 # Opciones de resolución disponibles para el usuario
@@ -59,8 +67,8 @@ var fpsActual: int
 
 # Gestión de audio, escenas y estado global del juego
 var reproductorMusica: Node = AudioStreamPlayer.new()
-
 var reproductorEfectos: Array[AudioStreamPlayer] = []
+
 var escenaAnterior: Node
 var root: Window
 var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar

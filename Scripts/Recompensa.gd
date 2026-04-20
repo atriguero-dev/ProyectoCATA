@@ -1,31 +1,34 @@
 class_name Recompensa
-extends CharacterBody2D
+extends Area2D
 
-signal recompensa_recogida(cantidad_experiencia)
-
-const CANTIDAD_EXPERIENCIA: int = 10 # Cantidad de experiencia que otorga esta recompensa
+const CANTIDAD_EXPERIENCIA: int = 10
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	# Configura la capa de colisión para que solo detecte al jugador
-	collision_layer = 0 # No colisiona con nada por defecto
-	collision_mask = 1 # Colisiona con la capa 1 (asumiendo que el jugador está en la capa 1)
+	z_index = 0
+	collision_layer = 3
+	collision_mask = 1
 	add_to_group("Recompensa")
-
-	# Crear un CollisionShape2D para la recompensa
+	
+	# CollisionShape2D
 	var colision = CollisionShape2D.new()
 	var forma = CircleShape2D.new()
-	forma.radius = 8 # Tamaño de la forma de colisión
+	forma.radius = 8
 	colision.shape = forma
 	add_child(colision)
-
-	# Crea un Sprite2D simple para la recompensa
+	
+	# Sprite
 	var sprite = Sprite2D.new()
-	sprite.texture = load("res://Imagenes/Iconos/Moneda.png") # Asume que tienes una imagen de moneda
+	sprite.texture = load("res://Imagenes/Sprites/Recompensas/Moneda.jpeg")
 	sprite.scale = Vector2(0.5, 0.5)
 	add_child(sprite)
+	
+	# Conectar la señal del Area2D
+	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Jugador"):
-		recompensa_recogida.emit(CANTIDAD_EXPERIENCIA)
-		queue_free()
+		if body.has_method("recibirExperiencia"):
+			body.recibirExperiencia(CANTIDAD_EXPERIENCIA)
+			Acciones.aplicarEfecto(Acciones.EFECTOS.get("RecogerMoneda"))
+			queue_free()

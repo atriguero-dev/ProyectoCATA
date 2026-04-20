@@ -48,10 +48,13 @@ func _obtener_frames() -> SpriteFrames:
 	match Acciones.personajeUtilizado:
 		"Pyromancer":
 			_aplicarValores(12, "Proyectil_Fuego")
+			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoFuego"))
 		"Druid":
 			_aplicarValores(7, "Proyectil_Viento")
+			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoViento"))
 		_:
 			_aplicarValores(10, "Proyectil_Normal")
+			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoNormal"))
 	return load("res://Imagenes/Sprites/AnimacionProyectiles/AnimacionProyectil.tres")
 
 func _aplicarValores(valor: int, proyectil: String) -> void:

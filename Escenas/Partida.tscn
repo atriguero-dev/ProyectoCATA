@@ -1,11 +1,51 @@
 [gd_scene format=3 uid="uid://67goem2eaq5h"]
 
-[ext_resource type="Script" uid="uid://bd4fq0iikxdd3" path="res://Scripts/EnemigoSpawner.gd" id="1_tgxwg"]
+[ext_resource type="Script" uid="uid://bd4fq0iikxdd3" path="res://Scripts/Spawner.gd" id="1_tgxwg"]
 [ext_resource type="Script" uid="uid://b0ye5rebi03pm" path="res://Scripts/Jugador.gd" id="1_x3clf"]
 [ext_resource type="Texture2D" uid="uid://c8t1k35e1boi2" path="res://Imagenes/Sprites/Personajes/basic magical animations/expert druid/ExpertDruid.png" id="2_jyd4g"]
 [ext_resource type="Texture2D" uid="uid://byvkorhxxct50" path="res://Imagenes/Sprites/Personajes/basic magical animations/novice pyromancer/NovicePyromancer.png" id="2_njkxd"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_x3clf"]
+[ext_resource type="Texture2D" uid="uid://cjdh6r2g4ibws" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto1.png" id="3_j4uhm"]
+[ext_resource type="Texture2D" uid="uid://ohlel3w2d0qq" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto2.png" id="4_8kqhj"]
 [ext_resource type="Texture2D" uid="uid://btacyglv88qpd" path="res://Imagenes/Sprites/Personajes/basic magical animations/deft sorceress/DeftSorceress.png" id="4_tgxwg"]
+[ext_resource type="Texture2D" uid="uid://dopy3n5ysjmnx" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto3.png" id="5_w6cnp"]
+[ext_resource type="Texture2D" uid="uid://sqx1nyy8f33t" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto4.png" id="6_0c2xs"]
+[ext_resource type="Texture2D" uid="uid://bvb4wfurlwe7k" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto5.png" id="7_n0ifp"]
+[ext_resource type="Texture2D" uid="uid://bj7iks8qxlrcl" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto6.png" id="8_e1rhn"]
+[ext_resource type="Texture2D" uid="uid://by0fa7dutk6lw" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto7.png" id="9_1fiae"]
+[ext_resource type="Texture2D" uid="uid://bl6067j4kyy7s" path="res://Imagenes/Sprites/Personajes/MuertePersonaje/Efecto8.png" id="10_rjjop"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dh4ly"]
+atlas = ExtResource("3_j4uhm")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coc62"]
+atlas = ExtResource("4_8kqhj")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oa80w"]
+atlas = ExtResource("5_w6cnp")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4u2ni"]
+atlas = ExtResource("6_0c2xs")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jks2j"]
+atlas = ExtResource("7_n0ifp")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i8dlr"]
+atlas = ExtResource("8_e1rhn")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eu7qn"]
+atlas = ExtResource("9_1fiae")
+region = Rect2(136, 80, 120, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2ubf"]
+atlas = ExtResource("10_rjjop")
+region = Rect2(136, 80, 120, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5neiv"]
 atlas = ExtResource("2_jyd4g")
@@ -81,6 +121,38 @@ region = Rect2(32, 0, 16, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dh4ly")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coc62")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oa80w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4u2ni")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jks2j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i8dlr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eu7qn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2ubf")
+}, {
+"duration": 1.0,
+"texture": null
+}],
+"loop": false,
+"name": &"AnimacionMuerte",
+"speed": 10.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5neiv")
@@ -204,7 +276,9 @@ texture_filter = 1
 position = Vector2(-3.33786e-06, -3.0517578e-05)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_fwstw")
-animation = &"Movimiento_Druid"
+animation = &"AnimacionMuerte"
+frame = 8
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Personaje" unique_id=416278872]
 shape = SubResource("CapsuleShape2D_6maih")

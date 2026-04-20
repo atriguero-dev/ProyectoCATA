@@ -1,7 +1,7 @@
 class_name Enemigo
 extends CharacterBody2D
 
-const VELOCIDAD: float = 125.0
+const VELOCIDAD: float = 100.0
 
 const ENEMIGOS: Dictionary = {
 	"Abominacion": [8, 40],
@@ -28,6 +28,7 @@ func _ready() -> void:
 
 func _preajusteEnemigos() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	z_index = 1
 	collision_layer = 2
 	collision_mask = 1
 	add_to_group("Enemigo")
@@ -75,19 +76,12 @@ func _physics_process(delta: float) -> void:
 
 func recibirDanho(cantidad: int) -> void:
 	_vida = max(_vida - cantidad, 0)
+	Acciones.aplicarEfecto(Acciones.EFECTOS.get("DanhoEnemigo"))
 	if _vida <= 0:
 		generarRecompensa()
 		queue_free()
 
-# generar la recompensa en la misma posicion de muerte del enemigo
-	# es necesario un script nuevo que contenga esta linea al inicio del todo
-	# -> class_name Recompensa
-	# tambien tiene que extender de CharacterBody2D
-	# el script de la recompensa debe obtener al jugador para poder acceder al método
-	# para obtener experiencia
 func generarRecompensa() -> void:
-	var recompensa_scene = load("res://Escenas/Recompensa.tscn") # Asume que la recompensa es una escena
-	var recompensa_instance = recompensa_scene.instantiate()
-	get_parent().add_child(recompensa_instance)
-	recompensa_instance.global_position = global_position
-	recompensa_instance.recompensa_recogida.connect(_jugador.recibirExperiencia) # Conecta la señal a un método del jugador
+	var recompensa = Recompensa.new()
+	get_parent().call_deferred("add_child", recompensa)
+	recompensa.set_deferred("global_position", global_position)
