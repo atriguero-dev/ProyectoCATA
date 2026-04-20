@@ -45,12 +45,12 @@ func _generarEnemigoAleatorio() -> void:
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = load("res://Imagenes/Sprites/Enemigos/AnimacionEnemigo.tres")
 	_sprite.play("Movimiento_" + nombre)
-	scale = Vector2(2.0, 2.0)
+	scale = Vector2(3.0, 3.0)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
 	await get_tree().physics_frame
 	var textura := _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0)
-	forma.radius = textura.get_size().x / 2.0
+	forma.radius = textura.get_size().x / 1.0
 	forma.height = textura.get_size().y
 	colision.disabled = false
 

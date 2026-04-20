@@ -56,7 +56,7 @@ func _crearBarraVida() -> void:
 	barraVida.value = vida
 	barraVida.custom_minimum_size = Vector2(40, 3)
 	barraVida.set_deferred("size", Vector2(40, 3))
-	barraVida.position = Vector2(-20, 20)
+	barraVida.position = Vector2(-20, 30)
 	barraVida.show_percentage = false
 	barraVida.mouse_filter = Control.MOUSE_FILTER_IGNORE
 

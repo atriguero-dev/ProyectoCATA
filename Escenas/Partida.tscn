@@ -196,14 +196,13 @@ script = ExtResource("1_tgxwg")
 [node name="Personaje" type="CharacterBody2D" parent="." unique_id=600427641 node_paths=PackedStringArray("scriptBotones") groups=["Jugador"]]
 z_index = 1
 position = Vector2(1947, 946)
-collision_mask = 3
 script = ExtResource("1_x3clf")
 scriptBotones = NodePath("../MenuPausa/ColorRect/Panel/VBoxContainer/BotonSalirGuardando")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Personaje" unique_id=1126914570]
 texture_filter = 1
 position = Vector2(-3.33786e-06, -3.0517578e-05)
-scale = Vector2(2, 2)
+scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_fwstw")
 animation = &"Movimiento_Druid"
 
@@ -212,9 +211,17 @@ shape = SubResource("CapsuleShape2D_6maih")
 
 [node name="Camera2D" type="Camera2D" parent="Personaje" unique_id=1520785263]
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1772808135]
+[node name="Interfaz" type="CanvasLayer" parent="." unique_id=1772808135]
 
-[node name="BotonPausa" type="Button" parent="CanvasLayer" unique_id=1614513934 groups=["Boton"]]
+[node name="Temporizador" type="Label" parent="Interfaz" unique_id=1650927651]
+offset_left = 463.0
+offset_top = 39.0
+offset_right = 626.0
+offset_bottom = 87.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BotonPausa" type="Button" parent="Interfaz" unique_id=1614513934 groups=["Boton"]]
 offset_left = 45.0
 offset_top = 31.0
 offset_right = 107.0
@@ -314,9 +321,9 @@ shape = SubResource("RectangleShape2D_nnmwu")
 position = Vector2(-3000, 0)
 shape = SubResource("RectangleShape2D_5neiv")
 
-[connection signal="mouse_entered" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="CanvasLayer/BotonPausa" to="CanvasLayer/BotonPausa" method="pausarPartida"]
+[connection signal="mouse_entered" from="Interfaz/BotonPausa" to="Interfaz/BotonPausa" method="sonidoSeleccionBoton"]
+[connection signal="pressed" from="Interfaz/BotonPausa" to="Interfaz/BotonPausa" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="Interfaz/BotonPausa" to="Interfaz/BotonPausa" method="pausarPartida"]
 [connection signal="mouse_entered" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" to="MenuPausa/ColorRect/Panel/VBoxContainer/BotonReanudar" method="pausarPartida"]

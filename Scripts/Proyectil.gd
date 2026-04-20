@@ -21,7 +21,7 @@ func _preajusteProyectil() -> void:
 func _generarProyectil() -> void:
 	var colision := CollisionShape2D.new()
 	var forma := CircleShape2D.new()
-	scale = Vector2(1.5, 1.5)
+	scale = Vector2(2, 2)
 	colision.shape = forma
 	colision.disabled = true
 	add_child(colision)

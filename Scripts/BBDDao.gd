@@ -97,9 +97,10 @@ func insertarJugador(nombre: String) -> void:
 		db.query("BEGIN TRANSACTION;")
 		
 		var sql = "INSERT OR IGNORE INTO Jugador (nombre) VALUES ('%s');" % nombre
-		db.query(sql)
-		
-		db.query("COMMIT;")
+		if db.query(sql):
+			db.query("COMMIT;")
+		else:
+			db.query("ROLLBACK;")
 
 func insertarPartidaFinalizada() -> void:
 	#TODO

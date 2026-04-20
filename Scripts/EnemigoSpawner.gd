@@ -8,9 +8,21 @@ var max_interval: float = 1.0
 var margen: float = 64.0
 var limite_mapa: Rect2
 
+var tiempo: float = 0.0
+var horas: int
+var minutos: int
+var segundos: int
+
 func _ready() -> void:
 	_iniciar_spawner()
 	_inicializar()
+
+func _process(delta: float) -> void:
+	tiempo += delta
+	horas = int(tiempo / 3600)
+	minutos = int(tiempo / 60) % 60
+	segundos = int(tiempo) % 60
+	$Interfaz/Temporizador.text = "%02d:%02d:%02d" % [horas, minutos, segundos]
 
 func _inicializar() -> void:
 	_obtenerLimiteMapa()
@@ -39,7 +51,6 @@ func _spawn_enemy() -> void:
 		var enemy := Enemigo.new()
 		enemy.global_position = _spawn_fuera_area()
 		add_child(enemy)
-		print("grupos del enemigo: ", enemy.get_groups())
 	_schedule_next()
 
 func _spawn_fuera_area() -> Vector2:
