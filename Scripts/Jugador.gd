@@ -17,22 +17,24 @@ var colision
 var barraVida: ProgressBar
 var barraExperiencia: ProgressBar
 var disparandoProyectil: bool = false
-var cooldownDisparo: float = 0.3
+var cooldownDisparo: float = 0.6
 var tiempo_ultimo_disparo: float = 0.0
 var invencible: bool = false
 var vida: int
 var monedas: int = 0
 var _cooldown_colision: float = 0.0
 
-var experienciaNecesitada: int = 30
+var experienciaNecesitada: int = 20
 var experienciaActual: int = 0
 var experienciaSobrante: int = 0
 var nivel: int = 1
+var _nivelesPendientes: int = 0
 
 var vidaMaxima: int = 100
 var multiplicadorDanho: float = 1.0
 var velocidad: float = VELOCIDAD
 var velocidadDisparo: float = cooldownDisparo
+var ataque: int
 
 
 func _ready() -> void:
@@ -84,7 +86,7 @@ func _crearBarraExperiencia() -> void:
 	fondo.corner_radius_bottom_right = 2
 
 	var estiloExp := StyleBoxFlat.new()
-	estiloExp.bg_color = Color(0.0, 0.4, 1.0)  # Azul para experiencia
+	estiloExp.bg_color = Color(0.699, 0.654, 0.0, 1.0)  # Azul para experiencia
 	estiloExp.corner_radius_top_left = 2
 	estiloExp.corner_radius_top_right = 2
 	estiloExp.corner_radius_bottom_left = 2
@@ -195,14 +197,15 @@ movimiento al personaje, de lo contrario se quedará quieto y llamará al métod
 correspondiente pasando por parámetro el nombre de la animación en cuestión.
 """
 func realizarMovimiento() -> void:
-	if(direccion):
-		velocity = direccion * velocidad
-		animacion = "Movimiento_" + Acciones.personajeUtilizado
-	else:
-		velocity = direccion
-		animacion = "Quieto_" + Acciones.personajeUtilizado
-	
-	animacionYDireccionSprite()
+	if !Acciones.personajeMuerto:
+		if(direccion):
+			velocity = direccion * velocidad
+			animacion = "Movimiento_" + Acciones.personajeUtilizado
+		else:
+			velocity = direccion
+			animacion = "Quieto_" + Acciones.personajeUtilizado
+		
+		animacionYDireccionSprite()
 
 """
 La funcion cambiarDireccionSprite permite realizar el cambio de direccion del sprite acorde a la direccion hacia donde se desea mover
@@ -237,6 +240,9 @@ func recibirDanho(danho: int) -> void:
 			_muertePersonaje()
 		else:
 			_animacionDanho()
+func recibirCura(cura: int) -> void:
+	vida = max(vida + cura, vidaMaxima)
+	barraVida.value = vida
 
 func _muertePersonaje() -> void:
 	Acciones.personajeMuerto = true
@@ -245,6 +251,8 @@ func _muertePersonaje() -> void:
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("SonidoMuerte"))
 	await get_tree().create_timer(1.0).timeout
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("EfectoMuerte"))
+	barraVida.visible = false
+	barraExperiencia.visible = false
 	scale = Vector2(0.2, 0.2)
 	$AnimatedSprite2D.play("AnimacionMuerte")
 	await $AnimatedSprite2D.animation_finished
@@ -253,10 +261,11 @@ func _muertePersonaje() -> void:
 
 func _animacionDanho() -> void:
 	invencible = true
-	var timer = get_tree().create_timer(0.8)
+	var timer = get_tree().create_timer(0.8, false)
 	timer.timeout.connect(func(): invencible = false)
 	
 	var tween = create_tween().set_loops()
+	tween.set_process_mode(Tween.TWEEN_PROCESS_IDLE)
 	tween.tween_property(self, "modulate", Color(1, 0, 0), 0.1)
 	tween.tween_property(self, "modulate", Color(1, 1, 1), 0.1)
 	
@@ -265,16 +274,39 @@ func _animacionDanho() -> void:
 
 func recibirExperiencia(experiencia: int) -> void:
 	experienciaActual += experiencia
-
-	if experienciaActual >= experienciaNecesitada:
+	while experienciaActual >= experienciaNecesitada:
 		nivel += 1
-		experienciaSobrante = (experienciaActual - experienciaNecesitada) if (experienciaActual - experienciaNecesitada) > 0 else 0
-		experienciaActual = experienciaSobrante
+		experienciaActual -= experienciaNecesitada
 		experienciaNecesitada = int(experienciaNecesitada * 1.5)
-		barraExperiencia.max_value = experienciaNecesitada  # Actualizar el máximo al subir de nivel
-		#_mostrarMenuMejoras()
+		barraExperiencia.max_value = experienciaNecesitada
+		_nivelesPendientes += 1
 	barraExperiencia.value = experienciaActual
+	if _nivelesPendientes > 0:
+		_mostrarMenuMejoras()
 
-#func _mostrarMenuMejoras() -> void:
-	#var menu := Mejora.new()
-	#get_tree().root.add_child(menu)
+func _mostrarMenuMejoras() -> void:
+	var menu := get_parent().get_node("MenuMejora")
+	menu.visible = true
+	menu._construirMenu()
+	Acciones.juegoPausado()
+
+func aplicarMejora(nombre: String) -> void:
+	match nombre:
+		"Mas Ataque":
+			ataque += 5
+		"Mas Vida":
+			vidaMaxima += 10
+			vida = min(vida + 10, vidaMaxima)
+			barraVida.max_value = vidaMaxima
+			barraVida.value = vida
+		"Recuperacion Vida":
+			recibirCura(25)
+		"Multiplicador Daño":
+			multiplicadorDanho += 0.25
+		"Velocidad":
+			velocidad += 20
+		"Velocidad Disparo":
+			velocidadDisparo = max(velocidadDisparo - 0.05, 0.01)
+
+func _reanudarDisparo() -> void:
+	disparandoProyectil = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)

@@ -58,13 +58,14 @@ func _obtener_frames() -> SpriteFrames:
 	return load("res://Imagenes/Sprites/AnimacionProyectiles/AnimacionProyectil.tres")
 
 func _aplicarValores(valor: int, proyectil: String) -> void:
-	if danho != valor:
-		danho = valor
-	if tipoProyectil != proyectil:
-		tipoProyectil = proyectil
+	var jugador = get_tree().get_nodes_in_group("Jugador")[0]
+	danho = valor + jugador.ataque
+	tipoProyectil = proyectil
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("Enemigo"):
 		if body.has_method("recibirDanho"):
-			body.recibirDanho(danho)
+			var jugador = get_tree().get_nodes_in_group("Jugador")[0]
+			var danhoFinal: int = int(danho * jugador.multiplicadorDanho)
+			body.recibirDanho(danhoFinal)
 		queue_free()

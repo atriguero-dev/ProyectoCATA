@@ -377,7 +377,7 @@ vertical_alignment = 1
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarCambioNombre"]
 [connection signal="mouse_entered" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoPresionarBoton"]
-[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]
+[connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarBorrarJugador"]
 [connection signal="mouse_entered" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarBorrado/ColorRect/Panel/HBoxContainer/Cancelar" method="cancelarBorrarJugador"]
