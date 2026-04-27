@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhvumii0vt6gq"
-path="res://.godot/imported/Moneda.jpeg-f530c9bf37fde3c9adc278980348deb2.ctex"
+uid="uid://bdkj1bpges87h"
+path="res://.godot/imported/Recompensas.png-e0d77e9c2a92dc27ee6225f246cd4941.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Imagenes/Sprites/Recompensas/Moneda.jpeg"
-dest_files=["res://.godot/imported/Moneda.jpeg-f530c9bf37fde3c9adc278980348deb2.ctex"]
+source_file="res://Imagenes/Sprites/Recompensas/Recompensas.png"
+dest_files=["res://.godot/imported/Recompensas.png-e0d77e9c2a92dc27ee6225f246cd4941.ctex"]
 
 [params]
 

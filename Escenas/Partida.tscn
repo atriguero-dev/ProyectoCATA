@@ -371,6 +371,49 @@ layout_mode = 2
 text = "Guardar y salir"
 script = ExtResource("2_x3clf")
 
+[node name="MenuMejora" type="CanvasLayer" parent="." unique_id=1852342534]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="MenuMejora" unique_id=775150562]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0, 0, 0, 0.11764706)
+
+[node name="Panel" type="Panel" parent="MenuMejora/ColorRect" unique_id=760346150]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -309.0
+offset_top = -134.75
+offset_right = 309.0
+offset_bottom = 134.75
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_x3clf")
+
+[node name="Label" type="Label" parent="MenuMejora/ColorRect/Panel" unique_id=482316304]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -132.5
+offset_top = 25.0
+offset_right = 132.5
+offset_bottom = 70.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 32
+text = "SUBIDA DE NIVEL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="LimiteArriba" type="StaticBody2D" parent="." unique_id=1045088387]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LimiteArriba" unique_id=1610498438]

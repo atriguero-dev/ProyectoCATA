@@ -20,7 +20,7 @@ var disparandoProyectil: bool = false
 var cooldownDisparo: float = 0.3
 var tiempo_ultimo_disparo: float = 0.0
 var invencible: bool = false
-var vida: int = 100
+var vida: int
 var monedas: int = 0
 var _cooldown_colision: float = 0.0
 
@@ -28,6 +28,11 @@ var experienciaNecesitada: int = 30
 var experienciaActual: int = 0
 var experienciaSobrante: int = 0
 var nivel: int = 1
+
+var vidaMaxima: int = 100
+var multiplicadorDanho: float = 1.0
+var velocidad: float = VELOCIDAD
+var velocidadDisparo: float = cooldownDisparo
 
 
 func _ready() -> void:
@@ -40,11 +45,13 @@ func _ready() -> void:
 func _aplicarVida() -> void:
 	match Acciones.personajeUtilizado:
 		"Pyromancer": 
-			vida = 60
+			vidaMaxima = 60
 		"Druid": 
-			vida = 140
+			vidaMaxima = 140
 		_: 
-			vida = 100
+			vidaMaxima = 100
+	
+	vida = vidaMaxima
 
 func _crearAreaProteccion() -> void:
 	var lado := maxf(get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y)
@@ -177,7 +184,7 @@ func comprobarMovimiento() -> void:
 func comprobarProyectil(delta: float) -> void:
 	if disparandoProyectil:
 		tiempo_ultimo_disparo += delta
-		if tiempo_ultimo_disparo >= cooldownDisparo:
+		if tiempo_ultimo_disparo >= velocidadDisparo:
 			tiempo_ultimo_disparo = 0.0
 			dispararProyectil()
 
@@ -189,7 +196,7 @@ correspondiente pasando por parámetro el nombre de la animación en cuestión.
 """
 func realizarMovimiento() -> void:
 	if(direccion):
-		velocity = direccion * VELOCIDAD
+		velocity = direccion * velocidad
 		animacion = "Movimiento_" + Acciones.personajeUtilizado
 	else:
 		velocity = direccion
@@ -265,5 +272,9 @@ func recibirExperiencia(experiencia: int) -> void:
 		experienciaActual = experienciaSobrante
 		experienciaNecesitada = int(experienciaNecesitada * 1.5)
 		barraExperiencia.max_value = experienciaNecesitada  # Actualizar el máximo al subir de nivel
-
+		#_mostrarMenuMejoras()
 	barraExperiencia.value = experienciaActual
+
+#func _mostrarMenuMejoras() -> void:
+	#var menu := Mejora.new()
+	#get_tree().root.add_child(menu)
