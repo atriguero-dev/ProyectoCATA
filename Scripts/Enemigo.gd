@@ -9,7 +9,7 @@ const ENEMIGOS: Dictionary = {
 	"Demonio":     [10, 30],
 	"Ojo":         [5, 50],
 	"Estafador":   [25, 25],
-	"Cornudo":     [12, 10],
+	"Cornudo":     [12, 15],
 	"Enchepao":    [7, 40],
 	"TheRock":     [15, 80]
 }
@@ -20,6 +20,12 @@ var _jugador: Node2D = null
 var _sprite: AnimatedSprite2D
 var _cooldown_danho: float = 1.0
 var _tiempo_danho: float = 0.0
+
+var _velocidad: float = VELOCIDAD
+
+var multiplicadorVida: float = 1.0
+var multiplicadorDanho: float = 1.0
+var multiplicadorVelocidad: float = 1.0
 
 func _ready() -> void:
 	_preajusteEnemigos()
@@ -36,8 +42,10 @@ func _preajusteEnemigos() -> void:
 func _generarEnemigoAleatorio() -> void:
 	var nombre: String = ENEMIGOS.keys()[randi() % ENEMIGOS.size()]
 	var enemigoElegido: Array = ENEMIGOS[nombre]
-	_danho = enemigoElegido[0]
-	_vida  = enemigoElegido[1]
+	_danho = int(enemigoElegido[0] * multiplicadorDanho)
+	_vida = int(enemigoElegido[1] * multiplicadorVida)
+	_velocidad = VELOCIDAD * multiplicadorVelocidad
+	
 	var colision := CollisionShape2D.new()
 	var forma := CapsuleShape2D.new()
 	colision.shape = forma
@@ -65,7 +73,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_tiempo_danho += delta
 	var direccion := (_jugador.global_position - global_position).normalized()
-	velocity = direccion * VELOCIDAD
+	velocity = direccion * _velocidad
 	if _sprite:
 		_sprite.flip_h = direccion.x < 0
 	var colision := move_and_collide(velocity * delta)

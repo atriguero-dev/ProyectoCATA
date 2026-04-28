@@ -304,6 +304,22 @@ offset_bottom = 62.0
 text = "pausar"
 script = ExtResource("2_x3clf")
 
+[node name="Puntuacion" type="Label" parent="Interfaz" unique_id=511463963]
+offset_left = 253.0
+offset_top = 35.0
+offset_right = 416.0
+offset_bottom = 83.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Nivel" type="Label" parent="Interfaz" unique_id=946274878]
+offset_left = 777.0
+offset_top = 27.0
+offset_right = 940.0
+offset_bottom = 75.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="MenuPausa" type="CanvasLayer" parent="." unique_id=768424768]
 process_mode = 3
 visible = false

@@ -5,8 +5,7 @@ var db
 func inicializar(instancia_db) -> void:
 	db = instancia_db
 
-func obtenerJugadores(orden: String, limite: int, offset: int) -> Array:	
-	# Mantenemos el TRIM y el COLLATE NOCASE para que el orden sea perfecto
+func obtenerJugadores(orden: String, limite: int, offset: int) -> Array:
 	var sql = "SELECT nombre FROM Jugador ORDER BY TRIM(nombre) COLLATE NOCASE %s LIMIT %d OFFSET %d;" % [
 		orden, 
 		limite, 

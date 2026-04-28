@@ -3,6 +3,10 @@ extends Node
 const maxEnemigos = 250
 const maxRecompensas = 500
 
+const INCREMENTO_VIDA: float = 0.2
+const INCREMENTO_DANHO: float = 0.15
+const INCREMENTO_VELOCIDAD: float = 0.1
+
 var _timerEnemigos: Timer
 var _timerRecompensas: Timer
 
@@ -21,6 +25,11 @@ var intervaloExpPasiva: int = 15  # Cada cuántos segundos de la partida dar exp
 var cantidadExpPasiva: int = 5   # Cuánta exp dar
 var _ultimoSegundoCobrado: int = 0 # Evita que se dé experiencia varias veces en el mismo segundo
 
+var _multiplicadorVida: float = 1.0
+var _multiplicadorDanho: float = 1.0
+var _multiplicadorVelocidad: float = 1.0
+var _siguienteComprobacion: float = 60.0
+
 func _ready() -> void:
 	_iniciarSpawnerEnemigos()
 	_iniciarSpawnerRecompensas()
@@ -32,6 +41,8 @@ func _process(delta: float) -> void:
 	minutos = int(tiempo / 60) % 60
 	segundos = int(tiempo) % 60
 	$Interfaz/Temporizador.text = "%02d:%02d:%02d" % [horas, minutos, segundos]
+	
+	_actualizarDificultad()
 
 	var segundosTotales: int = int(tiempo)
 	
@@ -43,6 +54,13 @@ func _process(delta: float) -> void:
 		# Llamamos a la función del personaje para darle la experiencia
 		if has_node("Personaje"):
 			$Personaje.recibirExperiencia(cantidadExpPasiva)
+
+func _actualizarDificultad() -> void:
+	if tiempo >= _siguienteComprobacion:
+		_multiplicadorVida      += INCREMENTO_VIDA
+		_multiplicadorDanho     += INCREMENTO_DANHO
+		_multiplicadorVelocidad += INCREMENTO_VELOCIDAD
+		_siguienteComprobacion  += 60.0
 
 func _inicializar() -> void:
 	_obtenerLimiteMapa()
@@ -89,6 +107,9 @@ func _spawnEnemy() -> void:
 	if get_tree().get_nodes_in_group("Enemigo").size() < maxEnemigos:
 		var enemy := Enemigo.new()
 		enemy.global_position = _spawn_fuera_area()
+		enemy.multiplicadorVida      = _multiplicadorVida
+		enemy.multiplicadorDanho     = _multiplicadorDanho
+		enemy.multiplicadorVelocidad = _multiplicadorVelocidad
 		add_child(enemy)
 	_scheduleNextEnemigo()
 
