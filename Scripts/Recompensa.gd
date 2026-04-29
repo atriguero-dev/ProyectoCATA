@@ -13,7 +13,10 @@ var _tipo: String
 var _sprite: AnimatedSprite2D
 
 func _ready() -> void:
-	_tipo = _rollTipo()
+	# Si está vacío, significa que es un drop natural, así que tiramos los dados.
+	if _tipo == null or _tipo == "":
+		_tipo = _rollTipo()
+		
 	if _tipo != "":
 		_preajusteRecompensa()
 		_generarMoneda()

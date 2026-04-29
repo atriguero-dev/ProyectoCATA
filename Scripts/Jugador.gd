@@ -7,7 +7,7 @@ extends CharacterBody2D
 @export var scriptBotones: AsignacionMultiopcion
 
 # Constantes
-const VELOCIDAD: float = 200.0
+const VELOCIDAD: float = 150.0
 const ProyectilScript = preload("res://Scripts/Proyectil.gd")
 
 # Variables
@@ -201,15 +201,14 @@ movimiento al personaje, de lo contrario se quedará quieto y llamará al métod
 correspondiente pasando por parámetro el nombre de la animación en cuestión.
 """
 func realizarMovimiento() -> void:
-	if !Acciones.personajeMuerto:
-		if(direccion):
-			velocity = direccion * min(velocidad, 250)
-			animacion = "Movimiento_" + Acciones.personajeUtilizado
-		else:
-			velocity = direccion
-			animacion = "Quieto_" + Acciones.personajeUtilizado
-		
-		animacionYDireccionSprite()
+	if(direccion):
+		velocity = direccion * min(velocidad, 250)
+		animacion = "Movimiento_" + Acciones.personajeUtilizado
+	else:
+		velocity = direccion
+		animacion = "Quieto_" + Acciones.personajeUtilizado
+	
+	animacionYDireccionSprite()
 
 """
 La funcion cambiarDireccionSprite permite realizar el cambio de direccion del sprite acorde a la direccion hacia donde se desea mover
@@ -249,11 +248,26 @@ func recibirCura(cura: int) -> void:
 	barraVida.value = vida
 
 func _muertePersonaje() -> void:
-	Acciones.personajeMuerto = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Acciones.personajeMuerto = true
 	Acciones.juegoPausado()
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("SonidoMuerte"))
 	await get_tree().create_timer(1.0).timeout
+	
+	Acciones._recogerDatosPartida()
+	var d := Acciones.datosPartidaGuardado
+	
+	if d.has("jugador") and d.has("partida"):
+		var j: Dictionary = d["jugador"]
+		var p: Dictionary = d["partida"]
+		var segundos_totales: int = int(float(p["tiempo"]))
+		var horas: int = int(float(segundos_totales) / 3600)
+		var minutos: int = int(float(segundos_totales) / 60) % 60
+		var segs: int = segundos_totales % 60
+		var duracion := "%02d:%02d:%02d" % [horas, minutos, segs]
+		
+		Dao.insertarPartidaFinalizada(j["nombreJugador"], j["personajeUtilizado"], j["puntuacion"], duracion)
+	
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("EfectoMuerte"))
 	barraVida.visible = false
 	barraExperiencia.visible = false
@@ -261,7 +275,8 @@ func _muertePersonaje() -> void:
 	$AnimatedSprite2D.play("AnimacionMuerte")
 	await $AnimatedSprite2D.animation_finished
 	Acciones.juegoPausado()
-	scriptBotones.salirGuardando()
+	Acciones.borrarArchivoPartida()
+	scriptBotones.salirSinGuardar()
 
 func _animacionDanho() -> void:
 	invencible = true

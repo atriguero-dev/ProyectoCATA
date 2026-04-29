@@ -101,6 +101,15 @@ func insertarJugador(nombre: String) -> void:
 		else:
 			db.query("ROLLBACK;")
 
-func insertarPartidaFinalizada() -> void:
-	#TODO
-	pass
+func insertarPartidaFinalizada(nombre: String, personaje: String, puntuacion: int, duracion: String) -> void:
+	if db:
+		db.query("BEGIN TRANSACTION;")
+		var fecha := Time.get_date_string_from_system()
+		var sql := """
+			INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
+			VALUES ('%s', '%s', %d, '%s', '%s')
+		""" % [nombre, personaje, puntuacion, duracion, fecha]
+		if db.query(sql):
+			db.query("COMMIT")
+		else:
+			db.query("ROLLBACK;")

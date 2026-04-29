@@ -27,9 +27,16 @@ var multiplicadorVida: float = 1.0
 var multiplicadorDanho: float = 1.0
 var multiplicadorVelocidad: float = 1.0
 
+var tipo: String = ""
+
 func _ready() -> void:
 	_preajusteEnemigos()
-	_generarEnemigoAleatorio()
+	
+	# Si no se le ha asignado un tipo previamente (es un spawn nuevo), lo genera aleatorio
+	if tipo == "":
+		tipo = ENEMIGOS.keys()[randi() % ENEMIGOS.size()]
+	
+	_construirEnemigo(tipo)
 	_encontrarJugador()
 
 func _preajusteEnemigos() -> void:
@@ -39,9 +46,11 @@ func _preajusteEnemigos() -> void:
 	collision_mask = 1
 	add_to_group("Enemigo")
 
-func _generarEnemigoAleatorio() -> void:
-	var nombre: String = ENEMIGOS.keys()[randi() % ENEMIGOS.size()]
+func _construirEnemigo(nombre: String) -> void:
 	var enemigoElegido: Array = ENEMIGOS[nombre]
+	
+	# Solo establecemos estas estadísticas base si es un enemigo nuevo.
+	# Si estamos cargando partida, estas variables se sobrescribirán después del add_child.
 	_danho = int(enemigoElegido[0] * multiplicadorDanho)
 	_vida = int(enemigoElegido[1] * multiplicadorVida)
 	_velocidad = VELOCIDAD * multiplicadorVelocidad
@@ -51,12 +60,14 @@ func _generarEnemigoAleatorio() -> void:
 	colision.shape = forma
 	colision.disabled = true
 	add_child(colision)
+	
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = load("res://Imagenes/Sprites/Enemigos/AnimacionEnemigo.tres")
 	_sprite.play("Movimiento_" + nombre)
 	scale = Vector2(3.0, 3.0)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
+	
 	await get_tree().physics_frame
 	var textura := _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0)
 	forma.radius = textura.get_size().x / 1.0
