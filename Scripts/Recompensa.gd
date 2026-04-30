@@ -2,8 +2,9 @@ class_name Recompensa
 extends Area2D
 
 const MONEDAS: Dictionary = {
+	"": [0, 15],
 	"Cobre": [10, 50],
-	"Plata": [30, 35],
+	"Plata": [30, 20],
 	"Platino": [70, 10],
 	"Oro":   [90, 5]
 }
@@ -12,9 +13,15 @@ var _tipo: String
 var _sprite: AnimatedSprite2D
 
 func _ready() -> void:
-	_tipo = _rollTipo()
-	_preajusteRecompensa()
-	_generarMoneda()
+	# Si está vacío, significa que es un drop natural, así que tiramos los dados.
+	if _tipo == null or _tipo == "":
+		_tipo = _rollTipo()
+		
+	if _tipo != "":
+		_preajusteRecompensa()
+		_generarMoneda()
+	else:
+		queue_free()
 
 func _preajusteRecompensa() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -38,13 +45,28 @@ func _generarMoneda() -> void:
 	add_child(_sprite)
 
 	body_entered.connect(_on_body_entered)
+	_iniciarTemporizador()
+
+func _iniciarTemporizador() -> void:
+	var tiempoTotal: float = 25.0
+	var tiempoAviso: float = 5.0
+
+	get_tree().create_timer(tiempoTotal - tiempoAviso, false).timeout.connect(_iniciarParpadeo)
+	get_tree().create_timer(tiempoTotal, false).timeout.connect(queue_free)
+
+func _iniciarParpadeo() -> void:
+	var tween = create_tween().set_loops()
+	tween.tween_property(self, "modulate", Color(modulate.r, modulate.g, modulate.b, 0.0), 0.2)
+	tween.tween_property(self, "modulate", Color(modulate.r, modulate.g, modulate.b, 1.0), 0.2)
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Jugador"):
-		if body.has_method("recibirExperiencia"):
-			body.recibirExperiencia(MONEDAS[_tipo][0])
-			Acciones.aplicarEfecto(Acciones.EFECTOS.get("RecogerMoneda"))
-			queue_free()
+		if body._tiempoRecompensa <= 0.0:
+			if body.has_method("recibirExperiencia"):
+				body.recibirExperiencia(MONEDAS[_tipo][0])
+				Acciones.aplicarEfecto(Acciones.EFECTOS.get("RecogerMoneda"))
+				body._tiempoRecompensa = body.cooldownRecompensa
+				queue_free()
 
 static func _rollTipo() -> String:
 	var total: int = 0
