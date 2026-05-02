@@ -242,7 +242,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
 				comprobarEscenaAnterior()
 			else:
-				pausarPartida()
+				if !personajeMuerto:
+					pausarPartida()
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
@@ -470,11 +471,6 @@ func _recogerDatosPartida() -> void:
 	# Corremos en hilo secundario — solo acceso a datos ya calculados, sin nodos
 	var escena := get_tree().current_scene  # lectura segura, no modifica árbol
 	var jugador: Node = escena.get_node_or_null("Personaje")
-	var traducciones: Dictionary = {
-		"Pyromancer": "Piromante",
-		"Druid": "Druida",
-		"Sorceress": "Hechicero"
-	}
 	var datos := {}
 	
 	if jugador:
@@ -492,7 +488,7 @@ func _recogerDatosPartida() -> void:
 		"multiplicadorDanho":    jugador.multiplicadorDanho,
 		"velocidad":             jugador.velocidad,
 		"velocidadDisparo":      jugador.velocidadDisparo,
-		"personajeUtilizado": traducciones.get(personajeUtilizado, personajeUtilizado),
+		"personajeUtilizado": personajeUtilizado,
 		"nombreJugador": nombreJugador,
 		}
 

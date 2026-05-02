@@ -250,6 +250,8 @@ func recibirCura(cura: int) -> void:
 func _muertePersonaje() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Acciones.personajeMuerto = true
+	var botonPausa = owner.find_child("BotonPausa", true, false)
+	botonPausa.disabled = true
 	Acciones.juegoPausado()
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("SonidoMuerte"))
 	await get_tree().create_timer(1.0).timeout
