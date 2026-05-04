@@ -106,94 +106,89 @@ func _cargarEscenaPartida() -> void:
 func _aplicarDatosEnEscena(escena: Node) -> void:
 	var datos: Dictionary = Acciones.datosPartidaCargado
 	
-	# Seguro antibloqueos. Si está vacío, nos avisa en consola.
-	if datos.is_empty():
-		print("ERROR FATAL: 'datosPartidaCargado' está vacío. La partida empezará desde cero.")
-		return
-		
-	print("INICIANDO RESTAURACIÓN DE LA PARTIDA...")
+	if !datos.is_empty():
 	
-	escena._timerEnemigos.stop()
-	escena._timerRecompensas.stop()
+		escena._timerEnemigos.stop()
+		escena._timerRecompensas.stop()
 
-	# ── Partida ──
-	if datos.has("partida"):
-		var d: Dictionary = datos["partida"]
-		escena.tiempo                  = float(d["tiempo"])
-		escena._multiplicadorVida      = float(d["multiplicadorVida"])
-		escena._multiplicadorDanho     = float(d["multiplicadorDanho"])
-		escena._multiplicadorVelocidad = float(d["multiplicadorVelocidad"])
-		escena._siguienteComprobacion  = float(d["siguienteComprobacion"])
+		# ── Partida ──
+		if datos.has("partida"):
+			var d: Dictionary = datos["partida"]
+			escena.tiempo                  = float(d["tiempo"])
+			escena._multiplicadorVida      = float(d["multiplicadorVida"])
+			escena._multiplicadorDanho     = float(d["multiplicadorDanho"])
+			escena._multiplicadorVelocidad = float(d["multiplicadorVelocidad"])
+			escena._siguienteComprobacion  = float(d["siguienteComprobacion"])
 
-	# ── Jugador ──
-	if datos.has("jugador"):
-		var d: Dictionary = datos["jugador"]
-		var jugador := escena.get_node_or_null("Personaje")
-		if jugador:
-			jugador.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
-			
-			# Cast a enteros para proteger el tipado estricto
-			jugador.vida                  = int(d["vida"])
-			jugador.vidaMaxima            = int(d["vidaMaxima"])
-			jugador.ataque                = int(d["ataque"])
-			jugador.puntuacion            = int(d["puntuacion"])
-			jugador.nivel                 = int(d["nivel"])
-			jugador.experienciaActual     = int(d["experienciaActual"])
-			jugador.experienciaNecesitada = int(d["experienciaNecesitada"])
-			Acciones.nombreJugador = String(d["nombreJugador"])
-			
-			if jugador.barraVida != null:
-				jugador.barraVida.max_value = jugador.vidaMaxima
-				jugador.barraVida.value = jugador.vida
-			
-			if jugador.barraExperiencia != null:
-				jugador.barraExperiencia.max_value = jugador.experienciaNecesitada
-				jugador.barraExperiencia.value = jugador.experienciaActual
+		# ── Jugador ──
+		if datos.has("jugador"):
+			var d: Dictionary = datos["jugador"]
+			var jugador := escena.get_node_or_null("Personaje")
+			if jugador:
+				jugador.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
 				
-			var uiPuntuacion = escena.get_node_or_null("Interfaz/Puntuacion")
-			if uiPuntuacion: uiPuntuacion.text = "%d puntos" % jugador.puntuacion
-			
-			var uiNivel = escena.get_node_or_null("Interfaz/Nivel")
-			if uiNivel: uiNivel.text = "Lv. %d" % jugador.nivel
+				# Cast a enteros para proteger el tipado estricto
+				jugador.vida                  = int(d["vida"])
+				jugador.vidaMaxima            = int(d["vidaMaxima"])
+				jugador.ataque                = int(d["ataque"])
+				jugador.puntuacion            = int(d["puntuacion"])
+				jugador.nivel                 = int(d["nivel"])
+				jugador.experienciaActual     = int(d["experienciaActual"])
+				jugador.experienciaNecesitada = int(d["experienciaNecesitada"])
+				Acciones.nombreJugador = String(d["nombreJugador"])
+				
+				if jugador.barraVida != null:
+					jugador.barraVida.max_value = jugador.vidaMaxima
+					jugador.barraVida.value = jugador.vida
+				
+				if jugador.barraExperiencia != null:
+					jugador.barraExperiencia.max_value = jugador.experienciaNecesitada
+					jugador.barraExperiencia.value = jugador.experienciaActual
+					
+				var uiPuntuacion = escena.get_node_or_null("Interfaz/Puntuacion")
+				if uiPuntuacion: uiPuntuacion.text = "%d puntos" % jugador.puntuacion
+				
+				var uiNivel = escena.get_node_or_null("Interfaz/Nivel")
+				if uiNivel: uiNivel.text = "Lv. %d" % jugador.nivel
 
-	# ── Enemigos ──
-	for enemigo in get_tree().get_nodes_in_group("Enemigo"):
-		enemigo.queue_free()
+		# ── Enemigos ──
+		for enemigo in get_tree().get_nodes_in_group("Enemigo"):
+			enemigo.queue_free()
 
-	if datos.has("enemigos"):
-		for d in datos["enemigos"]:
-			var enemigo := Enemigo.new()
-			enemigo.multiplicadorVida      = float(escena._multiplicadorVida)
-			enemigo.multiplicadorDanho     = float(escena._multiplicadorDanho)
-			enemigo.multiplicadorVelocidad = float(escena._multiplicadorVelocidad)
-			
-			if d.has("tipo"):
-				enemigo.tipo = str(d["tipo"])
-			
-			escena.add_child(enemigo)
-			enemigo.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
-			
-			enemigo._vida      = int(d["vida"])
-			enemigo._danho     = int(d["danho"])
-			enemigo._velocidad = float(d["velocidad"])
+		if datos.has("enemigos"):
+			for d in datos["enemigos"]:
+				var enemigo := Enemigo.new()
+				enemigo.multiplicadorVida      = float(escena._multiplicadorVida)
+				enemigo.multiplicadorDanho     = float(escena._multiplicadorDanho)
+				enemigo.multiplicadorVelocidad = float(escena._multiplicadorVelocidad)
+				
+				if d.has("tipo"):
+					enemigo.tipo = str(d["tipo"])
+				
+				escena.add_child(enemigo)
+				enemigo.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
+				
+				enemigo._vida      = int(d["vida"])
+				enemigo._danho     = int(d["danho"])
+				enemigo._velocidad = float(d["velocidad"])
 
-	# ── Recompensas ──
-	for r in get_tree().get_nodes_in_group("Recompensa"):
-		r.queue_free()
+		# ── Recompensas ──
+		for r in get_tree().get_nodes_in_group("Recompensa"):
+			r.queue_free()
 
-	if datos.has("recompensas"):
-		for d in datos["recompensas"]:
-			var r := Recompensa.new()
-			if d.has("tipo"):
-				r._tipo = str(d["tipo"])
-			escena.add_child(r)
-			r.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
+		if datos.has("recompensas"):
+			for d in datos["recompensas"]:
+				var r := Recompensa.new()
+				if d.has("tipo"):
+					r._tipo = str(d["tipo"])
+				escena.add_child(r)
+				r.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
 
-	Acciones.cargarPartida = false
-	Acciones.datosPartidaCargado = {}
+		Acciones.cargarPartida = false
+		Acciones.datosPartidaCargado = {}
 
-	escena._timerEnemigos.start(escena._rng.randf_range(escena.minInterval, escena.maxInterval))
-	escena._timerRecompensas.start(escena._rng.randf_range(escena.minInterval, escena.maxInterval))
+		escena._timerEnemigos.start(escena._rng.randf_range(escena.minInterval, escena.maxInterval))
+		escena._timerRecompensas.start(escena._rng.randf_range(escena.minInterval, escena.maxInterval))
 
 func _terminarHiloGuardado(hilo: Thread):
 	hilo.wait_to_finish()
@@ -216,6 +211,7 @@ func finalizar() -> void:
 	if !finalizado:
 		finalizado = true
 		Acciones.cargandoEscena = false
+		Acciones.personajeMuerto = false
 		set_process(false)
 		barra.value = 100
 		if !Acciones.proximaEscenaCarga || Acciones.proximaEscenaCarga == "":

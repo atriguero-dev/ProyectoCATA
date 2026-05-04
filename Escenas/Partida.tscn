@@ -65,22 +65,6 @@ region = Rect2(32, 0, 16, 16)
 atlas = ExtResource("2_jyd4g")
 region = Rect2(48, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0ljy7"]
-atlas = ExtResource("2_njkxd")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jyd4g"]
-atlas = ExtResource("2_njkxd")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_tgxwg"]
-atlas = ExtResource("2_njkxd")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ykrkv"]
-atlas = ExtResource("2_njkxd")
-region = Rect2(48, 0, 16, 16)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_y6kpi"]
 atlas = ExtResource("4_tgxwg")
 region = Rect2(0, 0, 16, 16)
@@ -97,6 +81,22 @@ region = Rect2(32, 0, 16, 16)
 atlas = ExtResource("4_tgxwg")
 region = Rect2(48, 0, 16, 16)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ljy7"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyd4g"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tgxwg"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ykrkv"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(48, 0, 16, 16)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_0c2xs"]
 atlas = ExtResource("2_jyd4g")
 region = Rect2(32, 0, 16, 16)
@@ -105,14 +105,6 @@ region = Rect2(32, 0, 16, 16)
 atlas = ExtResource("2_jyd4g")
 region = Rect2(48, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_njkxd"]
-atlas = ExtResource("2_njkxd")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_nnmwu"]
-atlas = ExtResource("2_njkxd")
-region = Rect2(16, 0, 16, 16)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_e1rhn"]
 atlas = ExtResource("4_tgxwg")
 region = Rect2(16, 0, 16, 16)
@@ -120,6 +112,14 @@ region = Rect2(16, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_1fiae"]
 atlas = ExtResource("4_tgxwg")
 region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_njkxd"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nnmwu"]
+atlas = ExtResource("2_njkxd")
+region = Rect2(16, 0, 16, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fwstw"]
 animations = [{
@@ -169,24 +169,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_bl2ew")
 }],
 "loop": true,
-"name": &"Movimiento_Druid",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0ljy7")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_jyd4g")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_tgxwg")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ykrkv")
-}],
-"loop": true,
-"name": &"Movimiento_Pyromancer",
+"name": &"Movimiento_Druida",
 "speed": 5.0
 }, {
 "frames": [{
@@ -203,7 +186,24 @@ animations = [{
 "texture": SubResource("AtlasTexture_w6cnp")
 }],
 "loop": true,
-"name": &"Movimiento_Sorceress",
+"name": &"Movimiento_Hechicero",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ljy7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jyd4g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tgxwg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ykrkv")
+}],
+"loop": true,
+"name": &"Movimiento_Piromante",
 "speed": 5.0
 }, {
 "frames": [{
@@ -214,18 +214,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_n0ifp")
 }],
 "loop": true,
-"name": &"Quieto_Druid",
-"speed": 1.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_njkxd")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_nnmwu")
-}],
-"loop": true,
-"name": &"Quieto_Pyromancer",
+"name": &"Quieto_Druida",
 "speed": 1.0
 }, {
 "frames": [{
@@ -236,7 +225,18 @@ animations = [{
 "texture": SubResource("AtlasTexture_1fiae")
 }],
 "loop": true,
-"name": &"Quieto_Sorceress",
+"name": &"Quieto_Hechicero",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_njkxd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nnmwu")
+}],
+"loop": true,
+"name": &"Quieto_Piromante",
 "speed": 1.0
 }]
 
@@ -564,9 +564,7 @@ texture_filter = 1
 position = Vector2(-3.33786e-06, -3.0517578e-05)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_fwstw")
-animation = &"AnimacionMuerte"
-frame = 8
-frame_progress = 1.0
+animation = &"Quieto_Hechicero"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Personaje" unique_id=416278872]
 shape = SubResource("CapsuleShape2D_6maih")
