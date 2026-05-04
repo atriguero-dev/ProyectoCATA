@@ -4,7 +4,7 @@ extends Node
 # --- Constantes ---
 # Escena del menú cargada en memoria para acceso rápido
 const CANTIDAD_EFECTOS_SIMULTANEOS: int = 16
-
+const NOMBRE_JUGADOR_PREDTERMINADO: String = "Invitado"
 const MENUPRINCIPAL = preload("res://Escenas/MenuPrincipal.tscn")
 
 # Diccionario que centraliza las rutas de todas las escenas del proyecto
@@ -69,6 +69,8 @@ var fpsActual: int
 var reproductorMusica: Node = AudioStreamPlayer.new()
 var reproductorEfectos: Array[AudioStreamPlayer] = []
 
+var cargandoEscena: bool = false
+
 var escenaAnterior: Node
 var root: Window
 var cambiosPendientes: bool = false # Indica si hay ajustes sin aplicar
@@ -78,13 +80,18 @@ var cargarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó o terminó
 var ventanaConfirmacion: bool = false
 var rutaBase: String
-var desbloqueables: int
+var desbloqueables: int = 1
 var archivoConfiguracion: String
 var archivoPartida: String
 var carpetaDatos: String
 var db
 var personajeUtilizado: String
 var personajeMuerto: bool = false
+
+var nombreJugador: String = ""
+
+var datosPartidaGuardado: Dictionary = {}
+var datosPartidaCargado: Dictionary = {}
 
 var _tween: Tween
 
@@ -259,32 +266,39 @@ func juegoPausado() -> void:
 
 # Lee el JSON de ajustes y asigna los valores a las variables del sistema
 func obtenerConfiguracion() -> void:
-	if(OS.has_feature("editor")):
+	if OS.has_feature("editor"):
 		rutaBase = ProjectSettings.globalize_path("res://")
 	else:
 		rutaBase = OS.get_executable_path().get_base_dir()
 
-	var rutaFinal = rutaBase.path_join("Datos")
+	var rutaFinal: String
+	if OS.has_feature("editor"):
+		rutaFinal = ProjectSettings.globalize_path("res://").path_join("Datos")
+	else:
+		rutaFinal = OS.get_executable_path().get_base_dir().path_join("Datos")
 	
 	carpetaDatos = rutaFinal
 	
-	if(!DirAccess.dir_exists_absolute(rutaFinal)):
+	if !DirAccess.dir_exists_absolute(rutaFinal):
 		DirAccess.make_dir_recursive_absolute(rutaFinal)
 	
-	if(!archivoConfiguracion):
+	if !archivoConfiguracion:
 		archivoConfiguracion = rutaFinal.path_join("Configuracion.json")
 	
-	if(!archivoPartida):
+	if !archivoPartida:
 		archivoPartida = rutaFinal.path_join("Partida.json")
 	
-	if(FileAccess.file_exists(archivoConfiguracion)):
+	if FileAccess.file_exists(archivoConfiguracion):
 		var configuracionActual = JSON.parse_string(leerConfiguracion())
 		resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
 		fps = configuracionActual["fps"]
-		desbloqueables = configuracionActual["desbloqueables"]
-		cambiarSonido("Master", configuracionActual["volumen_master"])
-		cambiarSonido("Musica", configuracionActual["volumen_musica"])
-		cambiarSonido("Efectos", configuracionActual["volumen_efectos"])
+		desbloqueables = configuracionActual.get("desbloqueables", 1)
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), configuracionActual["volumen_master"] <= 0.003)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(configuracionActual["volumen_master"]))
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Musica"), configuracionActual["volumen_musica"] <= 0.003)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Musica"), linear_to_db(configuracionActual["volumen_musica"]))
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Efectos"), configuracionActual["volumen_efectos"] <= 0.003)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Efectos"), linear_to_db(configuracionActual["volumen_efectos"]))
 	
 	guardarConfiguracion()
 	resolucionActual = resolucion
@@ -370,10 +384,11 @@ func actualizarConfiguracion() -> Dictionary:
 		"desbloqueables": desbloqueables
 	}
 	for clave in nuevosDatos:
-		if(contenidoJson[clave] != nuevosDatos[clave]):
+		if contenidoJson.get(clave) != nuevosDatos[clave]:
 			contenidoJson[clave] = nuevosDatos[clave]
 	resolucion = Vector2i(contenidoJson["resolucion_x"], contenidoJson["resolucion_y"])
 	fps = contenidoJson["fps"]
+	desbloqueables = contenidoJson.get("desbloqueables", 1)
 	return contenidoJson
 
 # Recupera el texto plano del archivo JSON
@@ -450,3 +465,76 @@ func mostrarMensajeTemporal(mensaje: String) -> void:
 func borrarArchivoPartida() -> void:
 	if(FileAccess.file_exists(archivoPartida)):
 		DirAccess.remove_absolute(archivoPartida)
+
+func _recogerDatosPartida() -> void:
+	# Corremos en hilo secundario — solo acceso a datos ya calculados, sin nodos
+	var escena := get_tree().current_scene  # lectura segura, no modifica árbol
+	var jugador: Node = escena.get_node_or_null("Personaje")
+	var traducciones: Dictionary = {
+		"Pyromancer": "Piromante",
+		"Druid": "Druida",
+		"Sorceress": "Hechicero"
+	}
+	var datos := {}
+	
+	if jugador:
+		
+		datos["jugador"] = {
+		"posicion_x":            jugador.global_position.x,
+		"posicion_y":            jugador.global_position.y,
+		"vida":                  jugador.vida,
+		"vidaMaxima":            jugador.vidaMaxima,
+		"ataque":                jugador.ataque,
+		"puntuacion":            jugador.puntuacion,
+		"nivel":                 jugador.nivel,
+		"experienciaActual":     jugador.experienciaActual,
+		"experienciaNecesitada": jugador.experienciaNecesitada,
+		"multiplicadorDanho":    jugador.multiplicadorDanho,
+		"velocidad":             jugador.velocidad,
+		"velocidadDisparo":      jugador.velocidadDisparo,
+		"personajeUtilizado": traducciones.get(personajeUtilizado, personajeUtilizado),
+		"nombreJugador": nombreJugador,
+		}
+
+		datos["partida"] = {
+		"tiempo":                  escena.tiempo,
+		"multiplicadorVida":       escena._multiplicadorVida,
+		"multiplicadorDanho":      escena._multiplicadorDanho,
+		"multiplicadorVelocidad":  escena._multiplicadorVelocidad,
+		"siguienteComprobacion":   escena._siguienteComprobacion,
+		}
+
+		var enemigos := []
+		for enemigo in get_tree().get_nodes_in_group("Enemigo"):
+			var sprite: AnimatedSprite2D = _buscarSprite(enemigo)
+			var animacion: String = String(sprite.animation) if sprite else ""
+			var tipo: String = animacion.replace("Movimiento_", "") if animacion != "" else "Duende"
+			enemigos.append({
+				"posicion_x": enemigo.global_position.x,
+				"posicion_y": enemigo.global_position.y,
+				"vida":       enemigo._vida,
+				"danho":      enemigo._danho,
+				"velocidad":  enemigo._velocidad,
+				"tipo":       tipo,
+			})
+		datos["enemigos"] = enemigos
+
+		var recompensas := []
+		for r in get_tree().get_nodes_in_group("Recompensa"):
+			recompensas.append({
+				"posicion_x": r.global_position.x,
+				"posicion_y": r.global_position.y,
+				"tipo":       r._tipo,
+			})
+		datos["recompensas"] = recompensas
+	
+	datosPartidaGuardado = datos
+
+func _buscarSprite(nodo: Node) -> AnimatedSprite2D:
+	var resultado: AnimatedSprite2D = null
+	var i: int = 0
+	while i < nodo.get_child_count() and resultado == null:
+		if nodo.get_child(i) is AnimatedSprite2D:
+			resultado = nodo.get_child(i)
+		i += 1
+	return resultado

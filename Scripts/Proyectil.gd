@@ -5,6 +5,7 @@ var direccion: Vector2 = Vector2.ZERO
 var danho: int = 0
 var tipoProyectil: String = ""
 var _sprite: AnimatedSprite2D
+var _impactado: bool = false
 
 func _ready() -> void:
 	_preajusteProyectil()
@@ -63,7 +64,8 @@ func _aplicarValores(valor: int, proyectil: String) -> void:
 	tipoProyectil = proyectil
 
 func _on_body_entered(body: Node) -> void:
-	if body.is_in_group("Enemigo"):
+	if body.is_in_group("Enemigo") and not _impactado:
+		_impactado = true
 		if body.has_method("recibirDanho"):
 			var jugador = get_tree().get_nodes_in_group("Jugador")[0]
 			var danhoFinal: int = int(danho * jugador.multiplicadorDanho)

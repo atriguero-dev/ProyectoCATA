@@ -9,7 +9,7 @@ const ENEMIGOS: Dictionary = {
 	"Demonio":     [10, 30],
 	"Ojo":         [5, 50],
 	"Estafador":   [25, 25],
-	"Cornudo":     [12, 10],
+	"Cornudo":     [12, 15],
 	"Enchepao":    [7, 40],
 	"TheRock":     [15, 80]
 }
@@ -21,9 +21,22 @@ var _sprite: AnimatedSprite2D
 var _cooldown_danho: float = 1.0
 var _tiempo_danho: float = 0.0
 
+var _velocidad: float = VELOCIDAD
+
+var multiplicadorVida: float = 1.0
+var multiplicadorDanho: float = 1.0
+var multiplicadorVelocidad: float = 1.0
+
+var tipo: String = ""
+
 func _ready() -> void:
 	_preajusteEnemigos()
-	_generarEnemigoAleatorio()
+	
+	# Si no se le ha asignado un tipo previamente (es un spawn nuevo), lo genera aleatorio
+	if tipo == "":
+		tipo = ENEMIGOS.keys()[randi() % ENEMIGOS.size()]
+	
+	_construirEnemigo(tipo)
 	_encontrarJugador()
 
 func _preajusteEnemigos() -> void:
@@ -33,22 +46,28 @@ func _preajusteEnemigos() -> void:
 	collision_mask = 1
 	add_to_group("Enemigo")
 
-func _generarEnemigoAleatorio() -> void:
-	var nombre: String = ENEMIGOS.keys()[randi() % ENEMIGOS.size()]
+func _construirEnemigo(nombre: String) -> void:
 	var enemigoElegido: Array = ENEMIGOS[nombre]
-	_danho = enemigoElegido[0]
-	_vida  = enemigoElegido[1]
+	
+	# Solo establecemos estas estadísticas base si es un enemigo nuevo.
+	# Si estamos cargando partida, estas variables se sobrescribirán después del add_child.
+	_danho = int(enemigoElegido[0] * multiplicadorDanho)
+	_vida = int(enemigoElegido[1] * multiplicadorVida)
+	_velocidad = VELOCIDAD * multiplicadorVelocidad
+	
 	var colision := CollisionShape2D.new()
 	var forma := CapsuleShape2D.new()
 	colision.shape = forma
 	colision.disabled = true
 	add_child(colision)
+	
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = load("res://Imagenes/Sprites/Enemigos/AnimacionEnemigo.tres")
 	_sprite.play("Movimiento_" + nombre)
 	scale = Vector2(3.0, 3.0)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
+	
 	await get_tree().physics_frame
 	var textura := _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0)
 	forma.radius = textura.get_size().x / 1.0
@@ -65,7 +84,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_tiempo_danho += delta
 	var direccion := (_jugador.global_position - global_position).normalized()
-	velocity = direccion * VELOCIDAD
+	velocity = direccion * _velocidad
 	if _sprite:
 		_sprite.flip_h = direccion.x < 0
 	var colision := move_and_collide(velocity * delta)

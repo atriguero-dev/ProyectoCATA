@@ -7,7 +7,7 @@ extends CharacterBody2D
 @export var scriptBotones: AsignacionMultiopcion
 
 # Constantes
-const VELOCIDAD: float = 200.0
+const VELOCIDAD: float = 150.0
 const ProyectilScript = preload("res://Scripts/Proyectil.gd")
 
 # Variables
@@ -21,14 +21,17 @@ var cooldownDisparo: float = 0.6
 var tiempo_ultimo_disparo: float = 0.0
 var invencible: bool = false
 var vida: int
-var monedas: int = 0
+var puntuacion: int = 0
 var _cooldown_colision: float = 0.0
 
-var experienciaNecesitada: int = 20
+var experienciaNecesitada: int = 30
 var experienciaActual: int = 0
 var experienciaSobrante: int = 0
 var nivel: int = 1
 var _nivelesPendientes: int = 0
+
+var cooldownRecompensa: float = 0.05
+var _tiempoRecompensa: float = 0.0
 
 var vidaMaxima: int = 100
 var multiplicadorDanho: float = 1.0
@@ -36,9 +39,10 @@ var velocidad: float = VELOCIDAD
 var velocidadDisparo: float = cooldownDisparo
 var ataque: int
 
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	get_parent().get_node("Interfaz/Puntuacion").text = "%d puntos" % puntuacion
+	get_parent().get_node("Interfaz/Nivel").text = "Lv. %d" % nivel
 	_aplicarVida()
 	_crearBarraVida()
 	_crearBarraExperiencia()
@@ -138,6 +142,10 @@ además devuelve la colision, la cual se puede guardar en una variable y usarla 
 """
 func _physics_process(delta: float) -> void:
 	if !Acciones.personajeMuerto:
+		
+		if _tiempoRecompensa > 0.0:
+			_tiempoRecompensa -= delta
+		
 		comprobarMovimiento()
 		comprobarProyectil(delta)
 		realizarMovimiento()
@@ -166,12 +174,8 @@ func comprobarColision(delta) -> void:
 	
 	if _cooldown_colision > 0.0:
 		_cooldown_colision -= delta
-	#TODO si la colision es una pared poner un sonido de chocando con pared
-	# si es un enemigo poner un sonido de daño
 	if colision:
-		if colision.get_collider().is_in_group("Enemigo"):
-			print("El personaje se ha chocado")
-		elif _cooldown_colision <= 0.0:
+		if _cooldown_colision <= 0.0:
 			Acciones.aplicarEfecto(Acciones.EFECTOS.get("ColisionPersonaje"))
 			_cooldown_colision = 1.0
 	else:
@@ -197,15 +201,14 @@ movimiento al personaje, de lo contrario se quedará quieto y llamará al métod
 correspondiente pasando por parámetro el nombre de la animación en cuestión.
 """
 func realizarMovimiento() -> void:
-	if !Acciones.personajeMuerto:
-		if(direccion):
-			velocity = direccion * velocidad
-			animacion = "Movimiento_" + Acciones.personajeUtilizado
-		else:
-			velocity = direccion
-			animacion = "Quieto_" + Acciones.personajeUtilizado
-		
-		animacionYDireccionSprite()
+	if(direccion):
+		velocity = direccion * min(velocidad, 250)
+		animacion = "Movimiento_" + Acciones.personajeUtilizado
+	else:
+		velocity = direccion
+		animacion = "Quieto_" + Acciones.personajeUtilizado
+	
+	animacionYDireccionSprite()
 
 """
 La funcion cambiarDireccionSprite permite realizar el cambio de direccion del sprite acorde a la direccion hacia donde se desea mover
@@ -241,15 +244,30 @@ func recibirDanho(danho: int) -> void:
 		else:
 			_animacionDanho()
 func recibirCura(cura: int) -> void:
-	vida = max(vida + cura, vidaMaxima)
+	vida = min(vida + cura, vidaMaxima)
 	barraVida.value = vida
 
 func _muertePersonaje() -> void:
-	Acciones.personajeMuerto = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Acciones.personajeMuerto = true
 	Acciones.juegoPausado()
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("SonidoMuerte"))
 	await get_tree().create_timer(1.0).timeout
+	
+	Acciones._recogerDatosPartida()
+	var d := Acciones.datosPartidaGuardado
+	
+	if d.has("jugador") and d.has("partida"):
+		var j: Dictionary = d["jugador"]
+		var p: Dictionary = d["partida"]
+		var segundos_totales: int = int(float(p["tiempo"]))
+		var horas: int = int(float(segundos_totales) / 3600)
+		var minutos: int = int(float(segundos_totales) / 60) % 60
+		var segs: int = segundos_totales % 60
+		var duracion := "%02d:%02d:%02d" % [horas, minutos, segs]
+		
+		Dao.insertarPartidaFinalizada(j["nombreJugador"], j["personajeUtilizado"], j["puntuacion"], duracion)
+	
 	Acciones.aplicarEfecto(Acciones.EFECTOS.get("EfectoMuerte"))
 	barraVida.visible = false
 	barraExperiencia.visible = false
@@ -257,7 +275,8 @@ func _muertePersonaje() -> void:
 	$AnimatedSprite2D.play("AnimacionMuerte")
 	await $AnimatedSprite2D.animation_finished
 	Acciones.juegoPausado()
-	scriptBotones.salirGuardando()
+	Acciones.borrarArchivoPartida()
+	scriptBotones.salirSinGuardar()
 
 func _animacionDanho() -> void:
 	invencible = true
@@ -274,13 +293,16 @@ func _animacionDanho() -> void:
 
 func recibirExperiencia(experiencia: int) -> void:
 	experienciaActual += experiencia
+	puntuacion += experiencia
+	get_parent().get_node("Interfaz/Puntuacion").text = "%d puntos" % puntuacion
 	while experienciaActual >= experienciaNecesitada:
 		nivel += 1
 		experienciaActual -= experienciaNecesitada
-		experienciaNecesitada = int(experienciaNecesitada * 1.5)
+		experienciaNecesitada = int(experienciaNecesitada * 1.2)
 		barraExperiencia.max_value = experienciaNecesitada
 		_nivelesPendientes += 1
 	barraExperiencia.value = experienciaActual
+	get_parent().get_node("Interfaz/Nivel").text = "Lv. %d" % nivel
 	if _nivelesPendientes > 0:
 		_mostrarMenuMejoras()
 
@@ -293,18 +315,18 @@ func _mostrarMenuMejoras() -> void:
 func aplicarMejora(nombre: String) -> void:
 	match nombre:
 		"Mas Ataque":
-			ataque += 5
+			ataque += 3
 		"Mas Vida":
 			vidaMaxima += 10
 			vida = min(vida + 10, vidaMaxima)
 			barraVida.max_value = vidaMaxima
 			barraVida.value = vida
 		"Recuperacion Vida":
-			recibirCura(25)
+			recibirCura(20)
 		"Multiplicador Daño":
-			multiplicadorDanho += 0.25
+			multiplicadorDanho += 0.33
 		"Velocidad":
-			velocidad += 20
+			velocidad = min(velocidad + 15, 250.0)
 		"Velocidad Disparo":
 			velocidadDisparo = max(velocidadDisparo - 0.05, 0.01)
 

@@ -203,11 +203,11 @@ func comenzarPartida() -> void:
 	botonVolver.disabled = true
 	Acciones.proximaEscenaCarga = "Partida"
 	if introducirNombre.text.strip_edges().is_empty():
-		introducirNombre.text = "Invitado"
+		introducirNombre.text = Acciones.NOMBRE_JUGADOR_PREDTERMINADO
 		Acciones.mostrarMensajeTemporal("Aplicando el nombre predeterminado...")
 		await get_tree().create_timer(2).timeout
-	
-	Dao.insertarJugador(introducirNombre.text)
+	Acciones.nombreJugador = introducirNombre.text
+	Dao.insertarJugador(Acciones.nombreJugador)
 	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))
 
 func modificarConfiguracion() -> void:
@@ -235,6 +235,7 @@ func salirGuardando() -> void:
 	if(!Acciones.guardarPartida):
 		Acciones.guardarPartida = true
 	
+	Acciones._recogerDatosPartida()
 	_crearArchivoPartida()
 	_limpiarPersonajeUtilizado()
 	escenaAnterior()
@@ -309,13 +310,8 @@ func cancelarContinuarPartida() -> void:
 
 func continuarPartida()-> void:
 	Acciones.cargarPartida = true
-	_obtenerInformacionPartida()
-	comenzarPartida()
-
-func _obtenerInformacionPartida() -> void:
-	if(FileAccess.file_exists(Acciones.archivoPartida)):
-		#TODO
-		pass
+	Acciones.proximaEscenaCarga = "Partida"
+	Acciones.cambiarEscena(Acciones.ESCENAS.get("PantallaDeCarga"))
 
 func sonidoSeleccionBoton() -> void:
 	# Buscamos qué objeto de la interfaz tiene el ratón encima ahora mismo

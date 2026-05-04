@@ -5,8 +5,7 @@ var db
 func inicializar(instancia_db) -> void:
 	db = instancia_db
 
-func obtenerJugadores(orden: String, limite: int, offset: int) -> Array:	
-	# Mantenemos el TRIM y el COLLATE NOCASE para que el orden sea perfecto
+func obtenerJugadores(orden: String, limite: int, offset: int) -> Array:
 	var sql = "SELECT nombre FROM Jugador ORDER BY TRIM(nombre) COLLATE NOCASE %s LIMIT %d OFFSET %d;" % [
 		orden, 
 		limite, 
@@ -102,6 +101,15 @@ func insertarJugador(nombre: String) -> void:
 		else:
 			db.query("ROLLBACK;")
 
-func insertarPartidaFinalizada() -> void:
-	#TODO
-	pass
+func insertarPartidaFinalizada(nombre: String, personaje: String, puntuacion: int, duracion: String) -> void:
+	if db:
+		db.query("BEGIN TRANSACTION;")
+		var fecha := Time.get_date_string_from_system()
+		var sql := """
+			INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
+			VALUES ('%s', '%s', %d, '%s', '%s')
+		""" % [nombre, personaje, puntuacion, duracion, fecha]
+		if db.query(sql):
+			db.query("COMMIT")
+		else:
+			db.query("ROLLBACK;")
