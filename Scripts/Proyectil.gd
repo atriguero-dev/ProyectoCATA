@@ -51,7 +51,7 @@ func _obtener_frames() -> SpriteFrames:
 			_aplicarValores(12, "Proyectil_Fuego")
 			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoFuego"))
 		"Druid":
-			_aplicarValores(7, "Proyectil_Viento")
+			_aplicarValores(5, "Proyectil_Viento")
 			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoViento"))
 		_:
 			_aplicarValores(10, "Proyectil_Normal")

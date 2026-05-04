@@ -24,7 +24,7 @@ var vida: int
 var puntuacion: int = 0
 var _cooldown_colision: float = 0.0
 
-var experienciaNecesitada: int = 30
+var experienciaNecesitada: int = 80
 var experienciaActual: int = 0
 var experienciaSobrante: int = 0
 var nivel: int = 1
@@ -51,7 +51,7 @@ func _ready() -> void:
 func _aplicarVida() -> void:
 	match Acciones.personajeUtilizado:
 		"Pyromancer": 
-			vidaMaxima = 60
+			vidaMaxima = 50
 		"Druid": 
 			vidaMaxima = 140
 		_: 
@@ -300,7 +300,7 @@ func recibirExperiencia(experiencia: int) -> void:
 	while experienciaActual >= experienciaNecesitada:
 		nivel += 1
 		experienciaActual -= experienciaNecesitada
-		experienciaNecesitada = int(experienciaNecesitada * 1.2)
+		experienciaNecesitada = int(experienciaNecesitada * 1.1)
 		barraExperiencia.max_value = experienciaNecesitada
 		_nivelesPendientes += 1
 	barraExperiencia.value = experienciaActual

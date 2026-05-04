@@ -93,6 +93,9 @@ var nombreJugador: String = ""
 var datosPartidaGuardado: Dictionary = {}
 var datosPartidaCargado: Dictionary = {}
 
+var nuevoPersonaje: bool = false
+var mensajeToastPendiente: String = ""
+
 var _tween: Tween
 
 # --- Funciones ---
@@ -112,15 +115,6 @@ func _ready() -> void:
 func insertarUsuarioPredeterminado() -> void:
 	
 	Dao.insertarJugador("Invitado")
-
-	## 4. INSERTAR EN HISTORIAL SIN ID (Autoincremento)
-	## Al no mencionar idHistorial, SQLite lo genera solo
-	#var sql_insert = """
-		#INSERT INTO Historial (nombreJugador, personajeUtilizado, puntuacion, duracion, fecha)
-		#VALUES ('wqrvs', 'Guerrero', 99999, '01:20:15', '2025-05-22')
-	#"""
-	#db.query(sql_insert)
-	#db.query("COMMIT")
 
 # Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
@@ -221,6 +215,12 @@ func volverMenuPrincipal() -> void:
 	get_tree().change_scene_to_packed(MENUPRINCIPAL)
 	reproducirMusica()
 	get_tree().paused = false # Asegura que el juego no quede pausado en el menú
+	
+	await get_tree().process_frame
+	
+	if mensajeToastPendiente != "":
+		mostrarMensajeTemporal(mensajeToastPendiente)
+		mensajeToastPendiente = ""
 
 # Propaga el cierre de la ventana hacia el sistema de notificaciones
 func salir() -> void:
@@ -350,6 +350,7 @@ func centrarVentana() -> void:
 
 # Escribe los ajustes actuales en el archivo JSON
 func guardarConfiguracion() -> void:
+	nuevoPersonaje = false
 	var datos = {}
 	if(FileAccess.file_exists(archivoConfiguracion)):
 		datos = actualizarConfiguracion()
@@ -471,6 +472,21 @@ func _recogerDatosPartida() -> void:
 	# Corremos en hilo secundario — solo acceso a datos ya calculados, sin nodos
 	var escena := get_tree().current_scene  # lectura segura, no modifica árbol
 	var jugador: Node = escena.get_node_or_null("Personaje")
+	
+	match desbloqueables:
+		1:
+			if escena.tiempo >= 900.0 && jugador.puntuacion >= 13500:
+				desbloqueables = 2
+				nuevoPersonaje = true
+		2:
+			if escena.tiempo <= 600.0 && jugador.nivel >= 30:
+				desbloqueables = 0
+				nuevoPersonaje = true
+	
+	if nuevoPersonaje:
+		mensajeToastPendiente = "Has desbloqueado un nuevo personaje"
+		guardarConfiguracion()
+	
 	var datos := {}
 	
 	if jugador:
