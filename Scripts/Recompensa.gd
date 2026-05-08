@@ -2,9 +2,9 @@ class_name Recompensa
 extends Area2D
 
 const MONEDAS: Dictionary = {
-	"": [0, 15],
-	"Cobre": [10, 50],
-	"Plata": [30, 20],
+	"": [0, 5],
+	"Cobre": [10, 55],
+	"Plata": [30, 25],
 	"Platino": [70, 10],
 	"Oro":   [90, 5]
 }

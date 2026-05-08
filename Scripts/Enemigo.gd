@@ -53,7 +53,7 @@ func _construirEnemigo(nombre: String) -> void:
 	# Si estamos cargando partida, estas variables se sobrescribirán después del add_child.
 	_danho = int(enemigoElegido[0] * multiplicadorDanho)
 	_vida = int(enemigoElegido[1] * multiplicadorVida)
-	_velocidad = VELOCIDAD * multiplicadorVelocidad
+	_velocidad = min(VELOCIDAD * multiplicadorVelocidad, 250.0)
 	
 	var colision := CollisionShape2D.new()
 	var forma := CapsuleShape2D.new()
