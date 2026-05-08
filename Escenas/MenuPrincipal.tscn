@@ -91,6 +91,20 @@ text = "PROYECTO C.A.T.A."
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="ToastContainer" type="PanelContainer" parent="." unique_id=938823236]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_top = 55.0
+offset_bottom = 95.0
+grow_horizontal = 0
+
+[node name="Toast" type="Label" parent="ToastContainer" unique_id=2115567401]
+layout_mode = 2
+
 [connection signal="mouse_entered" from="BotonConfiguracion" to="BotonConfiguracion" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonConfiguracion" to="BotonConfiguracion" method="modificarConfiguracion"]
