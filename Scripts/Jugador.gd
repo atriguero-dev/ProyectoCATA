@@ -24,7 +24,7 @@ var vida: int
 var puntuacion: int = 0
 var _cooldown_colision: float = 0.0
 
-var experienciaNecesitada: int = 80
+var experienciaNecesitada: int = 60
 var experienciaActual: int = 0
 var experienciaSobrante: int = 0
 var nivel: int = 1

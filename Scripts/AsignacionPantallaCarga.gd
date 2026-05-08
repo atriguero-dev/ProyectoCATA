@@ -72,17 +72,22 @@ func _leerArchivoPartida() -> void:
 		var archivo := FileAccess.open(Acciones.archivoPartida, FileAccess.READ)
 		if archivo:
 			var texto = archivo.get_as_text()
-			archivo.close() # Cerramos el archivo rápido
-			
-			# Usamos parse_string, que es nativo de Godot 4 y más seguro contra fallos
-			var datos = JSON.parse_string(texto)
-			if datos is Dictionary:
-				Acciones.datosPartidaCargado = datos
+			archivo.close()
+			if not Acciones._verificarFirmaAnidada(texto):
+				DirAccess.remove_absolute(Acciones.archivoPartida)
+				Acciones.cargarPartida = false
+				Acciones.proximaEscenaCarga = ""
+				Acciones.mensajeToastPendiente = "Partida corrupta, el archivo ha sido eliminado."
+			else:
+				var datos = JSON.parse_string(texto)
+				if datos is Dictionary:
+					datos.erase(Acciones._FIRMA_CAMPO)
+					Acciones.datosPartidaCargado = datos
 
 func _guardarPartida() -> void:
 	var archivo := FileAccess.open(Acciones.archivoPartida, FileAccess.WRITE)
 	if archivo:
-		archivo.store_string(JSON.stringify(Acciones.datosPartidaGuardado, "\t"))
+		archivo.store_string(Acciones._firmarDatosAnidados(Acciones.datosPartidaGuardado))
 		archivo.close()
 
 func _cargarEscenaPartida() -> void:

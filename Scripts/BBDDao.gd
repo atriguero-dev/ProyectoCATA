@@ -25,6 +25,8 @@ func actualizarNombreJugador(nombre_nuevo: String, nombre_antiguo: String) -> bo
 		
 		if db.query(sql):
 			db.query("COMMIT;")
+			Acciones.actualizarNombreEnPartida(nombre_antiguo, nombre_nuevo)
+			Acciones.guardarDB()
 			exito = true
 		else:
 			db.query("ROLLBACK;")
@@ -60,6 +62,7 @@ func eliminarJugador(nombre: String) -> bool:
 		
 		if db.query(sql):
 			db.query("COMMIT;")
+			Acciones.guardarDB()
 			exito = true
 		else:
 			db.query("ROLLBACK;")
@@ -98,6 +101,7 @@ func insertarJugador(nombre: String) -> void:
 		var sql = "INSERT OR IGNORE INTO Jugador (nombre) VALUES ('%s');" % nombre
 		if db.query(sql):
 			db.query("COMMIT;")
+			Acciones.guardarDB()
 		else:
 			db.query("ROLLBACK;")
 
@@ -111,5 +115,6 @@ func insertarPartidaFinalizada(nombre: String, personaje: String, puntuacion: in
 		""" % [nombre, personaje, puntuacion, duracion, fecha]
 		if db.query(sql):
 			db.query("COMMIT")
+			Acciones.guardarDB()
 		else:
 			db.query("ROLLBACK;")

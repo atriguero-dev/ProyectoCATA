@@ -2,6 +2,11 @@
 extends Node
 
 # --- Constantes ---
+const _FIRMA_CLAVE: String = "mi_clave_secreta_2026"
+const _FIRMA_CAMPO: String = "_firma"
+const _DB_CLAVE: String  = "clave_db_historial_2026"
+const _DB_RUTA_CIFRADA: String = "Historial.bin"
+
 # Escena del menú cargada en memoria para acceso rápido
 const CANTIDAD_EFECTOS_SIMULTANEOS: int = 16
 const NOMBRE_JUGADOR_PREDTERMINADO: String = "Invitado"
@@ -80,7 +85,7 @@ var cargarPartida: bool = false
 var juegoIniciado: bool = false # Controla si el video de intro ya se saltó o terminó
 var ventanaConfirmacion: bool = false
 var rutaBase: String
-var desbloqueables: int = 1
+var desbloqueables: float = 1.0
 var archivoConfiguracion: String
 var archivoPartida: String
 var carpetaDatos: String
@@ -135,41 +140,6 @@ func cambiarEscena(escena) -> void:
 	var nuevaEscena = load(escena).instantiate()
 	root.add_child(nuevaEscena)
 	get_tree().current_scene = nuevaEscena
-
-func configurarBaseDeDatos() -> void:
-	db = SQLite.new()
-	db.path = carpetaDatos.path_join("Historial.db")
-	
-	if(db.open_db()):
-		# Activa algunas funciones de sesion
-		db.query("PRAGMA foreign_keys = ON")
-		db.query("PRAGMA journal_mode = WAL")
-		db.query("PRAGMA synchronous = NORMAL")
-		
-		Dao.inicializar(db)
-		
-		# Tabla Jugador
-		var sqlJugador = """
-			CREATE TABLE IF NOT EXISTS Jugador (
-			idJugador INTEGER PRIMARY KEY AUTOINCREMENT,
-			nombre TEXT NOT NULL UNIQUE
-			)
-			"""
-		db.query(sqlJugador)
-
-		# Tabla Historial
-		var sqlHistorial = """
-			CREATE TABLE IF NOT EXISTS Historial (
-			idHistorial INTEGER PRIMARY KEY AUTOINCREMENT,
-			nombreJugador TEXT NOT NULL,
-			personajeUtilizado TEXT,
-			puntuacion INTEGER,
-			duracion TEXT,
-			fecha TEXT,
-			FOREIGN KEY (nombreJugador) REFERENCES Jugador(nombre) ON DELETE CASCADE ON UPDATE CASCADE
-			)
-			"""
-		db.query(sqlHistorial)
 
 # Gestiona el flujo hacia atrás o hacia la pantalla de carga desde la partida
 func comprobarEscenaAnterior() -> void:
@@ -232,18 +202,30 @@ func _notification(what: int) -> void:
 		guardarConfiguracion() # Guarda antes de salir
 		if(!db.query("PRAGMA get_autocommit;")):
 			db.query("COMMIT;")
+		guardarDB()
 		db.close_db()
 		get_tree().quit()
 
 # Detecta la tecla ESC (ui_cancel) para pausar o retroceder
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if(!ventanaConfirmacion):
-			if(get_tree().current_scene.scene_file_path != ESCENAS.get("Partida")):
+		if not ventanaConfirmacion:
+			if get_tree().current_scene.scene_file_path != ESCENAS.get("Partida"):
 				comprobarEscenaAnterior()
 			else:
-				if !personajeMuerto:
+				if not personajeMuerto:
 					pausarPartida()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cedilla"):
+		match(desbloqueables):
+			1.0:
+				desbloqueables = 2.0
+			2.0:
+				desbloqueables = 0.0
+			0.0:
+				desbloqueables = 1.0
+		guardarConfiguracion()
+		
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
@@ -271,7 +253,6 @@ func obtenerConfiguracion() -> void:
 		rutaBase = ProjectSettings.globalize_path("res://")
 	else:
 		rutaBase = OS.get_executable_path().get_base_dir()
-
 	var rutaFinal: String
 	if OS.has_feature("editor"):
 		rutaFinal = ProjectSettings.globalize_path("res://").path_join("Datos")
@@ -290,16 +271,19 @@ func obtenerConfiguracion() -> void:
 		archivoPartida = rutaFinal.path_join("Partida.json")
 	
 	if FileAccess.file_exists(archivoConfiguracion):
-		var configuracionActual = JSON.parse_string(leerConfiguracion())
-		resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
-		fps = configuracionActual["fps"]
-		desbloqueables = configuracionActual.get("desbloqueables", 1)
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), configuracionActual["volumen_master"] <= 0.003)
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(configuracionActual["volumen_master"]))
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("Musica"), configuracionActual["volumen_musica"] <= 0.003)
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Musica"), linear_to_db(configuracionActual["volumen_musica"]))
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("Efectos"), configuracionActual["volumen_efectos"] <= 0.003)
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Efectos"), linear_to_db(configuracionActual["volumen_efectos"]))
+		var json := leerConfiguracion()
+		var parsed: Variant = JSON.parse_string(json) if json != "" else null
+		if parsed != null and parsed is Dictionary:
+			var configuracionActual: Dictionary = parsed
+			resolucion = Vector2i(configuracionActual["resolucion_x"], configuracionActual["resolucion_y"])
+			fps = configuracionActual["fps"]
+			desbloqueables = configuracionActual.get("desbloqueables", 1)
+			AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), configuracionActual["volumen_master"] <= 0.003)
+			AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(configuracionActual["volumen_master"]))
+			AudioServer.set_bus_mute(AudioServer.get_bus_index("Musica"), configuracionActual["volumen_musica"] <= 0.003)
+			AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Musica"), linear_to_db(configuracionActual["volumen_musica"]))
+			AudioServer.set_bus_mute(AudioServer.get_bus_index("Efectos"), configuracionActual["volumen_efectos"] <= 0.003)
+			AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Efectos"), linear_to_db(configuracionActual["volumen_efectos"]))
 	
 	guardarConfiguracion()
 	resolucionActual = resolucion
@@ -342,6 +326,7 @@ func aplicarConfiguracion() -> void:
 	Engine.max_fps = fps
 	resolucionActual = resolucion
 	fpsActual = fps
+	centrarVentana()
 	noExistenCambios()
 
 # Coloca la ventana en el centro de la pantalla
@@ -355,9 +340,18 @@ func guardarConfiguracion() -> void:
 	if(FileAccess.file_exists(archivoConfiguracion)):
 		datos = actualizarConfiguracion()
 	else:
-		# Valores por defecto si el archivo no existe
 		resolucion = Vector2i(1920,1080)
 		fps = 60
+		datos = {
+		"resolucion_x": float(resolucion.x),
+		"resolucion_y": float(resolucion.y),
+		"fps": float(fps),
+		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
+		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
+		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos"))),
+		"desbloqueables": 1.0
+		}
+	if datos.is_empty():
 		datos = {
 		"resolucion_x": resolucion.x,
 		"resolucion_y": resolucion.y,
@@ -365,32 +359,36 @@ func guardarConfiguracion() -> void:
 		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
 		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
 		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos"))),
-		"desbloqueables": 1
+		"desbloqueables": desbloqueables
 		}
-	var JsonString = JSON.stringify(datos, "\t")
 	var archivo = FileAccess.open(archivoConfiguracion, FileAccess.WRITE)
-	archivo.store_line(JsonString)
+	archivo.store_line(_firmarDatos(datos))
 	archivo.close()
 	aplicarConfiguracion()
 
 # Fusiona los ajustes nuevos con los existentes en el archivo
 func actualizarConfiguracion() -> Dictionary:
-	var contenidoJson = JSON.parse_string(leerConfiguracion())
-	var nuevosDatos = {
-		"resolucion_x": resolucion.x,
-		"resolucion_y": resolucion.y,
-		"fps": fps,
-		"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
-		"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
-		"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos"))),
-		"desbloqueables": desbloqueables
-	}
-	for clave in nuevosDatos:
-		if contenidoJson.get(clave) != nuevosDatos[clave]:
-			contenidoJson[clave] = nuevosDatos[clave]
-	resolucion = Vector2i(contenidoJson["resolucion_x"], contenidoJson["resolucion_y"])
-	fps = contenidoJson["fps"]
-	desbloqueables = contenidoJson.get("desbloqueables", 1)
+	var json := leerConfiguracion()
+	var parsed: Variant = JSON.parse_string(json) if json != "" else null
+	var contenidoJson: Dictionary = {}
+	if parsed != null and parsed is Dictionary:
+		contenidoJson = parsed
+		contenidoJson.erase(_FIRMA_CAMPO)
+		var nuevosDatos = {
+			"resolucion_x": float(resolucion.x),
+			"resolucion_y": float(resolucion.y),
+			"fps": float(fps),
+			"volumen_master": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master"))),
+			"volumen_musica": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))),
+			"volumen_efectos": db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efectos"))),
+			"desbloqueables": desbloqueables
+		}
+		for clave in nuevosDatos:
+			if contenidoJson.get(clave) != nuevosDatos[clave]:
+				contenidoJson[clave] = nuevosDatos[clave]
+		resolucion = Vector2i(contenidoJson["resolucion_x"], contenidoJson["resolucion_y"])
+		fps = contenidoJson["fps"]
+		desbloqueables = contenidoJson.get("desbloqueables", 1)
 	return contenidoJson
 
 # Recupera el texto plano del archivo JSON
@@ -398,6 +396,10 @@ func leerConfiguracion() -> String:
 	var archivoLectura = FileAccess.open(archivoConfiguracion, FileAccess.READ)
 	var contenido = archivoLectura.get_as_text()
 	archivoLectura.close()
+	if not _verificarFirma(contenido):
+		DirAccess.remove_absolute(archivoConfiguracion)
+		contenido = ""
+		mensajeToastPendiente = "Archivo de configuración corrupto, configuración restablecida."
 	return contenido
 
 # Resetea el flag de cambios pendientes
@@ -474,13 +476,13 @@ func _recogerDatosPartida() -> void:
 	var jugador: Node = escena.get_node_or_null("Personaje")
 	
 	match desbloqueables:
-		1:
+		1.0:
 			if escena.tiempo >= 900.0 && jugador.puntuacion >= 13500:
-				desbloqueables = 2
+				desbloqueables = 2.0
 				nuevoPersonaje = true
-		2:
+		2.0:
 			if escena.tiempo <= 600.0 && jugador.nivel >= 30:
-				desbloqueables = 0
+				desbloqueables = 0.0
 				nuevoPersonaje = true
 	
 	if nuevoPersonaje:
@@ -550,3 +552,194 @@ func _buscarSprite(nodo: Node) -> AnimatedSprite2D:
 			resultado = nodo.get_child(i)
 		i += 1
 	return resultado
+
+func _calcularFirma(contenido: String) -> String:
+	var hmac := HMACContext.new()
+	hmac.start(HashingContext.HASH_SHA256, _FIRMA_CLAVE.to_utf8_buffer())
+	hmac.update(contenido.to_utf8_buffer())
+	return hmac.finish().hex_encode()
+
+func _firmarDatos(datos: Dictionary) -> String:
+	var copia: Dictionary = datos.duplicate()
+	copia.erase(_FIRMA_CAMPO)
+	var claves: Array = copia.keys()
+	claves.sort()
+	var ordenado: Dictionary = {}
+	for clave in claves:
+		ordenado[String(clave)] = copia[clave]
+	var contenido := JSON.stringify(ordenado)
+	ordenado[_FIRMA_CAMPO] = _calcularFirma(contenido)
+	return JSON.stringify(ordenado, "\t")
+
+func _verificarFirma(texto: String) -> bool:
+	var datos: Variant = JSON.parse_string(texto)
+	var resultado: bool = false
+	if datos != null and datos is Dictionary:
+		var dict: Dictionary = datos
+		if dict.has(_FIRMA_CAMPO):
+			var firmaGuardada: String = dict[_FIRMA_CAMPO]
+			var copia: Dictionary = dict.duplicate()
+			copia.erase(_FIRMA_CAMPO)
+			var claves: Array = copia.keys()
+			claves.sort()
+			var ordenado: Dictionary = {}
+			for clave in claves:
+				ordenado[String(clave)] = copia[clave]
+			var contenido := JSON.stringify(ordenado)
+			resultado = _calcularFirma(contenido) == firmaGuardada
+	return resultado
+
+func _firmarDatosAnidados(datos: Dictionary) -> String:
+	var copia := datos.duplicate(true)
+	copia.erase(_FIRMA_CAMPO)
+	var contenido := JSON.stringify(copia, "\t")
+	var firma     := _calcularFirma(contenido)
+	var pos := contenido.rfind("\n}")
+	return contenido.left(pos) + ",\n\t\"" + _FIRMA_CAMPO + "\": \"" + firma + "\"\n}"
+
+func _verificarFirmaAnidada(texto: String) -> bool:
+	var datos: Variant = JSON.parse_string(texto)
+	var resultado: bool = false
+	if datos != null and datos is Dictionary and datos.has(_FIRMA_CAMPO):
+		var firmaGuardada: String  = datos[_FIRMA_CAMPO]
+		var firma_entry := ",\n\t\"" + _FIRMA_CAMPO + "\": \"" + firmaGuardada + "\""
+		var contenido   := texto.replace(firma_entry, "")
+		resultado = _calcularFirma(contenido) == firmaGuardada
+	return resultado
+
+func _claveDB() -> PackedByteArray:
+	return _DB_CLAVE.sha256_buffer()
+
+func _cifrarDB(data: PackedByteArray) -> PackedByteArray:
+	var iv               := Crypto.new().generate_random_bytes(16)
+	var padded           := _pkcs7_pad(data)
+	var aes              := AESContext.new()
+	aes.start(AESContext.MODE_CBC_ENCRYPT, _claveDB(), iv)
+	var cifrado: PackedByteArray = aes.update(padded)
+	aes.finish()
+
+	var resultado := PackedByteArray()
+	resultado.resize(4)
+	resultado.encode_s32(0, data.size())
+	resultado.append_array(iv)
+	resultado.append_array(cifrado)
+	return resultado
+
+func _descifrarDB(raw: PackedByteArray) -> PackedByteArray:
+	var descifrado := PackedByteArray()
+	if raw.size() >= 20:
+		var tam_original := raw.decode_s32(0)
+		var iv           := raw.slice(4, 20)
+		var cifrado      := raw.slice(20)
+		var aes          := AESContext.new()
+		aes.start(AESContext.MODE_CBC_DECRYPT, _claveDB(), iv)
+		var resultado: PackedByteArray = aes.update(cifrado)
+		descifrado = resultado.slice(0, tam_original)
+		aes.finish()
+	return descifrado
+
+func _limpiarTmp() -> void:
+	var base := OS.get_user_data_dir()
+	for sufijo in ["", "-shm", "-wal"]:
+		var ruta := base.path_join("Historial.tmp" + sufijo)
+		if FileAccess.file_exists(ruta):
+			DirAccess.remove_absolute(ruta)
+
+func _pkcs7_pad(data: PackedByteArray) -> PackedByteArray:
+	var pad_len := 16 - (data.size() % 16)
+	var padded := data.duplicate()
+	for i in pad_len:
+		padded.append(pad_len)
+	return padded
+
+func configurarBaseDeDatos() -> void:
+	db = SQLite.new()
+	db.path            = "user://Historial.tmp"
+	db.verbosity_level = SQLite.QUIET
+	var ruta_cifrada   := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
+
+	if FileAccess.file_exists(ruta_cifrada):
+		var archivo := FileAccess.open(ruta_cifrada, FileAccess.READ)
+		var raw     := archivo.get_buffer(archivo.get_length())
+		archivo.close()
+
+		var buffer: PackedByteArray = _descifrarDB(raw)
+
+		if not buffer.is_empty():
+			_limpiarTmp()
+			var tmp := FileAccess.open("user://Historial.tmp", FileAccess.WRITE)
+			if tmp != null:
+				tmp.store_buffer(buffer)
+				tmp.close()
+			db.open_db()
+		else:
+			DirAccess.remove_absolute(ruta_cifrada)
+			_limpiarTmp()
+			db.open_db()
+			_crearEsquema()
+	else:
+		_limpiarTmp()
+		db.open_db()
+		_crearEsquema()
+
+	db.query("PRAGMA foreign_keys = ON")
+	db.query("PRAGMA journal_mode = WAL")
+	db.query("PRAGMA synchronous = NORMAL")
+
+	Dao.inicializar(db)
+
+func guardarDB() -> void:
+	db.query("PRAGMA wal_checkpoint(TRUNCATE);")
+
+	var raw_file := FileAccess.open("user://Historial.tmp", FileAccess.READ)
+
+	if raw_file != null:
+		var raw: PackedByteArray = raw_file.get_buffer(raw_file.get_length())
+		raw_file.close()
+
+		if not raw.is_empty():
+			var cifrado := _cifrarDB(raw)
+			var ruta    := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
+			var archivo := FileAccess.open(ruta, FileAccess.WRITE)
+			if archivo != null:
+				archivo.store_buffer(cifrado)
+				archivo.close()
+
+func _crearEsquema() -> void:
+	db.query("""
+		CREATE TABLE IF NOT EXISTS Jugador (
+			idJugador INTEGER PRIMARY KEY AUTOINCREMENT,
+			nombre TEXT NOT NULL UNIQUE
+		)
+	""")
+	db.query("""
+		CREATE TABLE IF NOT EXISTS Historial (
+			idHistorial INTEGER PRIMARY KEY AUTOINCREMENT,
+			nombreJugador TEXT NOT NULL,
+			personajeUtilizado TEXT,
+			puntuacion INTEGER,
+			duracion TEXT,
+			fecha TEXT,
+			FOREIGN KEY (nombreJugador) REFERENCES Jugador(nombre)
+				ON DELETE CASCADE ON UPDATE CASCADE
+		)
+	""")
+	guardarDB()
+
+func actualizarNombreEnPartida(nombre_antiguo: String, nombre_nuevo: String) -> void:
+	if FileAccess.file_exists(archivoPartida):
+		var archivo := FileAccess.open(archivoPartida, FileAccess.READ)
+		if archivo != null:
+			var texto := archivo.get_as_text()
+			archivo.close()
+
+			if _verificarFirmaAnidada(texto):
+				var datos: Variant = JSON.parse_string(texto)
+				if datos is Dictionary:
+					datos.erase(_FIRMA_CAMPO)
+					if datos.get("jugador", {}).get("nombreJugador", "") == nombre_antiguo:
+						datos["jugador"]["nombreJugador"] = nombre_nuevo
+						var archivoEscritura := FileAccess.open(archivoPartida, FileAccess.WRITE)
+						if archivoEscritura != null:
+							archivoEscritura.store_string(_firmarDatosAnidados(datos))
+							archivoEscritura.close()
