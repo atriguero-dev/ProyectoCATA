@@ -18,18 +18,6 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q4rtn"]
-bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.3854925, 0.3854925, 0.38549235, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dbuwy"]
 bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
 corner_radius_top_left = 8
@@ -234,24 +222,6 @@ text = "Cancelar"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
 
-[node name="ToastLabel" type="Label" parent="." unique_id=1601139469]
-visible = false
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -263.25
-offset_top = -80.0
-offset_right = 263.25
-offset_bottom = -39.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_q4rtn")
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="ConfirmarBorrado" type="CanvasLayer" parent="." unique_id=1428322138]
 visible = false
 
@@ -357,6 +327,20 @@ offset_bottom = -3.0
 text = "Personaje:"
 vertical_alignment = 1
 
+[node name="ToastContainer" type="PanelContainer" parent="." unique_id=287562035]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_top = 55.0
+offset_bottom = 95.0
+grow_horizontal = 0
+
+[node name="Toast" type="Label" parent="ToastContainer" unique_id=1129028151]
+layout_mode = 2
+
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
@@ -367,8 +351,8 @@ vertical_alignment = 1
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="retrocederPagina"]
 [connection signal="mouse_entered" from="PaginaSiguiente" to="PaginaSiguiente" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
 [connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
 [connection signal="mouse_entered" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]

@@ -12,7 +12,6 @@ class_name AsignacionHistorial
 @onready var botonAnterior = $"../PaginaAnterior"
 @onready var nombreNuevo = $"../ConfirmarNombre/ColorRect/Panel/NuevoNombre"
 @onready var panelNuevoNombre = $"../ConfirmarNombre"
-@onready var mensajeTemporal = $"../ToastLabel"
 @onready var panelConfirmarBorrado = $"../ConfirmarBorrado"
 @onready var selectorNombres = $"../SelectorNombres"
 @onready var selectorPersonajes = $"../SelectorPersonajes"
@@ -341,7 +340,7 @@ func _on_editar_pulsado(nombre: String):
 		nombreEditar = nombre
 		panelNuevoNombre.show()
 	else:
-		Acciones.mostrarMensajeTemporal("No es posible editar este jugador")
+		Acciones.mostrarMensajeTemporal("No es posible editar este jugador", true)
 
 func _on_borrar_pulsado(nombre: String):
 	if(nombre.to_lower() != "invitado"):
@@ -349,13 +348,13 @@ func _on_borrar_pulsado(nombre: String):
 		panelConfirmarBorrado.show()
 		Acciones.ventanaConfirmacion = true
 	else:
-		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador")
+		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador", true)
 
 func aplicarNombre() -> void:
 	var nuevo = nombreNuevo.text.strip_edges()
 	
 	if nuevo.to_lower() == "invitado" || Dao.existeJugador(nuevo):
-		Acciones.mostrarMensajeTemporal("El nombre que desea utilizar no está permitido o ya está en uso")
+		Acciones.mostrarMensajeTemporal("El nombre que desea utilizar no está permitido o ya está en uso", true)
 	else:
 		if Dao.actualizarNombreJugador(nuevo, nombreEditar):
 			nombreEditar = null
@@ -364,7 +363,7 @@ func aplicarNombre() -> void:
 			refrescarVistaActual()
 			Acciones.mostrarMensajeTemporal("Nombre del jugador actualizado correctamente")
 		else:
-			Acciones.mostrarMensajeTemporal("El nombre ya está en uso o no se pudo actualizar")
+			Acciones.mostrarMensajeTemporal("El nombre ya está en uso o no se pudo actualizar", true)
 
 func cancelarCambioNombre() -> void:
 	nombreEditar = null
@@ -380,7 +379,7 @@ func aceptarBorrado() -> void:
 		refrescarVistaActual()
 		Acciones.mostrarMensajeTemporal("Jugador borrado correctamente")
 	else:
-		Acciones.mostrarMensajeTemporal("Error al borrar el jugador")
+		Acciones.mostrarMensajeTemporal("Error al borrar el jugador", true)
 
 func cancelarBorrado() -> void:
 	nombreBorrar = null

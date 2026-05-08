@@ -222,7 +222,7 @@ func aplicarConfiguracion() -> void:
 		Acciones.centrarVentana()
 		Acciones.mostrarMensajeTemporal("Configuración aplicada correctamente")
 	else:
-		Acciones.mostrarMensajeTemporal("No hay cambios que aplicar")
+		Acciones.mostrarMensajeTemporal("No hay cambios que aplicar", true)
 
 """
 Función que comprueba la accion a realizar antes de volver a una escena anterior exceptuando salir guardando que 
@@ -273,7 +273,7 @@ func cambioRealizado() -> void:
 	if(aplicarConf):
 		mensaje = "Configuración aplicada correctamente"
 	else:
-		mensaje = "No se han aplicado los cambios"
+		mensaje = "ERROR: No se han aplicado los cambios"
 	
 	Acciones.ventanaConfirmacion = false
 	get_tree().current_scene.get_node("ConfirmarAjustes").hide()

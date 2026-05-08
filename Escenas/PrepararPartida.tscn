@@ -2,18 +2,6 @@
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_uljkm"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kqtsp"]
-bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.3854925, 0.3854925, 0.38549235, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
 anchors_preset = 0
@@ -51,17 +39,6 @@ layout_mode = 0
 offset_top = -23.0
 offset_right = 154.0
 text = "Nombre del jugador:"
-vertical_alignment = 1
-
-[node name="ToastLabel" type="Label" parent="." unique_id=701775412]
-visible = false
-layout_mode = 0
-offset_left = 312.0
-offset_top = 420.0
-offset_right = 838.5
-offset_bottom = 461.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_kqtsp")
-horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="IntroducirNombre" type="LineEdit" parent="." unique_id=924352172 groups=["IntroducirTexto"]]
@@ -120,6 +97,20 @@ theme_override_font_sizes/font_size = 32
 text = "Preparar partida"
 horizontal_alignment = 1
 vertical_alignment = 2
+
+[node name="ToastContainer" type="PanelContainer" parent="." unique_id=1223172713]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_top = 55.0
+offset_bottom = 95.0
+grow_horizontal = 0
+
+[node name="Toast" type="Label" parent="ToastContainer" unique_id=1236988400]
+layout_mode = 2
 
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]

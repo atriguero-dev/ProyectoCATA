@@ -198,15 +198,24 @@ func salir() -> void:
 
 # Maneja eventos de sistema como la solicitud de cerrar el juego
 func _notification(what: int) -> void:
-	if(what == NOTIFICATION_WM_CLOSE_REQUEST):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		var botones := get_tree().current_scene.find_children("*", "BaseButton", true, false)
+		for boton in botones:
+			boton.disabled = true
+		mostrarMensajeTemporal("Guardando, por favor espere...")
 		guardarConfiguracion() # Guarda antes de salir
-		if(!db.query("PRAGMA get_autocommit;")):
-			db.query("COMMIT;")
-		guardarDB()
-		db.close_db()
+		if db != null:
+			if not db.query("PRAGMA get_autocommit;"):
+				db.query("COMMIT;")
+			guardarDB()
+			db.close_db()
+			db = null
+
+		if _tween and _tween.is_running():
+			await _tween.finished
+		
 		get_tree().quit()
 
-# Detecta la tecla ESC (ui_cancel) para pausar o retroceder
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if not ventanaConfirmacion:
@@ -225,7 +234,8 @@ func _input(event: InputEvent) -> void:
 			0.0:
 				desbloqueables = 1.0
 		guardarConfiguracion()
-		
+	elif event.is_action_pressed("ui_tilde"):
+		_simular_hackeo_inteligente()
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
@@ -450,21 +460,79 @@ func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))
 	guardarConfiguracion()
 
-func mostrarMensajeTemporal(mensaje: String) -> void:
-	var mensajeTemporal = get_tree().current_scene.get_node("ToastLabel")
+func mostrarMensajeTemporal(mensaje: String, es_error: bool = false) -> void:
+	var toast_panel := get_tree().current_scene.get_node_or_null("ToastContainer")
 
-	if _tween and _tween.is_running():
-		_tween.kill()
+	if toast_panel != null:
+		var etiqueta: Label = toast_panel.get_child(0)
 
-	mensajeTemporal.text = mensaje
-	mensajeTemporal.modulate.a = 0
-	mensajeTemporal.show()
+		# Detenemos cualquier animación anterior si se lanza otro mensaje rápido
+		if _tween and _tween.is_running():
+			_tween.kill()
 
-	_tween = create_tween()
-	_tween.tween_property(mensajeTemporal, "modulate:a", 1.0, 0.2)
-	_tween.tween_interval(1.25)
-	_tween.tween_property(mensajeTemporal, "modulate:a", 0.0, 0.5)
-	_tween.tween_callback(mensajeTemporal.hide)
+		# Preparamos el texto
+		etiqueta.text = mensaje
+
+		# --- 1. DISEÑO VISUAL (StyleBoxFlat) ---
+		var estilo := StyleBoxFlat.new()
+		
+		# Es error si se pasó el parámetro 'true' O si el mensaje contiene la palabra "error"
+		if es_error or mensaje.to_upper().contains("ERROR"):
+			estilo.bg_color = Color(0.85, 0.15, 0.15, 0.95)
+			estilo.border_color = Color(0.5, 0.05, 0.05, 1.0)
+		else:
+			estilo.bg_color = Color(0.15, 0.7, 0.3, 0.95)
+			estilo.border_color = Color(0.05, 0.4, 0.15, 1.0)
+			
+		estilo.border_width_bottom = 4
+		estilo.corner_radius_top_left = 8
+		estilo.corner_radius_top_right = 8
+		estilo.corner_radius_bottom_left = 8
+		estilo.corner_radius_bottom_right = 8
+		estilo.shadow_color = Color(0.0, 0.0, 0.0, 0.4)
+		estilo.shadow_size = 6
+		estilo.shadow_offset = Vector2(0, 4)
+		estilo.content_margin_left = 20
+		estilo.content_margin_right = 20
+		estilo.content_margin_top = 12
+		estilo.content_margin_bottom = 12
+		
+		toast_panel.add_theme_stylebox_override("panel", estilo)
+		# ----------------------------------------
+
+		# --- 2. ANIMACIÓN LATERAL (Tween) ---
+		toast_panel.show()
+		
+		# Forzamos al panel a recalcular su tamaño basándose en el nuevo texto
+		toast_panel.reset_size()
+		
+		# Calculamos las coordenadas exactas de la pantalla
+		var ancho_pantalla := get_viewport().get_visible_rect().size.x
+		var margen_derecho := 20 # Espacio entre el panel y el borde derecho de la pantalla
+		
+		var posicion_visible_x : float = ancho_pantalla - toast_panel.size.x - margen_derecho
+		var posicion_oculta_x := ancho_pantalla + 50 # Totalmente fuera de la pantalla por la derecha
+		
+		# Estado inicial: Fuera de la pantalla y transparente
+		toast_panel.position.x = posicion_oculta_x
+		toast_panel.modulate.a = 0.0
+
+		_tween = create_tween()
+		
+		# FASE 1: Entrar deslizando desde la derecha (opacidad y movimiento en paralelo)
+		_tween.tween_property(toast_panel, "modulate:a", 1.0, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween.parallel().tween_property(toast_panel, "position:x", posicion_visible_x, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		
+		# FASE 2: Mantenerse visible en pantalla
+		_tween.tween_interval(3.0) 
+		
+		# FASE 3: Salir deslizando de vuelta hacia la derecha
+		_tween.tween_property(toast_panel, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_tween.parallel().tween_property(toast_panel, "position:x", posicion_oculta_x, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		
+		# FASE 4: Ocultar el nodo para no consumir recursos
+		_tween.tween_callback(toast_panel.hide)
+		# -----------------------------------
 
 func borrarArchivoPartida() -> void:
 	if(FileAccess.file_exists(archivoPartida)):
@@ -623,19 +691,43 @@ func _cifrarDB(data: PackedByteArray) -> PackedByteArray:
 	resultado.encode_s32(0, data.size())
 	resultado.append_array(iv)
 	resultado.append_array(cifrado)
+	
+	var hmac := HMACContext.new()
+	hmac.start(HashingContext.HASH_SHA256, _FIRMA_CLAVE.to_utf8_buffer())
+	hmac.update(resultado)
+	var firma := hmac.finish()
+	
+	resultado.append_array(firma)
+	
 	return resultado
 
 func _descifrarDB(raw: PackedByteArray) -> PackedByteArray:
 	var descifrado := PackedByteArray()
-	if raw.size() >= 20:
-		var tam_original := raw.decode_s32(0)
-		var iv           := raw.slice(4, 20)
-		var cifrado      := raw.slice(20)
-		var aes          := AESContext.new()
-		aes.start(AESContext.MODE_CBC_DECRYPT, _claveDB(), iv)
-		var resultado: PackedByteArray = aes.update(cifrado)
-		descifrado = resultado.slice(0, tam_original)
-		aes.finish()
+
+	if raw.size() >= 52:
+		var limite_datos := raw.size() - 32
+		var datos_cifrados := raw.slice(0, limite_datos)
+		var firma_guardada := raw.slice(limite_datos)
+
+		var hmac := HMACContext.new()
+		hmac.start(HashingContext.HASH_SHA256, _FIRMA_CLAVE.to_utf8_buffer())
+		hmac.update(datos_cifrados)
+		var firma_calculada := hmac.finish()
+
+		if firma_calculada == firma_guardada:
+			var tam_original := datos_cifrados.decode_s32(0)
+			var iv           := datos_cifrados.slice(4, 20)
+			var cifrado      := datos_cifrados.slice(20)
+			
+			var aes := AESContext.new()
+			aes.start(AESContext.MODE_CBC_DECRYPT, _claveDB(), iv)
+			var resultado: PackedByteArray = aes.update(cifrado)
+			aes.finish()
+			
+			descifrado = resultado.slice(0, tam_original)
+		else:
+			mensajeToastPendiente = "Base de datos corrupta, se han restablecido todos los datos."
+			
 	return descifrado
 
 func _limpiarTmp() -> void:
@@ -664,8 +756,14 @@ func configurarBaseDeDatos() -> void:
 		archivo.close()
 
 		var buffer: PackedByteArray = _descifrarDB(raw)
+		
+		var es_db_valida := false
+		if buffer.size() >= 16:
+			var cabecera = buffer.slice(0, 16).get_string_from_ascii()
+			if cabecera.begins_with("SQLite format 3"):
+				es_db_valida = true
 
-		if not buffer.is_empty():
+		if es_db_valida:
 			_limpiarTmp()
 			var tmp := FileAccess.open("user://Historial.tmp", FileAccess.WRITE)
 			if tmp != null:
@@ -689,21 +787,40 @@ func configurarBaseDeDatos() -> void:
 	Dao.inicializar(db)
 
 func guardarDB() -> void:
-	db.query("PRAGMA wal_checkpoint(TRUNCATE);")
+	var db_integra := true
+	var ruta := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
 
-	var raw_file := FileAccess.open("user://Historial.tmp", FileAccess.READ)
+	if FileAccess.file_exists(ruta):
+		var archivo_lectura := FileAccess.open(ruta, FileAccess.READ)
+		if archivo_lectura != null:
+			var raw_actual := archivo_lectura.get_buffer(archivo_lectura.get_length())
+			archivo_lectura.close()
 
-	if raw_file != null:
-		var raw: PackedByteArray = raw_file.get_buffer(raw_file.get_length())
-		raw_file.close()
+			var comprobacion := _descifrarDB(raw_actual)
+			if comprobacion.is_empty():
+				db_integra = false
+	
+	if db_integra:
+		db.query("PRAGMA wal_checkpoint(TRUNCATE);")
 
-		if not raw.is_empty():
-			var cifrado := _cifrarDB(raw)
-			var ruta    := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
-			var archivo := FileAccess.open(ruta, FileAccess.WRITE)
-			if archivo != null:
-				archivo.store_buffer(cifrado)
-				archivo.close()
+		var raw_file := FileAccess.open("user://Historial.tmp", FileAccess.READ)
+		if raw_file != null:
+			var raw: PackedByteArray = raw_file.get_buffer(raw_file.get_length())
+			raw_file.close()
+
+			if not raw.is_empty():
+				var cifrado := _cifrarDB(raw)
+				var archivo_escritura := FileAccess.open(ruta, FileAccess.WRITE)
+				if archivo_escritura != null:
+					archivo_escritura.store_buffer(cifrado)
+					archivo_escritura.close()
+	else:
+		mostrarMensajeTemporal("Base de datos corrupta, datos restablecidos.", true)
+		DirAccess.remove_absolute(ruta)
+		_limpiarTmp()
+		db.close_db()
+		db.open_db()
+		_crearEsquema()
 
 func _crearEsquema() -> void:
 	db.query("""
@@ -743,3 +860,59 @@ func actualizarNombreEnPartida(nombre_antiguo: String, nombre_nuevo: String) -> 
 						if archivoEscritura != null:
 							archivoEscritura.store_string(_firmarDatosAnidados(datos))
 							archivoEscritura.close()
+
+func _simular_hackeo_inteligente() -> void:
+	var hackeo_completado := false
+	
+	# 1. Verificamos que la BD temporal exista para poder copiarla
+	if FileAccess.file_exists("user://Historial.tmp"):
+		DirAccess.copy_absolute("user://Historial.tmp", "user://Hacked.tmp")
+		
+		# 2. El hacker modifica la BD a su antojo
+		var db_hacker := SQLite.new()
+		db_hacker.path = "user://Hacked.tmp"
+		db_hacker.open_db()
+		# Simulamos inyectar un usuario con puntuación imposible
+		db_hacker.query("INSERT INTO Historial (nombreJugador, puntuacion) VALUES ('HackerMan', 999999);")
+		db_hacker.close_db()
+		
+		# 3. El hacker lee su BD modificada
+		var archivo_hack := FileAccess.open("user://Hacked.tmp", FileAccess.READ)
+		if archivo_hack != null:
+			var raw_hack := archivo_hack.get_buffer(archivo_hack.get_length())
+			archivo_hack.close()
+			
+			# 4. El hacker cifra los datos exactamente igual que tú (tiene tu _DB_CLAVE)
+			var iv := Crypto.new().generate_random_bytes(16)
+			var padded := _pkcs7_pad(raw_hack)
+			var aes := AESContext.new()
+			aes.start(AESContext.MODE_CBC_ENCRYPT, _claveDB(), iv)
+			var cifrado := aes.update(padded)
+			aes.finish()
+			
+			var archivo_hacker_final := PackedByteArray()
+			archivo_hacker_final.resize(4)
+			archivo_hacker_final.encode_s32(0, raw_hack.size())
+			archivo_hacker_final.append_array(iv)
+			archivo_hacker_final.append_array(cifrado)
+			
+			# 5. EL PROBLEMA DEL HACKER: No sabe generar tu firma, inventa una de 32 bytes
+			var firma_falsa := "12345678901234567890123456789012".to_utf8_buffer()
+			archivo_hacker_final.append_array(firma_falsa)
+			
+			# 6. Sobrescribe tu .bin original con su archivo hackeado
+			var ruta_cifrada := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
+			var file_out := FileAccess.open(ruta_cifrada, FileAccess.WRITE)
+			if file_out != null:
+				file_out.store_buffer(archivo_hacker_final)
+				file_out.close()
+				hackeo_completado = true
+		
+		# Limpiamos el rastro del "hacker"
+		if FileAccess.file_exists("user://Hacked.tmp"):
+			DirAccess.remove_absolute("user://Hacked.tmp")
+			
+	if hackeo_completado:
+		mostrarMensajeTemporal("¡Hackeo completado! DB modificada y recifrada con firma falsa.", false)
+	else:
+		mostrarMensajeTemporal("Fallo al simular el hackeo. Asegúrate de que la DB existe primero.", true)
