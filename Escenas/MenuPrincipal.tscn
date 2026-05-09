@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="1_20qv4"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20qv4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_iq5l4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i4iwo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_shwl5"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_20qv4"]
 bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
 border_width_left = 1
@@ -29,6 +37,7 @@ offset_top = 483.0
 offset_right = 668.0
 offset_bottom = 525.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_20qv4")
 text = "Configuración"
 script = ExtResource("1_20qv4")
 
@@ -39,6 +48,7 @@ offset_top = 545.0
 offset_right = 612.0
 offset_bottom = 587.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_iq5l4")
 text = "Salir"
 script = ExtResource("1_20qv4")
 
@@ -49,6 +59,7 @@ offset_top = 356.0
 offset_right = 667.0
 offset_bottom = 398.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_i4iwo")
 text = "Iniciar Partida"
 script = ExtResource("1_20qv4")
 
@@ -59,6 +70,7 @@ offset_top = 419.0
 offset_right = 637.0
 offset_bottom = 461.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_shwl5")
 text = "Historial"
 script = ExtResource("1_20qv4")
 

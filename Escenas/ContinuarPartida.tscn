@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="1_b4fyx"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b4fyx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ngxif"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ic80c"]
+
 [node name="ContinuarPartida" type="Control" unique_id=1847783813]
 layout_mode = 3
 anchors_preset = 15
@@ -17,6 +23,7 @@ offset_top = 25.0
 offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_b4fyx")
 text = "↩"
 script = ExtResource("1_b4fyx")
 
@@ -27,6 +34,7 @@ offset_top = 359.0
 offset_right = 909.0
 offset_bottom = 401.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ngxif")
 text = "Continuar"
 script = ExtResource("1_b4fyx")
 
@@ -37,6 +45,7 @@ offset_top = 356.0
 offset_right = 519.0
 offset_bottom = 398.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ic80c")
 text = "Nueva partida"
 script = ExtResource("1_b4fyx")
 

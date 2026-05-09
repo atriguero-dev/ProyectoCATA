@@ -3,12 +3,20 @@
 [ext_resource type="Script" uid="uid://dm4aoatt4kyak" path="res://Scripts/AsignacionHistorial.gd" id="2_xlrta"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_0hja2"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xlrta"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xlrta"]
 bg_color = Color(0.17283279, 0.17283261, 0.1728327, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dbuwy"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0hja2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q4rtn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hja2"]
 bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
@@ -18,6 +26,10 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tgycc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5krjp"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dbuwy"]
 bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
 corner_radius_top_left = 8
@@ -25,6 +37,10 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pds5w"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_njlxc"]
 
 [node name="Historial" type="Control" unique_id=30989175]
 layout_mode = 3
@@ -67,6 +83,7 @@ offset_top = 25.0
 offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_xlrta")
 text = "↩"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
@@ -115,6 +132,7 @@ offset_left = 95.0
 offset_top = 565.0
 offset_right = 287.0
 offset_bottom = 607.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_dbuwy")
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
 
@@ -138,6 +156,7 @@ offset_top = 565.0
 offset_right = 941.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_0hja2")
 text = "⬅"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
@@ -149,6 +168,7 @@ offset_top = 565.0
 offset_right = 1041.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_q4rtn")
 text = "⮕"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
@@ -211,6 +231,7 @@ alignment = 1
 [node name="Aceptar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=695423009 node_paths=PackedStringArray("scriptHistorial") groups=["Boton"]]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tgycc")
 text = "Aceptar"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
@@ -218,6 +239,7 @@ scriptHistorial = NodePath("../../../../../Historial")
 [node name="Cancelar" type="Button" parent="ConfirmarNombre/ColorRect/Panel/HBoxContainer" unique_id=1880959855 node_paths=PackedStringArray("scriptHistorial") groups=["Boton"]]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_5krjp")
 text = "Cancelar"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
@@ -283,6 +305,7 @@ alignment = 1
 [node name="Aceptar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=266969103 node_paths=PackedStringArray("scriptHistorial") groups=["Boton"]]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_pds5w")
 text = "Aceptar"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")
@@ -290,6 +313,7 @@ scriptHistorial = NodePath("../../../../../Historial")
 [node name="Cancelar" type="Button" parent="ConfirmarBorrado/ColorRect/Panel/HBoxContainer" unique_id=801010054 node_paths=PackedStringArray("scriptHistorial") groups=["Boton"]]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_njlxc")
 text = "Cancelar"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../../../../../Historial")

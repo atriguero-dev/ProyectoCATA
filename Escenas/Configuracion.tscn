@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_n1rop"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bg40f"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_votgj"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n1rop"]
 bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
 corner_radius_top_left = 8
@@ -26,6 +30,7 @@ offset_top = 513.0
 offset_right = 699.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bg40f")
 text = "Aplicar"
 script = ExtResource("3_n1rop")
 
@@ -36,6 +41,7 @@ offset_top = 25.0
 offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_votgj")
 text = "↩"
 script = ExtResource("3_n1rop")
 

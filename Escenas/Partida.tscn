@@ -244,6 +244,8 @@ animations = [{
 radius = 14.0
 height = 42.0
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e1rhn"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x3clf"]
 bg_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
 corner_radius_top_left = 8
@@ -251,6 +253,16 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w6cnp"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_color = Color(0.8, 0.8, 0.8, 0)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0c2xs"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n0ifp"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_w6cnp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tgxwg"]
 size = Vector2(6000, 10)
@@ -586,6 +598,7 @@ offset_left = 45.0
 offset_top = 31.0
 offset_right = 107.0
 offset_bottom = 62.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_e1rhn")
 text = "Pausar"
 script = ExtResource("2_x3clf")
 
@@ -607,7 +620,6 @@ vertical_alignment = 1
 
 [node name="MenuPausa" type="CanvasLayer" parent="." unique_id=768424768]
 process_mode = 3
-visible = false
 
 [node name="ColorRect" type="ColorRect" parent="MenuPausa" unique_id=277635851]
 anchors_preset = 15
@@ -655,21 +667,25 @@ theme_override_constants/separation = 40
 
 [node name="BotonReanudar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=359083451 groups=["Boton"]]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_w6cnp")
 text = "Continuar partida"
 script = ExtResource("2_x3clf")
 
 [node name="BotonConfiguracion" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1030827347 groups=["Boton"]]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_0c2xs")
 text = "Configuración"
 script = ExtResource("2_x3clf")
 
 [node name="BotonSalirSinGuardar" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=689177061 groups=["Boton"]]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_n0ifp")
 text = "Salir sin guardar"
 script = ExtResource("2_x3clf")
 
 [node name="BotonSalirGuardando" type="Button" parent="MenuPausa/ColorRect/Panel/VBoxContainer" unique_id=1312662040 groups=["Boton"]]
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_w6cnp")
 text = "Guardar y salir"
 script = ExtResource("2_x3clf")
 

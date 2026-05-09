@@ -2,6 +2,16 @@
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="2_uljkm"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kqtsp"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uljkm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qguon"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rexmd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ru2x0"]
+
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
 anchors_preset = 0
@@ -13,6 +23,7 @@ offset_top = 25.0
 offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_kqtsp")
 text = "↩"
 script = ExtResource("2_uljkm")
 
@@ -23,6 +34,7 @@ offset_top = 480.0
 offset_right = 688.0
 offset_bottom = 533.0
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxEmpty_uljkm")
 text = "Iniciar partida"
 script = ExtResource("2_uljkm")
 
@@ -59,6 +71,7 @@ offset_right = 817.0
 offset_bottom = 385.0
 accessibility_name = "Piromante"
 accessibility_description = "Piromante"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_qguon")
 text = "Piromante"
 script = ExtResource("2_uljkm")
 
@@ -70,6 +83,7 @@ offset_right = 627.0
 offset_bottom = 385.0
 accessibility_name = "Druida"
 accessibility_description = "Druida"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rexmd")
 text = "Druida"
 script = ExtResource("2_uljkm")
 
@@ -81,6 +95,7 @@ offset_right = 437.0
 offset_bottom = 385.0
 accessibility_name = "Hechicero"
 accessibility_description = "Hechicero"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ru2x0")
 text = "Hechicero"
 script = ExtResource("2_uljkm")
 
