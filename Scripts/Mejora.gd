@@ -3,11 +3,11 @@ extends CanvasLayer
 
 
 const MEJORAS: Dictionary = {
-	"Mas Ataque": [15],
+	"Mas Ataque": [25],
 	"Mas Vida": [25],
 	"Recuperacion Vida": [30],
 	"Multiplicador Daño": [1],
-	"Velocidad": [25],
+	"Velocidad": [15],
 	"Velocidad Disparo": [4]
 }
 

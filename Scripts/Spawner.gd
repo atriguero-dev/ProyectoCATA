@@ -1,7 +1,7 @@
 extends Node
 
-const maxEnemigos = 250
-const maxRecompensas = 500
+var maxEnemigos = 250
+const maxRecompensas = 1000
 
 const INCREMENTO_VIDA: float = 0.2
 const INCREMENTO_DANHO: float = 0.15
@@ -11,8 +11,6 @@ var _timerEnemigos: Timer
 var _timerRecompensas: Timer
 
 var _rng := RandomNumberGenerator.new()
-var minInterval: float = 0.1
-var maxInterval: float = 1.0
 var margen: float = 64.0
 var limiteMapa: Rect2
 
@@ -22,7 +20,7 @@ var minutos: int
 var segundos: int
 
 var intervaloExpPasiva: int = 15  # Cada cuántos segundos de la partida dar exp
-var cantidadExpPasiva: int = 5   # Cuánta exp dar
+var cantidadExpPasiva: int = 10   # Cuánta exp dar
 var _ultimoSegundoCobrado: int = 0 # Evita que se dé experiencia varias veces en el mismo segundo
 
 var _multiplicadorVida: float = 1.0
@@ -61,6 +59,8 @@ func _actualizarDificultad() -> void:
 		_multiplicadorDanho     += INCREMENTO_DANHO
 		_multiplicadorVelocidad += INCREMENTO_VELOCIDAD
 		_siguienteComprobacion  += 60.0
+		maxEnemigos += 50
+		cantidadExpPasiva += cantidadExpPasiva
 
 func _inicializar() -> void:
 	_obtenerLimiteMapa()
@@ -90,10 +90,10 @@ func _iniciarSpawnerEnemigos() -> void:
 	_timerEnemigos.timeout.connect(_spawnEnemy)
 
 func _scheduleNextEnemigo() -> void:
-	_timerEnemigos.start(_rng.randf_range(minInterval, maxInterval))
+	_timerEnemigos.start(_rng.randf_range(0.1, 1.0))
 
 func _scheduleNextRecompensa() -> void:
-	_timerRecompensas.start(_rng.randf_range(minInterval, maxInterval))
+	_timerRecompensas.start(_rng.randf_range(0.1, 0.5))
 
 func _spawnCoins() -> void:
 	if get_tree().get_nodes_in_group("Recompensa").size() < maxRecompensas:

@@ -140,6 +140,9 @@ func _aplicarDatosEnEscena(escena: Node) -> void:
 				jugador.nivel                 = int(d["nivel"])
 				jugador.experienciaActual     = int(d["experienciaActual"])
 				jugador.experienciaNecesitada = int(d["experienciaNecesitada"])
+				jugador.velocidad = float(d["velocidad"])
+				jugador.velocidadDisparo = float(d["velocidadDisparo"])
+				jugador.multiplicadorDanho = float(d["multiplicadorDanho"])
 				Acciones.nombreJugador = String(d["nombreJugador"])
 				
 				if jugador.barraVida != null:
