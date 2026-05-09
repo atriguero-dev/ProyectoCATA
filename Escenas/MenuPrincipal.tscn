@@ -4,11 +4,19 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20qv4"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gdyll"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_iq5l4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0qwxx"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i4iwo"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jmp4w"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_shwl5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vmlkd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_20qv4"]
 bg_color = Color(0.21230483, 0.21230483, 0.21230483, 1)
@@ -38,6 +46,7 @@ offset_right = 668.0
 offset_bottom = 525.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_20qv4")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gdyll")
 text = "Configuración"
 script = ExtResource("1_20qv4")
 
@@ -49,6 +58,7 @@ offset_right = 612.0
 offset_bottom = 587.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_iq5l4")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_0qwxx")
 text = "Salir"
 script = ExtResource("1_20qv4")
 
@@ -60,6 +70,7 @@ offset_right = 667.0
 offset_bottom = 398.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_i4iwo")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_jmp4w")
 text = "Iniciar Partida"
 script = ExtResource("1_20qv4")
 
@@ -71,6 +82,7 @@ offset_right = 637.0
 offset_bottom = 461.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_shwl5")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_vmlkd")
 text = "Historial"
 script = ExtResource("1_20qv4")
 

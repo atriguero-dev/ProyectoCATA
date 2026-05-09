@@ -4,9 +4,15 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b4fyx"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5p0er"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ngxif"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qainl"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ic80c"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_o7skq"]
 
 [node name="ContinuarPartida" type="Control" unique_id=1847783813]
 layout_mode = 3
@@ -24,6 +30,7 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_b4fyx")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_5p0er")
 text = "↩"
 script = ExtResource("1_b4fyx")
 
@@ -35,6 +42,7 @@ offset_right = 909.0
 offset_bottom = 401.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ngxif")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_qainl")
 text = "Continuar"
 script = ExtResource("1_b4fyx")
 
@@ -46,6 +54,7 @@ offset_right = 519.0
 offset_bottom = 398.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ic80c")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_o7skq")
 text = "Nueva partida"
 script = ExtResource("1_b4fyx")
 

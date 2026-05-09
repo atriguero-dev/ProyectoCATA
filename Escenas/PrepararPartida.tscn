@@ -4,13 +4,23 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kqtsp"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e7naa"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uljkm"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_leagf"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qguon"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1ogkn"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rexmd"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ham5s"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ru2x0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fowtl"]
 
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
@@ -24,6 +34,7 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_kqtsp")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_e7naa")
 text = "↩"
 script = ExtResource("2_uljkm")
 
@@ -35,6 +46,7 @@ offset_right = 688.0
 offset_bottom = 533.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_uljkm")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_leagf")
 text = "Iniciar partida"
 script = ExtResource("2_uljkm")
 
@@ -72,6 +84,7 @@ offset_bottom = 385.0
 accessibility_name = "Piromante"
 accessibility_description = "Piromante"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_qguon")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_1ogkn")
 text = "Piromante"
 script = ExtResource("2_uljkm")
 
@@ -84,6 +97,7 @@ offset_bottom = 385.0
 accessibility_name = "Druida"
 accessibility_description = "Druida"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_rexmd")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ham5s")
 text = "Druida"
 script = ExtResource("2_uljkm")
 
@@ -96,6 +110,7 @@ offset_bottom = 385.0
 accessibility_name = "Hechicero"
 accessibility_description = "Hechicero"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ru2x0")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_fowtl")
 text = "Hechicero"
 script = ExtResource("2_uljkm")
 

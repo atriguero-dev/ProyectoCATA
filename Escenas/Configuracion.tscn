@@ -4,7 +4,11 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bg40f"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_n1rop"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_votgj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sahlx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n1rop"]
 bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
@@ -13,6 +17,10 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ver4s"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g7661"]
 
 [node name="Configuracion" type="Control" unique_id=1278511690]
 process_mode = 3
@@ -31,6 +39,7 @@ offset_right = 699.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_bg40f")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_n1rop")
 text = "Aplicar"
 script = ExtResource("3_n1rop")
 
@@ -42,6 +51,7 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_votgj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_sahlx")
 text = "↩"
 script = ExtResource("3_n1rop")
 
@@ -222,12 +232,14 @@ alignment = 1
 [node name="Aplicar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=883379243]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ver4s")
 text = "Volver y aplicar"
 script = ExtResource("3_n1rop")
 
 [node name="Cancelar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=674928397]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/hover = SubResource("StyleBoxEmpty_g7661")
 text = "Volver y cancelar"
 script = ExtResource("3_n1rop")
 

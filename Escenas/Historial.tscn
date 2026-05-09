@@ -5,6 +5,8 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xlrta"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_db7kn"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xlrta"]
 bg_color = Color(0.17283279, 0.17283261, 0.1728327, 1)
 corner_radius_top_left = 12
@@ -14,9 +16,15 @@ corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dbuwy"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ipo27"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0hja2"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e0ptq"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q4rtn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5pud2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hja2"]
 bg_color = Color(0.19793722, 0.19793725, 0.19793713, 1)
@@ -84,6 +92,7 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_xlrta")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_db7kn")
 text = "↩"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
@@ -133,6 +142,7 @@ offset_top = 565.0
 offset_right = 287.0
 offset_bottom = 607.0
 theme_override_styles/normal = SubResource("StyleBoxEmpty_dbuwy")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ipo27")
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
 
@@ -157,6 +167,7 @@ offset_right = 941.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_0hja2")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_e0ptq")
 text = "⬅"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
@@ -169,6 +180,7 @@ offset_right = 1041.0
 offset_bottom = 618.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_q4rtn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_5pud2")
 text = "⮕"
 script = ExtResource("3_0hja2")
 scriptHistorial = NodePath("../Historial")
