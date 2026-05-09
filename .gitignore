@@ -29,5 +29,6 @@ godot-cpp/
 # Archivos de datos locales y guardados
 # Ignoramos el JSON de partida y configuración para que no se suban tus pruebas
 *.json
+Datos/*.bin
 !addons/**/*.json
 *.db
