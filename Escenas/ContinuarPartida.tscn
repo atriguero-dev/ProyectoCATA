@@ -4,15 +4,27 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b4fyx"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s1pv7"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5p0er"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cixgb"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ngxif"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kb7ur"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qainl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_y3rsj"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ic80c"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aeoes"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_o7skq"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3m0rg"]
 
 [node name="ContinuarPartida" type="Control" unique_id=1847783813]
 layout_mode = 3
@@ -30,7 +42,9 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_b4fyx")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_s1pv7")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_5p0er")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_cixgb")
 text = "↩"
 script = ExtResource("1_b4fyx")
 
@@ -42,7 +56,9 @@ offset_right = 909.0
 offset_bottom = 401.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ngxif")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_kb7ur")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_qainl")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_y3rsj")
 text = "Continuar"
 script = ExtResource("1_b4fyx")
 
@@ -54,7 +70,9 @@ offset_right = 519.0
 offset_bottom = 398.0
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ic80c")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_aeoes")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_o7skq")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_3m0rg")
 text = "Nueva partida"
 script = ExtResource("1_b4fyx")
 

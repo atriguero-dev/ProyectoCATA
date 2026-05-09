@@ -4,23 +4,41 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kqtsp"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uljkm"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_e7naa"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uljkm"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_h5exv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tjjva"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_leagf"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wnfmt"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qguon"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cgild"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1ogkn"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b8dik"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rexmd"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2cph5"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ham5s"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_v54nw"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ru2x0"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ghlvi"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fowtl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3rh6g"]
 
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
@@ -34,7 +52,9 @@ offset_right = 93.0
 offset_bottom = 78.0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_kqtsp")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_uljkm")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_e7naa")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_h5exv")
 text = "↩"
 script = ExtResource("2_uljkm")
 
@@ -45,8 +65,9 @@ offset_top = 480.0
 offset_right = 688.0
 offset_bottom = 533.0
 theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxEmpty_uljkm")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tjjva")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_leagf")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_wnfmt")
 text = "Iniciar partida"
 script = ExtResource("2_uljkm")
 
@@ -84,7 +105,9 @@ offset_bottom = 385.0
 accessibility_name = "Piromante"
 accessibility_description = "Piromante"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_qguon")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_cgild")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_1ogkn")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_b8dik")
 text = "Piromante"
 script = ExtResource("2_uljkm")
 
@@ -97,7 +120,9 @@ offset_bottom = 385.0
 accessibility_name = "Druida"
 accessibility_description = "Druida"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_rexmd")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_2cph5")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_ham5s")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_v54nw")
 text = "Druida"
 script = ExtResource("2_uljkm")
 
@@ -110,7 +135,9 @@ offset_bottom = 385.0
 accessibility_name = "Hechicero"
 accessibility_description = "Hechicero"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_ru2x0")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_ghlvi")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_fowtl")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_3rh6g")
 text = "Hechicero"
 script = ExtResource("2_uljkm")
 
