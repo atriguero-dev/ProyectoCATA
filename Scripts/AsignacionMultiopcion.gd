@@ -321,6 +321,22 @@ func salirSinGuardar() -> void:
 	_limpiarPersonajeUtilizado()
 	escenaAnterior()
 
+func mostrarConfirmacionSalirSinGuardar() -> void:
+	Acciones.confirmacionSinGuardar = true
+	var menuConfirmacion = get_tree().current_scene.get_node_or_null("ConfirmacionSalirSinGuardar")
+	if menuConfirmacion:
+		var animador = menuConfirmacion.get_node("ColorRect/Panel")
+		menuConfirmacion.show()
+		animador.abrir()
+
+func cancelarSalirSinGuardar() -> void:
+	var menuConfirmacion = get_tree().current_scene.get_node_or_null("ConfirmacionSalirSinGuardar")
+	if menuConfirmacion:
+		var animador = menuConfirmacion.get_node("ColorRect/Panel")
+		await animador.cerrar()
+		menuConfirmacion.hide()
+	Acciones.confirmacionSinGuardar = false
+
 func confirmarAplicarAjustes() -> void:
 	if(!aplicarConf):
 		aplicarConf = true

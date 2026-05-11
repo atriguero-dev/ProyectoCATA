@@ -6,6 +6,7 @@ const maxRecompensas = 1000
 const INCREMENTO_VIDA: float = 0.2
 const INCREMENTO_DANHO: float = 0.15
 const INCREMENTO_VELOCIDAD: float = 0.1
+const INCREMENTO_RECOMPENSA: float = 0.2
 
 var _timerEnemigos: Timer
 var _timerRecompensas: Timer
@@ -26,6 +27,7 @@ var _ultimoSegundoCobrado: int = 0 # Evita que se dé experiencia varias veces e
 var _multiplicadorVida: float = 1.0
 var _multiplicadorDanho: float = 1.0
 var _multiplicadorVelocidad: float = 1.0
+var _multiplicadorRecompensa: float = 1.0
 var _siguienteComprobacion: float = 60.0
 
 func _ready() -> void:
@@ -58,9 +60,10 @@ func _actualizarDificultad() -> void:
 		_multiplicadorVida      += INCREMENTO_VIDA
 		_multiplicadorDanho     += INCREMENTO_DANHO
 		_multiplicadorVelocidad += INCREMENTO_VELOCIDAD
+		_multiplicadorRecompensa += INCREMENTO_RECOMPENSA
 		_siguienteComprobacion  += 60.0
 		maxEnemigos += 50
-		cantidadExpPasiva += cantidadExpPasiva
+		cantidadExpPasiva += 20
 
 func _inicializar() -> void:
 	_obtenerLimiteMapa()
@@ -98,6 +101,7 @@ func _scheduleNextRecompensa() -> void:
 func _spawnCoins() -> void:
 	if get_tree().get_nodes_in_group("Recompensa").size() < maxRecompensas:
 		var recompensa := Recompensa.new()
+		recompensa.aumentoRecompensa = _multiplicadorRecompensa
 		# Usamos tu misma lógica para que aparezcan en el mapa pero fuera de la visión inmediata
 		recompensa.global_position = _spawn_fuera_area() 
 		add_child(recompensa)

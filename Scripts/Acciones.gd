@@ -104,6 +104,8 @@ var nuevoPersonaje: bool = false
 var mensajeToastPendiente: String = ""
 var eligiendoRecompensa: bool = false
 
+var confirmacionSinGuardar: bool = false
+
 var _tween: Tween
 
 var capaVideo: CanvasLayer
@@ -312,7 +314,7 @@ func _input(event: InputEvent) -> void:
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
-	if(get_tree().current_scene.scene_file_path == ESCENAS.get("Partida") and not eligiendoRecompensa):
+	if(get_tree().current_scene.scene_file_path == ESCENAS.get("Partida") and not eligiendoRecompensa and not confirmacionSinGuardar):
 		var menuPausa = get_tree().current_scene.get_node_or_null("MenuPausa")
 		
 		if menuPausa:

@@ -11,6 +11,7 @@ const MONEDAS: Dictionary = {
 
 var _tipo: String
 var _sprite: AnimatedSprite2D
+var aumentoRecompensa: float = 1.0
 
 func _ready() -> void:
 	# Si está vacío, significa que es un drop natural, así que tiramos los dados.
@@ -63,7 +64,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Jugador"):
 		if body._tiempoRecompensa <= 0.0:
 			if body.has_method("recibirExperiencia"):
-				body.recibirExperiencia(MONEDAS[_tipo][0])
+				body.recibirExperiencia(MONEDAS[_tipo][0] * aumentoRecompensa)
 				Acciones.aplicarEfecto(Acciones.EFECTOS.get("RecogerMoneda"))
 				body._tiempoRecompensa = body.cooldownRecompensa
 				queue_free()

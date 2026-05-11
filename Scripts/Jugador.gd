@@ -30,7 +30,7 @@ var experienciaSobrante: int = 0
 var nivel: int = 1
 var _nivelesPendientes: int = 0
 
-var cooldownRecompensa: float = 0.05
+var cooldownRecompensa: float = 0.01
 var _tiempoRecompensa: float = 0.0
 
 var vidaMaxima: int = 100
@@ -231,7 +231,7 @@ func dispararProyectil() -> void:
 	proyectil.global_position = global_position
 	proyectil.direccion = (pos_raton - global_position).normalized()
 	proyectil.global_position = global_position + Vector2(0, 0)
-	get_tree().root.add_child(proyectil)
+	get_tree().current_scene.add_child(proyectil)
 
 func recibirDanho(danho: int) -> void:
 	if !invencible:
@@ -256,7 +256,7 @@ func _muertePersonaje() -> void:
 	await get_tree().create_timer(1.0).timeout
 	
 	Acciones._recogerDatosPartida()
-	var d := Acciones.datosPartidaGuardado
+	var d : Dictionary = Acciones.datosPartidaGuardado
 	
 	if d.has("jugador") and d.has("partida"):
 		var j: Dictionary = d["jugador"]
