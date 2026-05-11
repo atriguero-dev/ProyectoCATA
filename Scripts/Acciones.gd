@@ -256,8 +256,6 @@ func volverMenuPrincipal() -> void:
 		
 		get_tree().paused = false 
 		
-		await get_tree().process_frame
-		
 		if mensajeToastPendiente != "":
 			mostrarMensajeTemporal(mensajeToastPendiente)
 			mensajeToastPendiente = ""
@@ -583,7 +581,7 @@ func leerConfiguracion() -> String:
 	if not _verificarFirma(contenido):
 		DirAccess.remove_absolute(archivoConfiguracion)
 		contenido = ""
-		mensajeToastPendiente = "Archivo de configuración corrupto, configuración restablecida."
+		mensajeToastPendiente = "ERROR: Archivo de configuración corrupto, configuración restablecida."
 	return contenido
 
 # Resetea el flag de cambios pendientes
@@ -643,7 +641,22 @@ func comprobarEstadoVideo(ruta_escena: String) -> void:
 		reproductorVideo.paused = false
 
 func mostrarMensajeTemporal(mensaje: String, es_error: bool = false) -> void:
-	var toast_panel := get_tree().current_scene.get_node_or_null("ToastContainer")
+	# 1. Cacheamos el árbol para no llamar a la API de C++ repetidas veces
+	var arbol := get_tree()
+	
+	# 2. Esperamos a que el motor asigne la nueva escena
+	while arbol.current_scene == null:
+		await arbol.process_frame
+		
+	# 3. Cacheamos la escena ahora que sabemos que existe
+	var escena_actual := arbol.current_scene
+	
+	# 4. Comprobamos si está lista usando nuestra variable local
+	if not escena_actual.is_node_ready():
+		await escena_actual.ready
+
+	# 5. Buscamos el panel usando la misma variable optimizada
+	var toast_panel := escena_actual.get_node_or_null("ToastContainer")
 
 	if toast_panel != null:
 		var etiqueta: Label = toast_panel.get_child(0)
@@ -728,7 +741,7 @@ func _recogerDatosPartida() -> void:
 	
 	match desbloqueables:
 		1.0:
-			if escena.tiempo >= 900.0 && jugador.puntuacion >= 10500:
+			if escena.tiempo >= 900.0 && jugador.puntuacion >= 25200:
 				desbloqueables = 2.0
 				nuevoPersonaje = true
 		2.0:
@@ -844,7 +857,7 @@ func _firmarDatosAnidados(datos: Dictionary) -> String:
 	var copia := datos.duplicate(true)
 	copia.erase(_FIRMA_CAMPO)
 	var contenido := JSON.stringify(copia, "\t")
-	var firma     := _calcularFirma(contenido)
+	var firma := _calcularFirma(contenido)
 	var pos := contenido.rfind("\n}")
 	return contenido.left(pos) + ",\n\t\"" + _FIRMA_CAMPO + "\": \"" + firma + "\"\n}"
 
@@ -862,9 +875,9 @@ func _claveDB() -> PackedByteArray:
 	return _DB_CLAVE.sha256_buffer()
 
 func _cifrarDB(data: PackedByteArray) -> PackedByteArray:
-	var iv               := Crypto.new().generate_random_bytes(16)
-	var padded           := _pkcs7_pad(data)
-	var aes              := AESContext.new()
+	var iv := Crypto.new().generate_random_bytes(16)
+	var padded := _pkcs7_pad(data)
+	var aes := AESContext.new()
 	aes.start(AESContext.MODE_CBC_ENCRYPT, _claveDB(), iv)
 	var cifrado: PackedByteArray = aes.update(padded)
 	aes.finish()
@@ -899,8 +912,8 @@ func _descifrarDB(raw: PackedByteArray) -> PackedByteArray:
 
 		if firma_calculada == firma_guardada:
 			var tam_original := datos_cifrados.decode_s32(0)
-			var iv           := datos_cifrados.slice(4, 20)
-			var cifrado      := datos_cifrados.slice(20)
+			var iv := datos_cifrados.slice(4, 20)
+			var cifrado := datos_cifrados.slice(20)
 			
 			var aes := AESContext.new()
 			aes.start(AESContext.MODE_CBC_DECRYPT, _claveDB(), iv)
@@ -909,7 +922,7 @@ func _descifrarDB(raw: PackedByteArray) -> PackedByteArray:
 			
 			descifrado = resultado.slice(0, tam_original)
 		else:
-			mensajeToastPendiente = "Base de datos corrupta, se han restablecido todos los datos."
+			mensajeToastPendiente = "ERROR: Base de datos corrupta, se han restablecido todos los datos."
 			
 	return descifrado
 
@@ -932,6 +945,7 @@ func configurarBaseDeDatos() -> void:
 	db.path            = "user://Historial.tmp"
 	db.verbosity_level = SQLite.QUIET
 	var ruta_cifrada   := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
+	var es_db_valida   := false
 
 	if FileAccess.file_exists(ruta_cifrada):
 		var archivo := FileAccess.open(ruta_cifrada, FileAccess.READ)
@@ -940,29 +954,31 @@ func configurarBaseDeDatos() -> void:
 
 		var buffer: PackedByteArray = _descifrarDB(raw)
 		
-		var es_db_valida := false
 		if buffer.size() >= 16:
 			var cabecera = buffer.slice(0, 16).get_string_from_ascii()
 			if cabecera.begins_with("SQLite format 3"):
 				es_db_valida = true
+				
+				# Es válida, así que la volcamos al temporal
+				_limpiarTmp()
+				var tmp := FileAccess.open("user://Historial.tmp", FileAccess.WRITE)
+				if tmp != null:
+					tmp.store_buffer(buffer)
+					tmp.close()
 
-		if es_db_valida:
-			_limpiarTmp()
-			var tmp := FileAccess.open("user://Historial.tmp", FileAccess.WRITE)
-			if tmp != null:
-				tmp.store_buffer(buffer)
-				tmp.close()
-			db.open_db()
-		else:
-			DirAccess.remove_absolute(ruta_cifrada)
-			_limpiarTmp()
-			db.open_db()
-			_crearEsquema()
+	# --- GESTIÓN DE APERTURA ---
+	if es_db_valida:
+		db.open_db()
 	else:
+		# Si llegamos aquí, o no existía, o el hacker la rompió. Hacemos limpieza total.
+		if FileAccess.file_exists(ruta_cifrada):
+			DirAccess.remove_absolute(ruta_cifrada)
+		
 		_limpiarTmp()
 		db.open_db()
 		_crearEsquema()
 
+	# --- CONFIGURACIÓN DE RENDIMIENTO ---
 	db.query("PRAGMA foreign_keys = ON")
 	db.query("PRAGMA journal_mode = WAL")
 	db.query("PRAGMA synchronous = NORMAL")
@@ -999,12 +1015,23 @@ func guardarDB() -> void:
 					archivo_escritura.store_buffer(cifrado)
 					archivo_escritura.close()
 	else:
-		mostrarMensajeTemporal("Base de datos corrupta, datos restablecidos.", true)
+		mostrarMensajeTemporal("ERROR: Base de datos corrupta, se han restablecido todos los datos.", true)
 		DirAccess.remove_absolute(ruta)
-		_limpiarTmp()
-		db.close_db()
+		
+		# 1. PRIMERO cerramos la conexión para quitar el candado del sistema operativo
+		db.close_db() 
+		
+		# 2. AHORA SÍ destruimos los archivos temporales de forma definitiva
+		_limpiarTmp() 
+		
+		# 3. Volvemos a abrir para generar un archivo .tmp totalmente virgen
 		db.open_db()
+		
+		# 4. Reconstruimos las tablas
 		_crearEsquema()
+		
+		# 5. Volvemos a inyectar al jugador Invitado para no romper el juego
+		insertarUsuarioPredeterminado()
 	guardandoDatos = false
 
 func _crearEsquema() -> void:
@@ -1100,4 +1127,4 @@ func _simular_hackeo_inteligente() -> void:
 	if hackeo_completado:
 		mostrarMensajeTemporal("¡Hackeo completado! DB modificada y recifrada con firma falsa.", false)
 	else:
-		mostrarMensajeTemporal("Fallo al simular el hackeo. Asegúrate de que la DB existe primero.", true)
+		mostrarMensajeTemporal("ERROR: Fallo al simular el hackeo. Asegúrate de que la DB existe primero.", true)

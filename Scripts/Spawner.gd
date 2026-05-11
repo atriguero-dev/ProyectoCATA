@@ -1,12 +1,12 @@
 extends Node
 
-var maxEnemigos = 250
+var maxEnemigos = 150
 const maxRecompensas = 1000
 
 const INCREMENTO_VIDA: float = 0.2
 const INCREMENTO_DANHO: float = 0.15
 const INCREMENTO_VELOCIDAD: float = 0.1
-const INCREMENTO_RECOMPENSA: float = 0.2
+const INCREMENTO_RECOMPENSA: float = 0.25
 
 var _timerEnemigos: Timer
 var _timerRecompensas: Timer
@@ -93,10 +93,10 @@ func _iniciarSpawnerEnemigos() -> void:
 	_timerEnemigos.timeout.connect(_spawnEnemy)
 
 func _scheduleNextEnemigo() -> void:
-	_timerEnemigos.start(_rng.randf_range(0.1, 1.0))
+	_timerEnemigos.start(_rng.randf_range(0.1, 0.5))
 
 func _scheduleNextRecompensa() -> void:
-	_timerRecompensas.start(_rng.randf_range(0.1, 0.5))
+	_timerRecompensas.start(_rng.randf_range(0.1, 0.25))
 
 func _spawnCoins() -> void:
 	if get_tree().get_nodes_in_group("Recompensa").size() < maxRecompensas:

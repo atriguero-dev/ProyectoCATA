@@ -24,7 +24,7 @@ var vida: int
 var puntuacion: int = 0
 var _cooldown_colision: float = 0.0
 
-var experienciaNecesitada: int = 60
+var experienciaNecesitada: int = 75
 var experienciaActual: int = 0
 var experienciaSobrante: int = 0
 var nivel: int = 1
@@ -274,10 +274,10 @@ func _muertePersonaje() -> void:
 	barraExperiencia.visible = false
 	scale = Vector2(0.2, 0.2)
 	$AnimatedSprite2D.play("AnimacionMuerte")
-	await $AnimatedSprite2D.animation_finished
-	Acciones.juegoPausado()
 	Acciones.borrarArchivoPartida()
+	await $AnimatedSprite2D.animation_finished
 	scriptBotones.salirSinGuardar()
+	Acciones.juegoPausado()
 
 func _animacionDanho() -> void:
 	invencible = true
@@ -299,7 +299,7 @@ func recibirExperiencia(experiencia: int) -> void:
 	while experienciaActual >= experienciaNecesitada:
 		nivel += 1
 		experienciaActual -= experienciaNecesitada
-		experienciaNecesitada = int(experienciaNecesitada * 1.1)
+		experienciaNecesitada = int(experienciaNecesitada * 1.15)
 		barraExperiencia.max_value = experienciaNecesitada
 		_nivelesPendientes += 1
 	barraExperiencia.value = experienciaActual

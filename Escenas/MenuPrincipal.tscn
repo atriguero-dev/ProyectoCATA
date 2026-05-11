@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d1dp02vq4aeyx"]
 
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="1_20qv4"]
+[ext_resource type="FontFile" uid="uid://cv75vsdb37fnd" path="res://Fuentes/Les Flos Chaos.otf" id="2_iq5l4"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_20qv4"]
 
@@ -45,6 +46,15 @@ corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
+
+[sub_resource type="LabelSettings" id="LabelSettings_20qv4"]
+font = ExtResource("2_iq5l4")
+font_size = 64
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.49019608)
+shadow_offset = Vector2(5, 5)
 
 [node name="MenuPrincipal" type="Control" unique_id=1385077464]
 layout_mode = 3
@@ -142,8 +152,8 @@ offset_left = 145.0
 offset_top = 100.0
 offset_right = 1014.0
 offset_bottom = 232.0
-theme_override_font_sizes/font_size = 96
 text = "PROYECTO C.A.T.A."
+label_settings = SubResource("LabelSettings_20qv4")
 horizontal_alignment = 1
 vertical_alignment = 1
 

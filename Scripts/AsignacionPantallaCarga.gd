@@ -103,6 +103,10 @@ func _cargarEscenaPartida() -> void:
 	get_tree().root.add_child(escena)
 	get_tree().current_scene = escena
 	
+	Acciones.aplicarMusica(Acciones.MUSICAS.get("MusicaPartida"))
+	Acciones.reproductorMusica.stream_paused = false
+	Acciones.reproducirMusica()
+	
 	await get_tree().process_frame
 	
 	_aplicarDatosEnEscena(escena)
@@ -193,7 +197,10 @@ func _aplicarDatosEnEscena(escena: Node) -> void:
 					r._tipo = str(d["tipo"])
 				escena.add_child(r)
 				r.global_position = Vector2(float(d["posicion_x"]), float(d["posicion_y"]))
-
+		
+		escena._scheduleNextEnemigo()
+		escena._scheduleNextRecompensa()
+		
 		Acciones.cargarPartida = false
 		Acciones.datosPartidaCargado = {}
 
