@@ -19,6 +19,7 @@ func actualizarNombreJugador(nombre_nuevo: String, nombre_antiguo: String) -> bo
 	var exito = false
 	
 	if db:
+		Acciones.guardandoDatos = true
 		db.query("BEGIN TRANSACTION;")
 		
 		var sql = "UPDATE Jugador SET nombre = '%s' WHERE nombre = '%s';" % [nombre_nuevo, nombre_antiguo]
@@ -30,6 +31,7 @@ func actualizarNombreJugador(nombre_nuevo: String, nombre_antiguo: String) -> bo
 			exito = true
 		else:
 			db.query("ROLLBACK;")
+		Acciones.guardandoDatos = false
 	return exito
 
 func obtenerHistorial(filtro: String, columna: String, orden: String, limite: int, offset: int) -> Array:
@@ -56,6 +58,7 @@ func eliminarJugador(nombre: String) -> bool:
 	var exito = false
 	
 	if db:
+		Acciones.guardandoDatos = true
 		db.query("BEGIN TRANSACTION;")
 		
 		var sql = "DELETE FROM Jugador WHERE nombre = '%s';" % nombre
@@ -66,6 +69,7 @@ func eliminarJugador(nombre: String) -> bool:
 			exito = true
 		else:
 			db.query("ROLLBACK;")
+		Acciones.guardandoDatos = false
 	return exito
 
 func contarRegistros(tabla: String, filtro: String = "") -> int:
@@ -96,6 +100,7 @@ func obtenerNombres() -> Array:
 
 func insertarJugador(nombre: String) -> void:
 	if db:
+		Acciones.guardandoDatos = true
 		db.query("BEGIN TRANSACTION;")
 		
 		var sql = "INSERT OR IGNORE INTO Jugador (nombre) VALUES ('%s');" % nombre
@@ -104,9 +109,11 @@ func insertarJugador(nombre: String) -> void:
 			Acciones.guardarDB()
 		else:
 			db.query("ROLLBACK;")
+		Acciones.guardandoDatos = false
 
 func insertarPartidaFinalizada(nombre: String, personaje: String, puntuacion: int, duracion: String) -> void:
 	if db:
+		Acciones.guardandoDatos = true
 		db.query("BEGIN TRANSACTION;")
 		var fecha := Time.get_date_string_from_system()
 		var sql := """
@@ -118,3 +125,4 @@ func insertarPartidaFinalizada(nombre: String, personaje: String, puntuacion: in
 			Acciones.guardarDB()
 		else:
 			db.query("ROLLBACK;")
+		Acciones.guardandoDatos = false

@@ -367,8 +367,8 @@ grow_horizontal = 0
 [node name="Toast" type="Label" parent="ToastContainer" unique_id=1129028151]
 layout_mode = 2
 
-[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_exited" from="BotonVolver" to="BotonVolver" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
@@ -379,8 +379,8 @@ layout_mode = 2
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="PaginaAnterior" to="PaginaAnterior" method="retrocederPagina"]
 [connection signal="mouse_entered" from="PaginaSiguiente" to="PaginaSiguiente" method="sonidoSeleccionBoton"]
-[connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
 [connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="PaginaSiguiente" to="PaginaSiguiente" method="avanzarPagina"]
 [connection signal="mouse_entered" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoSeleccionBoton"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" to="ConfirmarNombre/ColorRect/Panel/HBoxContainer/Aceptar" method="aceptarCambioNombre"]

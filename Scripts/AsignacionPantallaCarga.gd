@@ -85,10 +85,12 @@ func _leerArchivoPartida() -> void:
 					Acciones.datosPartidaCargado = datos
 
 func _guardarPartida() -> void:
+	Acciones.guardandoDatos = true
 	var archivo := FileAccess.open(Acciones.archivoPartida, FileAccess.WRITE)
 	if archivo:
 		archivo.store_string(Acciones._firmarDatosAnidados(Acciones.datosPartidaGuardado))
 		archivo.close()
+	Acciones.guardandoDatos = false
 
 func _cargarEscenaPartida() -> void:
 	var escenaAnterior = get_tree().current_scene

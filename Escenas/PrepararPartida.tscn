@@ -141,13 +141,13 @@ grow_horizontal = 0
 [node name="Toast" type="Label" parent="ToastContainer" unique_id=1236988400]
 layout_mode = 2
 
-[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_exited" from="BotonVolver" to="BotonVolver" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
-[connection signal="mouse_entered" from="BotonIniciarPartida" to="BotonIniciarPartida" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonIniciarPartida" to="BotonIniciarPartida" method="sonidoSeleccionBoton"]
+[connection signal="mouse_entered" from="BotonIniciarPartida" to="BotonIniciarPartida" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_exited" from="BotonIniciarPartida" to="BotonIniciarPartida" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]

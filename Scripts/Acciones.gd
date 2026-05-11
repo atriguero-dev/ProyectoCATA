@@ -7,6 +7,8 @@ const _FIRMA_CAMPO: String = "_firma"
 const _DB_CLAVE: String  = "clave_db_historial_2026"
 const _DB_RUTA_CIFRADA: String = "Historial.bin"
 
+const VIDEO_FONDO: String = "res://Videos/FondoMenus.ogv"
+
 # Escena del menú cargada en memoria para acceso rápido
 const CANTIDAD_EFECTOS_SIMULTANEOS: int = 16
 const NOMBRE_JUGADOR_PREDTERMINADO: String = "Invitado"
@@ -25,7 +27,7 @@ const ESCENAS: Dictionary = {
 # Diccionario para gestionar las rutas de los archivos de audio
 const MUSICAS: Dictionary = {
 	"MusicaInicio" : "res://Sonidos/Musica/MusicaInicio.mp3",
-	"MusicaPartida" : "res://Sonidos/Musica/MusicaInicio.mp3"
+	"MusicaPartida" : "res://Sonidos/Musica/MusicaPartida.mp3"
 }
 
 const EFECTOS: Dictionary = {
@@ -104,19 +106,44 @@ var eligiendoRecompensa: bool = false
 
 var _tween: Tween
 
+var capaVideo: CanvasLayer
+var reproductorVideo: VideoStreamPlayer
+
+var guardandoDatos: bool = false
+
+# Variables para el efecto TV
+var capaTransicion: CanvasLayer
+var rectArriba: ColorRect
+var rectAbajo: ColorRect
+var lineaBlanca: ColorRect
+
 # --- Funciones ---
 
 # Inicialización del Singleton: Configura audio, carga ajustes y centra la ventana
 func _ready() -> void:
+	guardandoDatos = true
 	process_mode = Node.PROCESS_MODE_ALWAYS # El singleton no se pausa nunca
 	
-	generarReproductor()
+	get_tree().node_added.connect(_quitar_focus_elementos)
+	
+	generarReproductorSonido()
+	generarReproductorVideo()
+	generarNodosTransicion()
 	obtenerConfiguracion()
 	configurarBaseDeDatos()
 	
 	insertarUsuarioPredeterminado()
 	
 	centrarVentana()
+	guardandoDatos = false
+
+# Quita la selección por tabulador y los recuadros visuales de toda la interfaz
+func _quitar_focus_elementos(nodo: Node) -> void:
+	if nodo is BaseButton or nodo is Slider:
+		nodo.focus_mode = Control.FOCUS_NONE
+	elif nodo is LineEdit:
+		nodo.focus_mode = Control.FOCUS_CLICK
+		nodo.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 func insertarUsuarioPredeterminado() -> void:
 	
@@ -124,23 +151,31 @@ func insertarUsuarioPredeterminado() -> void:
 
 # Instancia una nueva escena y reemplaza la actual en el árbol de nodos
 func cambiarEscena(escena) -> void:
-	# DETECTAR SI VAMOS A LA PANTALLA DE CARGA:
-	# Si la escena destino es la pantalla de carga, paramos la música.
-	if (escena == ESCENAS.get("PantallaDeCarga")):
-		pararMusica()
+	efecto_tv(func():
+		comprobarEstadoVideo(escena)
+		
+		# 1. Si vamos a la pantalla de carga, SILENCIO TOTAL
+		if (escena == ESCENAS.get("PantallaDeCarga")):
+			pararMusica()
 
-	# Cambio de música si se entra a la fase de juego (tu lógica original)
-	if (get_tree().current_scene.scene_file_path == ESCENAS.get("Partida") && escena != ESCENAS.get("PantallaDeCarga") && escena != ESCENAS.get("Configuracion")):
-		aplicarMusica(MUSICAS.get("MusicaPartida"))
-		reproducirMusica()
-	
-	root = get_tree().root
-	escenaAnterior = get_tree().current_scene
-	root.remove_child(escenaAnterior)
-	
-	var nuevaEscena = load(escena).instantiate()
-	root.add_child(nuevaEscena)
-	get_tree().current_scene = nuevaEscena
+		# 2. Si vamos a la Partida, ponemos su música y quitamos cualquier pausa
+		elif (escena == ESCENAS.get("Partida")):
+			aplicarMusica(MUSICAS.get("MusicaPartida"))
+			reproductorMusica.stream_paused = false
+			reproducirMusica()
+			
+		# 3. Si vamos a cualquier otra (Ej: Configuración), la música hereda la pausa del juego
+		else:
+			reproductorMusica.stream_paused = get_tree().paused
+		
+		root = get_tree().root
+		escenaAnterior = get_tree().current_scene
+		root.remove_child(escenaAnterior)
+		
+		var nuevaEscena = load(escena).instantiate()
+		root.add_child(nuevaEscena)
+		get_tree().current_scene = nuevaEscena
+	)
 
 # Gestiona el flujo hacia atrás o hacia la pantalla de carga desde la partida
 func comprobarEscenaAnterior() -> void:
@@ -169,29 +204,60 @@ func comprobarEscenaAnterior() -> void:
 # Libera la escena actual y restaura la que estaba previamente en el root
 func volverEscenaAnterior() -> void:
 	if(escenaAnterior):
-		
-		if(escenaAnterior.scene_file_path == ESCENAS.get("ContinuarPartida")):
-			escenaAnterior.queue_free()
-			escenaAnterior = MENUPRINCIPAL.instantiate()
-		
-		root = get_tree().root
-		get_tree().current_scene.queue_free()
-		root.add_child(escenaAnterior)
-		get_tree().current_scene = escenaAnterior
-		escenaAnterior = null
+		efecto_tv(func():
+			comprobarEstadoVideo(escenaAnterior.scene_file_path)
+			
+			if(escenaAnterior.scene_file_path == ESCENAS.get("ContinuarPartida")):
+				escenaAnterior.queue_free()
+				escenaAnterior = MENUPRINCIPAL.instantiate()
+			
+			root = get_tree().root
+			get_tree().current_scene.queue_free()
+			root.add_child(escenaAnterior)
+			get_tree().current_scene = escenaAnterior
+			escenaAnterior = null
+			
+			# Sincronizamos la música con el estado del juego al que acabamos de volver
+			reproductorMusica.stream_paused = get_tree().paused
+		)
+
+func generarReproductorVideo() -> void:
+	capaVideo = CanvasLayer.new()
+	capaVideo.layer = -1 
+	
+	reproductorVideo = VideoStreamPlayer.new()
+	reproductorVideo.stream = load(VIDEO_FONDO)
+	reproductorVideo.autoplay = true
+	reproductorVideo.loop = true
+	reproductorVideo.expand = true
+	reproductorVideo.set_anchors_preset(Control.PRESET_FULL_RECT) 
+	reproductorVideo.mouse_filter = Control.MOUSE_FILTER_IGNORE 
+	
+	reproductorVideo.modulate = Color(1.5, 1.5, 1.5, 1.0)
+	
+	capaVideo.add_child(reproductorVideo)
+	add_child(capaVideo)
 
 # Limpia estados y carga el menú principal directamente
 func volverMenuPrincipal() -> void:
-	proximaEscenaCarga = ""
-	get_tree().change_scene_to_packed(MENUPRINCIPAL)
-	reproducirMusica()
-	get_tree().paused = false # Asegura que el juego no quede pausado en el menú
-	
-	await get_tree().process_frame
-	
-	if mensajeToastPendiente != "":
-		mostrarMensajeTemporal(mensajeToastPendiente)
-		mensajeToastPendiente = ""
+	efecto_tv(func():
+		proximaEscenaCarga = ""
+		get_tree().change_scene_to_packed(MENUPRINCIPAL)
+		comprobarEstadoVideo(MENUPRINCIPAL.resource_path)
+		
+		# Al volver al menú principal, ponemos la música de inicio y quitamos la pausa
+		aplicarMusica(MUSICAS.get("MusicaInicio"))
+		reproductorMusica.stream_paused = false 
+		reproducirMusica()
+		
+		get_tree().paused = false 
+		
+		await get_tree().process_frame
+		
+		if mensajeToastPendiente != "":
+			mostrarMensajeTemporal(mensajeToastPendiente)
+			mensajeToastPendiente = ""
+	)
 
 # Propaga el cierre de la ventana hacia el sistema de notificaciones
 func salir() -> void:
@@ -200,22 +266,28 @@ func salir() -> void:
 # Maneja eventos de sistema como la solicitud de cerrar el juego
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		var botones := get_tree().current_scene.find_children("*", "BaseButton", true, false)
-		for boton in botones:
-			boton.disabled = true
-		mostrarMensajeTemporal("Guardando, por favor espere...")
-		guardarConfiguracion() # Guarda antes de salir
-		if db != null:
-			if not db.query("PRAGMA get_autocommit;"):
-				db.query("COMMIT;")
-			guardarDB()
-			db.close_db()
-			db = null
+		if not guardandoDatos:
+			var botones := get_tree().current_scene.find_children("*", "BaseButton", true, false)
+			for boton in botones:
+				boton.disabled = true
+				
+			mostrarMensajeTemporal("Guardando, por favor espere...")
+			guardarConfiguracion() # Guarda antes de salir
+			
+			if db != null:
+				if not db.query("PRAGMA get_autocommit;"):
+					db.query("COMMIT;")
+				guardarDB()
+				db.close_db()
+				db = null
 
-		if _tween and _tween.is_running():
-			await _tween.finished
-		
-		get_tree().quit()
+			# Esperamos a que el mensaje Toast termine de mostrarse
+			if _tween and _tween.is_running():
+				await _tween.finished
+			
+			efecto_tv(func():
+				get_tree().quit()
+			)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -250,8 +322,12 @@ func pausarPartida() -> void:
 				await animador.cerrar()
 				menuPausa.hide()
 				get_tree().paused = false
+				# Reanudamos la música
+				reproductorMusica.stream_paused = false 
 			else:
 				get_tree().paused = true
+				# Congelamos la música
+				reproductorMusica.stream_paused = true 
 				menuPausa.show()
 				animador.abrir()
 
@@ -260,8 +336,73 @@ func juegoPausado() -> void:
 	if(get_tree().current_scene && get_tree().current_scene.scene_file_path == ESCENAS.get("Partida")):
 		if !get_tree().paused:
 			get_tree().paused = true
+			reproductorMusica.stream_paused = true
 		else:
 			get_tree().paused = false
+			reproductorMusica.stream_paused = false
+
+func efecto_tv(accion: Callable) -> void:
+	# Bloqueamos los clics para que el jugador no rompa nada tocando botones mientras cambia
+	get_tree().root.gui_disable_input = true
+	capaTransicion.show()
+	
+	# Calculamos el tamaño actual de la pantalla (funciona incluso si cambiaste la resolución)
+	var viewport_size = get_viewport().get_visible_rect().size
+	var alto = viewport_size.y
+	var ancho = viewport_size.x
+	var mitad_alto = alto / 2.0
+	var grosor_linea = 8.0 # Grosor del destello blanco
+	
+	# Preparamos las posiciones iniciales (Pantalla abierta)
+	rectArriba.size = Vector2(ancho, 0)
+	rectArriba.position = Vector2(0, 0)
+	
+	rectAbajo.size = Vector2(ancho, 0)
+	rectAbajo.position = Vector2(0, alto)
+	
+	lineaBlanca.size = Vector2(ancho, grosor_linea)
+	lineaBlanca.pivot_offset = lineaBlanca.size / 2.0
+	lineaBlanca.position = Vector2(0, mitad_alto - (grosor_linea / 2.0))
+	lineaBlanca.scale = Vector2(1, 0)
+	lineaBlanca.show()
+	
+	var tween = create_tween()
+	var tiempo_cierre = 0.15
+	var tiempo_linea = 0.15
+	
+	# --- FASE 1: APAGAR TV ---
+	# 1. Las franjas negras cierran la pantalla aplastándola hacia el centro
+	tween.parallel().tween_property(rectArriba, "size:y", mitad_alto, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(rectAbajo, "size:y", mitad_alto, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(rectAbajo, "position:y", mitad_alto, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	# 2. Aparece la línea brillante en medio
+	tween.parallel().tween_property(lineaBlanca, "scale:y", 1.0, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	# 3. La línea colapsa horizontalmente hasta desaparecer
+	tween.chain().tween_property(lineaBlanca, "scale:x", 0.0, tiempo_linea).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	
+	# --- FASE 2: CAMBIO DE ESCENA REAL ---
+	tween.tween_callback(func():
+		lineaBlanca.hide()
+		accion.call() # ¡AQUÍ SE EJECUTA EL CAMBIO DE ESCENA MIENTRAS LA PANTALLA ESTÁ NEGRA!
+	)
+	
+	# --- FASE 3: ENCENDER TV ---
+	tween.tween_interval(0.1) # Pequeña pausa de seguridad
+	tween.tween_callback(func(): lineaBlanca.show())
+	
+	# 4. La línea blanca crece hacia los lados
+	tween.chain().tween_property(lineaBlanca, "scale:x", 1.0, tiempo_linea).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	# 5. La pantalla se abre y la luz desaparece
+	tween.chain().tween_property(rectArriba, "size:y", 0.0, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(rectAbajo, "size:y", 0.0, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(rectAbajo, "position:y", alto, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(lineaBlanca, "scale:y", 0.0, tiempo_cierre).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	
+	# 6. Limpieza final
+	tween.tween_callback(func():
+		capaTransicion.hide()
+		get_tree().root.gui_disable_input = false
+	)
 
 # --- Funciones de configuración y sonido ---
 
@@ -347,12 +488,32 @@ func aplicarConfiguracion() -> void:
 	centrarVentana()
 	noExistenCambios()
 
+func generarNodosTransicion() -> void:
+	capaTransicion = CanvasLayer.new()
+	capaTransicion.layer = 100 
+	capaTransicion.hide()
+	
+	rectArriba = ColorRect.new()
+	rectArriba.color = Color.BLACK
+	
+	rectAbajo = ColorRect.new()
+	rectAbajo.color = Color.BLACK
+	
+	lineaBlanca = ColorRect.new()
+	lineaBlanca.color = Color.WHITE
+	
+	capaTransicion.add_child(rectArriba)
+	capaTransicion.add_child(rectAbajo)
+	capaTransicion.add_child(lineaBlanca)
+	add_child(capaTransicion)
+
 # Coloca la ventana en el centro de la pantalla
 func centrarVentana() -> void:
 	DisplayServer.window_set_position(Vector2i((Vector2(resolucionPredeterminada - resolucion) / 2.0) + Vector2(DisplayServer.screen_get_position())))
 
 # Escribe los ajustes actuales en el archivo JSON
 func guardarConfiguracion() -> void:
+	guardandoDatos = true
 	nuevoPersonaje = false
 	var datos = {}
 	if(FileAccess.file_exists(archivoConfiguracion)):
@@ -382,6 +543,7 @@ func guardarConfiguracion() -> void:
 	var archivo = FileAccess.open(archivoConfiguracion, FileAccess.WRITE)
 	archivo.store_line(_firmarDatos(datos))
 	archivo.close()
+	guardandoDatos = false
 	aplicarConfiguracion()
 
 # Fusiona los ajustes nuevos con los existentes en el archivo
@@ -426,7 +588,7 @@ func noExistenCambios() -> void:
 		cambiosPendientes = false
 
 # Prepara el nodo de audio y carga la música inicial
-func generarReproductor() -> void:
+func generarReproductorSonido() -> void:
 	add_child(reproductorMusica)
 	reproductorMusica.bus = "Musica"
 	reproductorMusica.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -467,6 +629,14 @@ func cambiarSonido(canalVolumen: String, nuevoValor: float) -> void:
 	# Convierte el valor a decibelios
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(canalVolumen), linear_to_db(nuevoValor))
 	guardarConfiguracion()
+
+func comprobarEstadoVideo(ruta_escena: String) -> void:
+	if ruta_escena == ESCENAS.get("Partida") or ruta_escena == ESCENAS.get("PantallaDeCarga"):
+		capaVideo.hide()
+		reproductorVideo.paused = true
+	else:
+		capaVideo.show()
+		reproductorVideo.paused = false
 
 func mostrarMensajeTemporal(mensaje: String, es_error: bool = false) -> void:
 	var toast_panel := get_tree().current_scene.get_node_or_null("ToastContainer")
@@ -548,12 +718,13 @@ func borrarArchivoPartida() -> void:
 
 func _recogerDatosPartida() -> void:
 	# Corremos en hilo secundario — solo acceso a datos ya calculados, sin nodos
+	guardandoDatos = true
 	var escena := get_tree().current_scene  # lectura segura, no modifica árbol
 	var jugador: Node = escena.get_node_or_null("Personaje")
 	
 	match desbloqueables:
 		1.0:
-			if escena.tiempo >= 900.0 && jugador.puntuacion >= 13500:
+			if escena.tiempo >= 900.0 && jugador.puntuacion >= 10500:
 				desbloqueables = 2.0
 				nuevoPersonaje = true
 		2.0:
@@ -795,6 +966,7 @@ func configurarBaseDeDatos() -> void:
 	Dao.inicializar(db)
 
 func guardarDB() -> void:
+	guardandoDatos = true
 	var db_integra := true
 	var ruta := carpetaDatos.path_join(_DB_RUTA_CIFRADA)
 
@@ -829,6 +1001,7 @@ func guardarDB() -> void:
 		db.close_db()
 		db.open_db()
 		_crearEsquema()
+	guardandoDatos = false
 
 func _crearEsquema() -> void:
 	db.query("""

@@ -93,18 +93,18 @@ text = "Tienes una partida en curso..."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_exited" from="BotonVolver" to="BotonVolver" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
-[connection signal="mouse_entered" from="Continuar" to="Continuar" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="Continuar" to="Continuar" method="sonidoSeleccionBoton"]
+[connection signal="mouse_entered" from="Continuar" to="Continuar" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_exited" from="Continuar" to="Continuar" method="_quitarFlechas"]
 [connection signal="pressed" from="Continuar" to="Continuar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="Continuar" to="Continuar" method="continuarPartida"]
-[connection signal="mouse_entered" from="CancelarContinuar" to="CancelarContinuar" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="CancelarContinuar" to="CancelarContinuar" method="sonidoSeleccionBoton"]
+[connection signal="mouse_entered" from="CancelarContinuar" to="CancelarContinuar" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_exited" from="CancelarContinuar" to="CancelarContinuar" method="_quitarFlechas"]
 [connection signal="pressed" from="CancelarContinuar" to="CancelarContinuar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="CancelarContinuar" to="CancelarContinuar" method="cancelarContinuarPartida"]
