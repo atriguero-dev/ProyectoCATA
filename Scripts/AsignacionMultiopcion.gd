@@ -6,6 +6,17 @@ class_name AsignacionMultiopcion
 @export var sonidoMusica: String = "Musica"
 @export var sonidoEfectos: String = "Efectos"
 
+@export var text_arrow: String = "-"
+@export var font_size: int = 30
+@export var arrow_offset: float = 25.0
+@export var vertical_offset: float = 3.0
+@export var animation_distance: float = 15.0
+@export var animation_speed: float = 0.5
+
+var left_arrow: Label
+var right_arrow: Label
+var hover_tween: Tween
+
 var aplicarConf: bool = true
 
 var nombreJugador
@@ -28,6 +39,7 @@ var botonPrevio
 
 func _ready() -> void:
 	if(owner != null):
+		
 		var escenaActual = owner.scene_file_path
 		
 		if escenaActual == Acciones.ESCENAS.get("Historial"):
@@ -65,6 +77,62 @@ func _ready() -> void:
 				cargarNombresEnSelector()
 			if botonIniciarPartida:
 				botonIniciarPartida.disabled = true
+		_configurar_flechas()
+
+func _configurar_flechas():
+	# Crear el texto izquierdo
+	left_arrow = Label.new()
+	left_arrow.text = text_arrow
+	left_arrow.add_theme_font_size_override("font_size", font_size) # Asignar el tamaño
+	left_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_arrow.hide()
+	left_arrow.top_level = true 
+	left_arrow.z_index = 100 # Para que se dibuje por encima de todo
+	add_child(left_arrow)
+
+	# Crear el texto derecho
+	right_arrow = Label.new()
+	right_arrow.text = text_arrow
+	right_arrow.add_theme_font_size_override("font_size", font_size) # Asignar el tamaño
+	right_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_arrow.hide()
+	right_arrow.top_level = true
+	right_arrow.z_index = 100
+	add_child(right_arrow)
+
+func _mostrarFlechas(btn: Button):
+	if !btn.disabled:
+		var font = left_arrow.get_theme_font("font")
+		var text_size = font.get_string_size(left_arrow.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+
+		# Calculamos la altura base (centrado) y le restamos el vertical_offset (en Godot, restar en Y mueve hacia arriba)
+		var pos_y = (btn.size.y - text_size.y) / 2.0 - vertical_offset
+
+		left_arrow.global_position = btn.global_position + Vector2(-text_size.x - arrow_offset, pos_y)
+		right_arrow.global_position = btn.global_position + Vector2(btn.size.x + arrow_offset, pos_y)
+
+		left_arrow.show()
+		right_arrow.show()
+
+		if hover_tween:
+			hover_tween.kill()
+
+		hover_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+		var left_start_x = left_arrow.global_position.x
+		var right_start_x = right_arrow.global_position.x
+
+		hover_tween.parallel().tween_property(left_arrow, "global_position:x", left_start_x + animation_distance, animation_speed)
+		hover_tween.parallel().tween_property(right_arrow, "global_position:x", right_start_x - animation_distance, animation_speed)
+
+		hover_tween.chain().tween_property(left_arrow, "global_position:x", left_start_x, animation_speed)
+		hover_tween.parallel().tween_property(right_arrow, "global_position:x", right_start_x, animation_speed)
+
+func _quitarFlechas():
+	left_arrow.hide()
+	right_arrow.hide()
+	if hover_tween:
+		hover_tween.kill()
 
 func _comprobarDesbloqueables() -> void:
 	if Acciones.desbloqueables == 1:
@@ -190,6 +258,7 @@ las constantes y llamando al metodo 'cambiarEscena' enviando como parámetro dic
 func salirDelJuego() -> void:
 	# Tiempo de espera para que el sonido del boton al salir comience a sonar
 	await get_tree().create_timer(0.1).timeout
+	_quitarFlechas()
 	Acciones.salir()
 
 func prepararPartida() -> void:

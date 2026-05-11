@@ -163,8 +163,12 @@ func agregarDatosHistorial() -> void:
 	if(!datos or datos.size() == 0):
 		textoNadaMostrar.show()
 		panelHistorial.hide()
+		selectorNombres.hide()
+		selectorPersonajes.hide()
 	else:
 		textoNadaMostrar.hide()
+		selectorNombres.show()
+		selectorPersonajes.show()
 		for fila in datos:
 			crearCeldaDato(str(fila["nombreJugador"]), tablaHistorial)
 			crearCeldaDato(str(fila["personajeUtilizado"]), tablaHistorial)

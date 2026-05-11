@@ -12,33 +12,11 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tjjva"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qguon"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_leagf"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wnfmt"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qguon"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cgild"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1ogkn"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b8dik"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rexmd"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2cph5"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ham5s"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_v54nw"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ru2x0"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ghlvi"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fowtl"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3rh6g"]
 
 [node name="IniciarPartida" type="Control" unique_id=1805563720]
 layout_mode = 3
@@ -46,26 +24,31 @@ anchors_preset = 0
 
 [node name="BotonVolver" type="Button" parent="." unique_id=1492900422 groups=["Boton"]]
 layout_mode = 0
-offset_left = 35.0
-offset_top = 25.0
-offset_right = 93.0
-offset_bottom = 78.0
+offset_left = 530.0
+offset_top = 520.0
+offset_right = 628.0
+offset_bottom = 573.0
+theme_override_colors/font_pressed_color = Color(0.8, 0.7882353, 0.43529412, 1)
+theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_kqtsp")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_uljkm")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_e7naa")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_h5exv")
-text = "↩"
+text = "Volver"
 script = ExtResource("2_uljkm")
 
 [node name="BotonIniciarPartida" type="Button" parent="." unique_id=260713286 groups=["Boton"]]
 layout_mode = 0
-offset_left = 463.0
-offset_top = 480.0
-offset_right = 688.0
-offset_bottom = 533.0
+offset_left = 465.0
+offset_top = 440.0
+offset_right = 690.0
+offset_bottom = 493.0
+theme_override_colors/font_pressed_color = Color(0.8, 0.7882353, 0.43529412, 1)
+theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_tjjva")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_qguon")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_leagf")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_wnfmt")
 text = "Iniciar partida"
@@ -104,10 +87,6 @@ offset_right = 817.0
 offset_bottom = 385.0
 accessibility_name = "Piromante"
 accessibility_description = "Piromante"
-theme_override_styles/normal = SubResource("StyleBoxEmpty_qguon")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_cgild")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_1ogkn")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_b8dik")
 text = "Piromante"
 script = ExtResource("2_uljkm")
 
@@ -119,10 +98,6 @@ offset_right = 627.0
 offset_bottom = 385.0
 accessibility_name = "Druida"
 accessibility_description = "Druida"
-theme_override_styles/normal = SubResource("StyleBoxEmpty_rexmd")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_2cph5")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_ham5s")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_v54nw")
 text = "Druida"
 script = ExtResource("2_uljkm")
 
@@ -134,10 +109,6 @@ offset_right = 437.0
 offset_bottom = 385.0
 accessibility_name = "Hechicero"
 accessibility_description = "Hechicero"
-theme_override_styles/normal = SubResource("StyleBoxEmpty_ru2x0")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_ghlvi")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_fowtl")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_3rh6g")
 text = "Hechicero"
 script = ExtResource("2_uljkm")
 
@@ -147,8 +118,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = 443.0
+offset_top = 20.0
 offset_right = 709.0
-offset_bottom = 90.0
+offset_bottom = 110.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 32
 text = "Preparar partida"
@@ -169,10 +141,14 @@ grow_horizontal = 0
 [node name="Toast" type="Label" parent="ToastContainer" unique_id=1236988400]
 layout_mode = 2
 
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="mouse_exited" from="BotonVolver" to="BotonVolver" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
+[connection signal="mouse_entered" from="BotonIniciarPartida" to="BotonIniciarPartida" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonIniciarPartida" to="BotonIniciarPartida" method="sonidoSeleccionBoton"]
+[connection signal="mouse_exited" from="BotonIniciarPartida" to="BotonIniciarPartida" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonIniciarPartida" to="BotonIniciarPartida" method="comenzarPartida"]
 [connection signal="item_selected" from="SelectorNombres" to="SelectorNombres" method="introducirNombrePersonaje"]

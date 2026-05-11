@@ -239,7 +239,6 @@ func recibirDanho(danho: int) -> void:
 		Acciones.aplicarEfecto(Acciones.EFECTOS.get("RecibirDanho"))
 		barraVida.value = vida
 		if vida <= 0:
-			#TODO mejorar salir guardando para que haga una animacion de muerte antes de volver al menu principal
 			_muertePersonaje()
 		else:
 			_animacionDanho()
@@ -305,14 +304,25 @@ func recibirExperiencia(experiencia: int) -> void:
 		_nivelesPendientes += 1
 	barraExperiencia.value = experienciaActual
 	get_parent().get_node("Interfaz/Nivel").text = "Lv. %d" % nivel
+	_comprobarExperienciaPendiente()
+
+func _comprobarExperienciaPendiente():
 	if _nivelesPendientes > 0:
+		_nivelesPendientes -= 1
 		_mostrarMenuMejoras()
+		get_tree().paused = true
+	else:
+		Acciones.eligiendoRecompensa = false
+		if get_tree().paused:
+			Acciones.juegoPausado()
+			_reanudarDisparo()
 
 func _mostrarMenuMejoras() -> void:
 	var menu := get_parent().get_node("MenuMejora")
 	menu.visible = true
+	menu.get_node("ColorRect/Panel").abrir()
 	menu._construirMenu()
-	Acciones.juegoPausado()
+	Acciones.eligiendoRecompensa = true
 
 func aplicarMejora(nombre: String) -> void:
 	match nombre:
@@ -331,6 +341,8 @@ func aplicarMejora(nombre: String) -> void:
 			velocidad = min(velocidad + 15, 250.0)
 		"Velocidad Disparo":
 			velocidadDisparo = max(velocidadDisparo - 0.05, 0.01)
+	
+	_comprobarExperienciaPendiente()
 
 func _reanudarDisparo() -> void:
 	disparandoProyectil = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
