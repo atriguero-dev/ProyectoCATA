@@ -195,9 +195,6 @@ func _aplicarDatosEnEscena(escena: Node) -> void:
 		Acciones.cargarPartida = false
 		Acciones.datosPartidaCargado = {}
 
-		escena._timerEnemigos.start(escena._rng.randf_range(escena.minInterval, escena.maxInterval))
-		escena._timerRecompensas.start(escena._rng.randf_range(escena.minInterval, escena.maxInterval))
-
 func _terminarHiloGuardado(hilo: Thread):
 	hilo.wait_to_finish()
 	Acciones.guardarPartida = false

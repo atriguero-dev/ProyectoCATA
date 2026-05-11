@@ -100,6 +100,7 @@ var datosPartidaCargado: Dictionary = {}
 
 var nuevoPersonaje: bool = false
 var mensajeToastPendiente: String = ""
+var eligiendoRecompensa: bool = false
 
 var _tween: Tween
 
@@ -239,21 +240,28 @@ func _input(event: InputEvent) -> void:
 
 # Muestra/Oculta el menú de pausa dentro de la partida
 func pausarPartida() -> void:
-	if(get_tree().current_scene.scene_file_path == ESCENAS.get("Partida")):
+	if(get_tree().current_scene.scene_file_path == ESCENAS.get("Partida") and not eligiendoRecompensa):
 		var menuPausa = get_tree().current_scene.get_node_or_null("MenuPausa")
-		if(menuPausa.visible):
-			menuPausa.hide()
-			juegoPausado()
-		else:
-			juegoPausado()
-			menuPausa.show()
+		
+		if menuPausa:
+			var animador = menuPausa.get_node("ColorRect/Panel") 
+			
+			if get_tree().paused:
+				await animador.cerrar()
+				menuPausa.hide()
+				get_tree().paused = false
+			else:
+				get_tree().paused = true
+				menuPausa.show()
+				animador.abrir()
 
 # Alterna el estado de pausa del motor (SceneTree)
 func juegoPausado() -> void:
 	if(get_tree().current_scene && get_tree().current_scene.scene_file_path == ESCENAS.get("Partida")):
-		get_tree().paused = !get_tree().paused
-	else:
-		get_tree().paused = false
+		if !get_tree().paused:
+			get_tree().paused = true
+		else:
+			get_tree().paused = false
 
 # --- Funciones de configuración y sonido ---
 

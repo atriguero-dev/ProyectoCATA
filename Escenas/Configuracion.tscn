@@ -41,10 +41,12 @@ grow_vertical = 2
 
 [node name="BotonAplicarConfiguracion" type="Button" parent="." unique_id=967866071]
 layout_mode = 0
-offset_left = 443.0
-offset_top = 513.0
-offset_right = 699.0
-offset_bottom = 618.0
+offset_left = 520.0
+offset_top = 460.0
+offset_right = 627.0
+offset_bottom = 505.0
+theme_override_colors/font_pressed_color = Color(0.8, 0.7882353, 0.43529412, 1)
+theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_bg40f")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_x5wss")
@@ -55,16 +57,18 @@ script = ExtResource("3_n1rop")
 
 [node name="BotonVolver" type="Button" parent="." unique_id=1431915530]
 layout_mode = 0
-offset_left = 35.0
-offset_top = 25.0
-offset_right = 93.0
-offset_bottom = 78.0
+offset_left = 525.0
+offset_top = 540.0
+offset_right = 623.0
+offset_bottom = 585.0
+theme_override_colors/font_pressed_color = Color(0.8, 0.7882353, 0.43529412, 1)
+theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxEmpty_votgj")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_bettr")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_sahlx")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_tn12f")
-text = "↩"
+text = "Volver"
 script = ExtResource("3_n1rop")
 
 [node name="TextoSonidoEfectos" type="Label" parent="." unique_id=1786028181]
@@ -269,10 +273,14 @@ grow_horizontal = 0
 [node name="Toast" type="Label" parent="ToastContainer" unique_id=1300407281]
 layout_mode = 2
 
+[connection signal="mouse_entered" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="sonidoSeleccionBoton"]
+[connection signal="mouse_exited" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonAplicarConfiguracion" to="BotonAplicarConfiguracion" method="aplicarConfiguracion"]
+[connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="BotonVolver" to="BotonVolver" method="sonidoSeleccionBoton"]
+[connection signal="mouse_exited" from="BotonVolver" to="BotonVolver" method="_quitarFlechas"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="BotonVolver" to="BotonVolver" method="escenaAnterior"]
 [connection signal="value_changed" from="SonidoEfectos" to="SonidoEfectos" method="valorEfectosCambiado"]
@@ -280,9 +288,13 @@ layout_mode = 2
 [connection signal="value_changed" from="SonidoGeneral" to="SonidoGeneral" method="valorGeneralCambiado"]
 [connection signal="item_selected" from="SelectorFPS" to="SelectorFPS" method="obtenerNuevoValorFotogramaSegundo"]
 [connection signal="item_selected" from="SelectorResoluciones" to="SelectorResoluciones" method="obtenerNuevoValorResolucion"]
+[connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="sonidoSeleccionBoton"]
+[connection signal="mouse_exited" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="_quitarFlechas"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="confirmarAplicarAjustes"]
+[connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="_mostrarFlechas" flags=18]
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
+[connection signal="mouse_exited" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="_quitarFlechas"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="rechazarAplicarAjustes"]

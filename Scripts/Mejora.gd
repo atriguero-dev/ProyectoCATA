@@ -17,7 +17,6 @@ func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_jugador = get_tree().get_nodes_in_group("Jugador")[0]
-	visible = false
 
 func _construirMenu() -> void:
 	var panel := $ColorRect/Panel
@@ -43,17 +42,17 @@ func _crearBoton(nombre: String, indice: int, panel: Control) -> void:
 	panel.add_child(boton)
 
 func _on_mejora_elegida(nombre: String) -> void:
-	_jugador.aplicarMejora(nombre)
+		# 1. CERRAR CON ANIMACIÓN: En lugar de visible = false, llamamos al script del ColorRect
+	await $ColorRect/Panel.cerrar()
+	
+	# 2. Borramos los botones del nivel actual
 	for boton in $ColorRect/Panel.get_children():
 		if boton is Button:
 			boton.queue_free()
-	_jugador._nivelesPendientes -= 1
-	if _jugador._nivelesPendientes > 0:
-		_construirMenu()
-	else:
-		Acciones.juegoPausado()
-		visible = false
-		_jugador._reanudarDisparo()
+	visible = false
+
+	# 3. Aplicamos la mejora al jugador.
+	_jugador.aplicarMejora(nombre)
 
 func _rollMejoras(cantidad: int) -> Array:
 	var total: int = 0
