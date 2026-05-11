@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bhv38ehpis6lb"]
 
+[ext_resource type="Script" uid="uid://brdhxqwlqsan1" path="res://Scripts/AnimardorMenusPartida.gd" id="2_votgj"]
 [ext_resource type="Script" uid="uid://d0dv347i1x7na" path="res://Scripts/AsignacionMultiopcion.gd" id="3_n1rop"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bg40f"]
@@ -25,10 +26,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 2
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ver4s"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g7661"]
 
 [node name="Configuracion" type="Control" unique_id=1278511690]
 process_mode = 3
@@ -212,13 +209,14 @@ offset_bottom = 156.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_n1rop")
+script = ExtResource("2_votgj")
 
 [node name="Label" type="Label" parent="ConfirmarAjustes/ColorRect/Panel" unique_id=2124231009]
 layout_mode = 0
 offset_left = 175.0
-offset_top = 12.0
+offset_top = 15.0
 offset_right = 391.0
-offset_bottom = 58.0
+offset_bottom = 61.0
 theme_override_font_sizes/font_size = 24
 text = "Un momento..."
 horizontal_alignment = 1
@@ -248,14 +246,12 @@ alignment = 1
 [node name="Aplicar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=883379243]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/hover = SubResource("StyleBoxEmpty_ver4s")
 text = "Volver y aplicar"
 script = ExtResource("3_n1rop")
 
 [node name="Cancelar" type="Button" parent="ConfirmarAjustes/ColorRect/Panel/HBoxContainer" unique_id=674928397]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/hover = SubResource("StyleBoxEmpty_g7661")
 text = "Volver y cancelar"
 script = ExtResource("3_n1rop")
 
@@ -289,12 +285,8 @@ layout_mode = 2
 [connection signal="item_selected" from="SelectorFPS" to="SelectorFPS" method="obtenerNuevoValorFotogramaSegundo"]
 [connection signal="item_selected" from="SelectorResoluciones" to="SelectorResoluciones" method="obtenerNuevoValorResolucion"]
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="sonidoSeleccionBoton"]
-[connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="_mostrarFlechas" flags=18]
-[connection signal="mouse_exited" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="_quitarFlechas"]
-[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="confirmarAplicarAjustes"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="sonidoPresionarBoton"]
+[connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Aplicar" method="confirmarAplicarAjustes"]
 [connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoSeleccionBoton"]
-[connection signal="mouse_entered" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="_mostrarFlechas" flags=18]
-[connection signal="mouse_exited" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="_quitarFlechas"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="sonidoPresionarBoton"]
 [connection signal="pressed" from="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" to="ConfirmarAjustes/ColorRect/Panel/HBoxContainer/Cancelar" method="rechazarAplicarAjustes"]

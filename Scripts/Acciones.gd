@@ -194,6 +194,8 @@ func comprobarEscenaAnterior() -> void:
 				else:
 					ventanaConfirmacion = true
 					confirmarAjustes.show()
+					var animador = confirmarAjustes.get_node("ColorRect/Panel")
+					animador.abrir()
 			else:
 				volverEscenaAnterior()
 		else:

@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 	horas = int(tiempo / 3600)
 	minutos = int(tiempo / 60) % 60
 	segundos = int(tiempo) % 60
-	$Interfaz/Temporizador.text = "%02d:%02d:%02d" % [horas, minutos, segundos]
+	$Interfaz/Panel/Temporizador.text = "%02d:%02d:%02d" % [horas, minutos, segundos]
 	
 	_actualizarDificultad()
 

@@ -202,37 +202,89 @@ func agregarDatosJugador() -> void:
 		panelJugador.show()
 
 func cambiarTabla() -> void:
-	paginaActual = 0 
-	limpiarTablas()
+	botonCambioTabla.disabled = true
 	
-	if(tablaActual == "HISTORIAL"):
-		filasPagina = 7
-		selectorNombres.visible = false
-		selectorPersonajes.visible = false
-		tablaActual = "JUGADORES"
-		columnaOrden = "JUGADOR"
-		ordenAscendente = true
-		panelHistorial.hide()
-		obtenerTotalRegistros("Jugador")
-		botonCambioTabla.text = "HISTORIAL"
-		tituloTabla.text = "Jugadores"
-		agregarCabeceraJugador()
-		agregarDatosJugador()
-	else:
-		filasPagina = 9
-		selectorNombres.cargarNombresEnSelector()
-		selectorPersonajes.cargarPersonajesEnSelector()
-		selectorNombres.visible = true
-		selectorPersonajes.visible = true
-		tablaActual = "HISTORIAL"
-		columnaOrden = "FECHA"
-		ordenAscendente = false
-		panelJugador.hide()
-		botonCambioTabla.text = "JUGADORES"
-		tituloTabla.text = "Historial"
-		actualizarTablaHistorial()
+	var panelActivo = panelHistorial if tablaActual == "HISTORIAL" else panelJugador
+	panelActivo.pivot_offset.x = panelActivo.size.x / 2.0
 	
-	comprobarBotones()
+	var tween = create_tween()
+	var duracion_volteo = 0.2
+	
+	# --- FASE 1: CERRAR (La tabla gira hasta ponerse plana) ---
+	tween.tween_property(panelActivo, "scale:x", 0.0, duracion_volteo).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(textoNadaMostrar, "modulate:a", 0.0, duracion_volteo)
+	
+	# NUEVO: Si nos vamos de Historial, desvanecemos los selectores suavemente a la vez que la tabla gira
+	if tablaActual == "HISTORIAL":
+		tween.parallel().tween_property(selectorNombres, "modulate:a", 0.0, duracion_volteo)
+		tween.parallel().tween_property(selectorPersonajes, "modulate:a", 0.0, duracion_volteo)
+	
+	# --- FASE 2: CAMBIO DE DATOS EN LA SOMBRA ---
+	tween.tween_callback(func():
+		paginaActual = 0 
+		limpiarTablas()
+		
+		if(tablaActual == "HISTORIAL"):
+			filasPagina = 7
+			
+			# Ocultamos los selectores que ya hemos vuelto invisibles
+			selectorNombres.hide()
+			selectorPersonajes.hide()
+			
+			tablaActual = "JUGADORES"
+			columnaOrden = "JUGADOR"
+			ordenAscendente = true
+			panelHistorial.hide()
+			obtenerTotalRegistros("Jugador")
+			botonCambioTabla.text = "HISTORIAL"
+			tituloTabla.text = "Jugadores"
+			agregarCabeceraJugador()
+			agregarDatosJugador()
+		else:
+			filasPagina = 9
+			selectorNombres.cargarNombresEnSelector()
+			selectorPersonajes.cargarPersonajesEnSelector()
+			
+			# NUEVO: Preparamos los selectores totalmente transparentes ANTES de mostrarlos
+			selectorNombres.modulate.a = 0.0
+			selectorPersonajes.modulate.a = 0.0
+			selectorNombres.show()
+			selectorPersonajes.show()
+			
+			tablaActual = "HISTORIAL"
+			columnaOrden = "FECHA"
+			ordenAscendente = false
+			panelJugador.hide()
+			botonCambioTabla.text = "JUGADORES"
+			tituloTabla.text = "Historial"
+			actualizarTablaHistorial()
+		
+		comprobarBotones()
+		
+		# --- PREPARAMOS LA NUEVA TABLA ---
+		var panelNuevo = panelHistorial if tablaActual == "HISTORIAL" else panelJugador
+		panelNuevo.scale = Vector2(0.0, 1.0)
+		panelNuevo.pivot_offset.x = panelNuevo.size.x / 2.0
+		panelNuevo.modulate.a = 1.0 
+		panelNuevo.show()
+	)
+	
+	# --- FASE 3: ABRIR (La nueva tabla termina de dar la vuelta) ---
+	tween.tween_callback(func():
+		var panelNuevo = panelHistorial if tablaActual == "HISTORIAL" else panelJugador
+		var tween_aparicion = create_tween()
+		
+		tween_aparicion.tween_property(panelNuevo, "scale:x", 1.0, duracion_volteo).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween_aparicion.parallel().tween_property(textoNadaMostrar, "modulate:a", 1.0, duracion_volteo)
+		
+		# NUEVO: Si acabamos de volver a Historial, hacemos que los selectores aparezcan progresivamente
+		if tablaActual == "HISTORIAL":
+			tween_aparicion.parallel().tween_property(selectorNombres, "modulate:a", 1.0, duracion_volteo)
+			tween_aparicion.parallel().tween_property(selectorPersonajes, "modulate:a", 1.0, duracion_volteo)
+		
+		# Reactivamos el botón al terminar
+		tween_aparicion.tween_callback(func(): botonCambioTabla.disabled = false)
+	)
 
 # --- FUNCIONES DE CREACIÓN BOTONES ---
 
@@ -343,6 +395,8 @@ func _on_editar_pulsado(nombre: String):
 		Acciones.ventanaConfirmacion = true
 		nombreEditar = nombre
 		panelNuevoNombre.show()
+		var animador = panelNuevoNombre.get_node("ColorRect/Panel")
+		animador.abrir()
 	else:
 		Acciones.mostrarMensajeTemporal("No es posible editar este jugador", true)
 
@@ -351,6 +405,8 @@ func _on_borrar_pulsado(nombre: String):
 		nombreBorrar = nombre
 		panelConfirmarBorrado.show()
 		Acciones.ventanaConfirmacion = true
+		var animador = panelConfirmarBorrado.get_node("ColorRect/Panel")
+		animador.abrir()
 	else:
 		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador", true)
 
@@ -363,7 +419,11 @@ func aplicarNombre() -> void:
 		if Dao.actualizarNombreJugador(nuevo, nombreEditar):
 			nombreEditar = null
 			nombreNuevo.text = ""
+			
+			var animador = panelNuevoNombre.get_node("ColorRect/Panel")
+			await animador.cerrar()
 			panelNuevoNombre.hide()
+			
 			refrescarVistaActual()
 			Acciones.mostrarMensajeTemporal("Nombre del jugador actualizado correctamente")
 		else:
@@ -372,14 +432,22 @@ func aplicarNombre() -> void:
 func cancelarCambioNombre() -> void:
 	nombreEditar = null
 	nombreNuevo.text = ""
+
+	var animador = panelNuevoNombre.get_node("ColorRect/Panel")
+	await animador.cerrar()
 	panelNuevoNombre.hide()
+
 	Acciones.ventanaConfirmacion = false
 	Acciones.mostrarMensajeTemporal("Cambio de nombre cancelado")
 
 func aceptarBorrado() -> void:
 	if Dao.eliminarJugador(nombreBorrar):
 		nombreBorrar = null
+		
+		var animador = panelConfirmarBorrado.get_node("ColorRect/Panel")
+		await animador.cerrar()
 		panelConfirmarBorrado.hide()
+		
 		refrescarVistaActual()
 		Acciones.mostrarMensajeTemporal("Jugador borrado correctamente")
 	else:
@@ -387,6 +455,10 @@ func aceptarBorrado() -> void:
 
 func cancelarBorrado() -> void:
 	nombreBorrar = null
+	
+	var animador = panelConfirmarBorrado.get_node("ColorRect/Panel")
+	await animador.cerrar()
 	panelConfirmarBorrado.hide()
+	
 	Acciones.ventanaConfirmacion = false
 	Acciones.mostrarMensajeTemporal("Borrado del jugador cancelado")

@@ -34,6 +34,8 @@ var botonPrimerPersonaje
 var botonSegundoPersonaje
 var botonTercerPersonaje
 var botonVolver
+var botonAplicarConfiguracion
+var botonSalirConfiguracion
 
 var botonPrevio
 
@@ -54,6 +56,8 @@ func _ready() -> void:
 			rutaSonidoGeneral = owner.find_child("SonidoGeneral", true, false)
 			selectorResoluciones = owner.find_child("SelectorResoluciones", true, false)
 			selectorFotogramas = owner.find_child("SelectorFPS", true, false)
+			botonAplicarConfiguracion = owner.find_child("BotonAplicarConfiguracion", true, false)
+			botonSalirConfiguracion = owner.find_child("BotonVolver", true, false)
 			aplicarValoresSonidos()
 			obtenerValorInicialFotogramasSegundo()
 			obtenerValorInicialResolucion()
@@ -341,6 +345,9 @@ func confirmarAplicarAjustes() -> void:
 	if(!aplicarConf):
 		aplicarConf = true
 	
+	botonAplicarConfiguracion.disabled = true
+	botonSalirConfiguracion.disabled = true
+	
 	Acciones.guardarConfiguracion()
 	Acciones.centrarVentana()
 	cambioRealizado()
@@ -348,6 +355,9 @@ func confirmarAplicarAjustes() -> void:
 func rechazarAplicarAjustes() -> void:
 	if(aplicarConf):
 		aplicarConf = false
+	
+	botonAplicarConfiguracion.disabled = true
+	botonSalirConfiguracion.disabled = true
 	
 	Acciones.cancelarAjustesPersonalizados()
 	cambioRealizado()
@@ -358,12 +368,21 @@ func cambioRealizado() -> void:
 	if(aplicarConf):
 		mensaje = "Configuración aplicada correctamente"
 	else:
-		mensaje = "ERROR: No se han aplicado los cambios"
+		mensaje = "No se han aplicado los cambios"
 	
 	Acciones.ventanaConfirmacion = false
+	
+	var menuConfirmacion = get_tree().current_scene.get_node_or_null("ConfirmarAjustes")
+	if menuConfirmacion:
+		# Asumimos que la estructura es la misma: ConfirmarAjustes -> ColorRect -> Panel (AnimadorMenu)
+		var animador = menuConfirmacion.get_node("ColorRect/Panel")
+		await animador.cerrar()
+		menuConfirmacion.hide()
+	
 	get_tree().current_scene.get_node("ConfirmarAjustes").hide()
-	Acciones.comprobarEscenaAnterior()
 	Acciones.mostrarMensajeTemporal(mensaje)
+	await Acciones._tween.finished
+	Acciones.comprobarEscenaAnterior()
 
 func pausarPartida() -> void:
 	Acciones.pausarPartida()

@@ -41,8 +41,8 @@ var ataque: int
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	get_parent().get_node("Interfaz/Puntuacion").text = "%d puntos" % puntuacion
-	get_parent().get_node("Interfaz/Nivel").text = "Lv. %d" % nivel
+	get_parent().get_node("Interfaz/Panel/Puntuacion").text = "%d puntos" % puntuacion
+	get_parent().get_node("Interfaz/Panel/Nivel").text = "Lv. %d" % nivel
 	_aplicarVida()
 	_crearBarraVida()
 	_crearBarraExperiencia()
@@ -295,7 +295,7 @@ func _animacionDanho() -> void:
 func recibirExperiencia(experiencia: int) -> void:
 	experienciaActual += experiencia
 	puntuacion += experiencia
-	get_parent().get_node("Interfaz/Puntuacion").text = "%d puntos" % puntuacion
+	get_parent().get_node("Interfaz/Panel/Puntuacion").text = "%d puntos" % puntuacion
 	while experienciaActual >= experienciaNecesitada:
 		nivel += 1
 		experienciaActual -= experienciaNecesitada
@@ -303,7 +303,7 @@ func recibirExperiencia(experiencia: int) -> void:
 		barraExperiencia.max_value = experienciaNecesitada
 		_nivelesPendientes += 1
 	barraExperiencia.value = experienciaActual
-	get_parent().get_node("Interfaz/Nivel").text = "Lv. %d" % nivel
+	get_parent().get_node("Interfaz/Panel/Nivel").text = "Lv. %d" % nivel
 	_comprobarExperienciaPendiente()
 
 func _comprobarExperienciaPendiente():
