@@ -1,6 +1,7 @@
 extends PanelContainer
 class_name AsignacionHistorial
 
+# --- Nodos de Interfaz (Onready) ---
 @onready var tablaHistorial = $"../Historial/VBoxContainer/GridContainer"
 @onready var tablaJugador = $"../Jugador/VBoxContainer/GridContainer"
 @onready var panelHistorial = $"../Historial"
@@ -16,10 +17,11 @@ class_name AsignacionHistorial
 @onready var selectorNombres = $"../SelectorNombres"
 @onready var selectorPersonajes = $"../SelectorPersonajes"
 
+# --- Constantes ---
 const CABECERAS_HISTORIAL = ["JUGADOR", "PERSONAJE", "PUNTUACIÓN", "DURACIÓN", "FECHA"]
 const CABECERAS_JUGADOR = ["JUGADOR", "ACCIONES"]
 
-# --- Variables de Paginación ---
+# --- Variables de Paginación e Interfaz ---
 var paginaActual: int = 0
 var filasPagina: int = 9
 var totalRegistros: int = 0
@@ -32,12 +34,26 @@ var nombreBorrar
 var columnaOrden: String = "FECHA" # Columna por la que se ordena
 var ordenAscendente: bool = false # true = ASC, false = DESC
 
+
+# --- Inicialización ---
+
+"""
+Esta función se ejecuta al instanciar el nodo en la escena.
+Asegura que el panel de administración de jugadores esté oculto por defecto
+y carga los datos iniciales de la tabla del historial.
+"""
 func _ready() -> void:
 	panelJugador.hide()
 	actualizarTablaHistorial()
 
-# --- LÓGICA DE NAVEGACIÓN ---
 
+# --- Navegación y Paginación ---
+
+"""
+Verifica si el jugador se encuentra en la primera o última página de la tabla.
+Bloquea o desbloquea los botones de navegación ("Siguiente" y "Anterior") 
+comparando matemáticamente el registro actual con el total disponible.
+"""
 func comprobarBotones() -> void:
 	if((paginaActual + 1) * filasPagina >= totalRegistros):
 		botonSiguiente.disabled = true
@@ -49,12 +65,20 @@ func comprobarBotones() -> void:
 	else:
 		botonAnterior.disabled = false
 
+"""
+Avanza el índice de la página actual si aún quedan registros ocultos en la base de datos,
+refresca la vista para cargar los nuevos datos y reevalúa el estado de los botones.
+"""
 func paginaSiguiente() -> void:
 	if((paginaActual + 1) * filasPagina < totalRegistros):
 		paginaActual += 1
 		refrescarVistaActual()
 		comprobarBotones()
 
+"""
+Retrocede el índice de la página actual si el jugador no está en la primera página,
+refresca la vista y reevalúa el estado de los botones.
+"""
 func paginaAnterior() -> void:
 	if(paginaActual > 0):
 		paginaActual -= 1
@@ -63,6 +87,10 @@ func paginaAnterior() -> void:
 	else:
 		botonAnterior.disabled = true
 
+"""
+Evalúa cuál de las dos tablas (Historial o Jugadores) está activa en este momento
+y llama a las funciones correspondientes para regenerar visualmente sus celdas con la página actual.
+"""
 func refrescarVistaActual() -> void:
 	if(tablaActual == "HISTORIAL"):
 		actualizarTablaHistorial()
@@ -71,8 +99,14 @@ func refrescarVistaActual() -> void:
 		agregarCabeceraJugador()
 		agregarDatosJugador()
 
-# --- GESTIÓN DE FILTROS ---
 
+# --- Gestión de Filtros ---
+
+"""
+Construye dinámicamente un fragmento de código SQL (cláusula WHERE) basándose en las 
+opciones seleccionadas en los menús desplegables (Nombres y Personajes).
+Devuelve el string formateado listo para ser inyectado en la consulta de base de datos.
+"""
 func obtenerFiltro() -> String:
 	var condiciones = []
 	var filtro = ""
@@ -92,12 +126,22 @@ func obtenerFiltro() -> String:
 	
 	return filtro
 
+"""
+Reinicia la paginación a cero y recarga la tabla del historial, 
+forzando al sistema a aplicar los nuevos filtros seleccionados por el usuario.
+"""
 func filtrarHistorial() -> void:
 	paginaActual = 0
 	actualizarTablaHistorial()
 
-# --- GESTIÓN DE TABLAS ---
 
+# --- Gestión y Lógica de Tablas ---
+
+"""
+Solicita al DAO la cantidad total de registros que existen en la base de datos 
+para la tabla solicitada, teniendo en cuenta los filtros activos. 
+Guarda este valor globalmente para calcular la paginación.
+"""
 func obtenerTotalRegistros(nombre_tabla: String) -> void:
 	var filtro = ""
 	
@@ -106,6 +150,11 @@ func obtenerTotalRegistros(nombre_tabla: String) -> void:
 	
 	totalRegistros = Dao.contarRegistros(nombre_tabla, filtro)
 
+"""
+Secuencia principal para dibujar la tabla de Historial desde cero.
+Obtiene los totales, resetea la interfaz visual, actualiza los títulos, 
+reconstruye la cabecera y el cuerpo de datos, y comprueba la paginación.
+"""
 func actualizarTablaHistorial() -> void:
 	obtenerTotalRegistros("Historial")
 	textoNadaMostrar.hide()
@@ -116,17 +165,31 @@ func actualizarTablaHistorial() -> void:
 	agregarDatosHistorial()
 	comprobarBotones()
 
+"""
+Elimina físicamente todos los nodos (celdas, textos, botones) hijos de ambas cuadrículas
+(GridContainers) para dejar las tablas completamente en blanco y evitar solapamientos.
+"""
 func limpiarTablas() -> void:
 	for n in tablaJugador.get_children():
 		n.queue_free()
 	for n in tablaHistorial.get_children():
 		n.queue_free()
 
+"""
+Itera sobre la constante de cabeceras de Historial y genera dinámicamente 
+los botones superiores que permiten ordenar las columnas.
+"""
 func agregarCabeceraHistorial() -> void:
 	for nombreColumna in CABECERAS_HISTORIAL:
 		crearCeldaCabecera(nombreColumna, tablaHistorial)
 
+"""
+Extrae los datos de la base de datos aplicando paginación, filtros y ordenación, 
+y crea dinámicamente los nodos de texto para rellenar la cuadrícula del Historial.
+Maneja también el caso en el que no haya ningún resultado.
+"""
 func agregarDatosHistorial() -> void:
+	# Calcula cuántos registros hay que saltarse para empezar la página correcta
 	var salto = paginaActual * filasPagina
 	var ordenSql
 	var columnaSql
@@ -141,7 +204,7 @@ func agregarDatosHistorial() -> void:
 	else:
 		columnaSql = "FECHA"
 	
-	# Mapeo de nombres de cabecera a nombres de columna en BD
+	# Mapeo de nombres de interfaz a nombres reales de las columnas en la Base de Datos
 	var mapeo = {
 		"JUGADOR": "nombreJugador", 
 		"PERSONAJE": "personajeUtilizado", 
@@ -175,15 +238,25 @@ func agregarDatosHistorial() -> void:
 			crearCeldaDato(str(fila["puntuacion"]), tablaHistorial)
 			crearCeldaDato(str(fila["duracion"]), tablaHistorial)
 			crearCeldaDato(str(fila["fecha"]), tablaHistorial)
+			
 		panelHistorial.show()
 
+"""
+Itera sobre la constante de cabeceras de Jugador y genera dinámicamente 
+los botones superiores.
+"""
 func agregarCabeceraJugador() -> void:
 	for nombreColumna in CABECERAS_JUGADOR:
 		crearCeldaCabecera(nombreColumna, tablaJugador)
 
+"""
+Extrae la lista de jugadores de la base de datos aplicando paginación y ordenación, 
+y crea dinámicamente los nodos de texto y botones de acción (Editar/Borrar) para la cuadrícula.
+"""
 func agregarDatosJugador() -> void:
 	var salto = paginaActual * filasPagina
 	var ordenSql 
+	
 	if(ordenAscendente):
 		ordenSql = "ASC"
 	else:
@@ -199,8 +272,14 @@ func agregarDatosJugador() -> void:
 		for fila in datos:
 			crearCeldaDato(str(fila["nombre"]), tablaJugador)
 			crearCeldaAcciones(str(fila["nombre"]), tablaJugador)
+			
 		panelJugador.show()
 
+"""
+Ejecuta la animación principal de cambio de ventana ("Flip 3D").
+Utiliza Tweens secuenciales y en paralelo para encoger la tabla en el eje X, cargar los 
+datos nuevos mientras está invisible ("en la sombra") y luego expandirla nuevamente.
+"""
 func cambiarTabla() -> void:
 	botonCambioTabla.disabled = true
 	
@@ -286,8 +365,14 @@ func cambiarTabla() -> void:
 		tween_aparicion.tween_callback(func(): botonCambioTabla.disabled = false)
 	)
 
-# --- FUNCIONES DE CREACIÓN BOTONES ---
 
+# --- Creación de Interfaz Dinámica ---
+
+"""
+Crea dinámicamente un nodo Button para usarlo como título de columna.
+Evalúa si la tabla actual está siendo ordenada por esa columna para añadirle el icono (▲ o ▼).
+Si el destino es la tabla de Jugadores, aplica un contenedor especial para alinear los márgenes.
+"""
 func crearCeldaCabecera(texto: String, destino: GridContainer):
 	var btn = Button.new()
 	var flecha = ""
@@ -319,6 +404,11 @@ func crearCeldaCabecera(texto: String, destino: GridContainer):
 	
 	btn.pressed.connect(func(): _on_columna_pulsada(texto))
 
+"""
+Se ejecuta al hacer clic en cualquier cabecera de columna (excepto 'ACCIONES').
+Altera la lógica de ordenación (Ascendente/Descendente), reinicia la vista a la página 0 
+y recarga la base de datos.
+"""
 func _on_columna_pulsada(nombre_columna: String):
 	if(nombre_columna != "ACCIONES"):
 		if(columnaOrden == nombre_columna):
@@ -326,9 +416,14 @@ func _on_columna_pulsada(nombre_columna: String):
 		else:
 			columnaOrden = nombre_columna
 			ordenAscendente = true
+			
 		paginaActual = 0
 		refrescarVistaActual()
 
+"""
+Crea un nodo Label estándar para introducir texto simple dentro de la cuadrícula.
+Igual que la cabecera, aplica un margen especial a la izquierda si pertenece a la tabla de Jugadores.
+"""
 func crearCeldaDato(texto: String, destino: GridContainer):
 	if(destino == tablaJugador):
 		var contenedor_fijo = Control.new()
@@ -352,11 +447,17 @@ func crearCeldaDato(texto: String, destino: GridContainer):
 		label.add_theme_color_override("font_color", Color.WHITE)
 		destino.add_child(label)
 
+"""
+Crea la celda interactiva final de la tabla Jugadores. 
+Instancia un contenedor con dos botones (Editar '📝' y Borrar '❌') y los conecta a sus
+respectivas funciones enviando el nombre del jugador en esa fila como argumento.
+"""
 func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 	var celda_acciones = Control.new()
 	celda_acciones.custom_minimum_size = Vector2(200, 40)
 	var center_container = CenterContainer.new()
 	center_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	
 	var hbox = HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 15)
 	
@@ -382,14 +483,24 @@ func crearCeldaAcciones(nombre_jugador: String, destino: GridContainer):
 	celda_acciones.add_child(center_container)
 	destino.add_child(celda_acciones)
 
+"""
+Vincula un script externo de control visual (`AsignacionMultiopcion`) al botón generado dinámicamente 
+y le asocia los sonidos estándar de hover y click del sistema de la interfaz.
+"""
 func _aplicar_script_boton(btn) -> void:
 	var script = load("res://Scripts/AsignacionMultiopcion.gd")
 	btn.set_script(script)
 	btn.mouse_entered.connect(btn.sonidoSeleccionBoton)
 	btn.pressed.connect(btn.sonidoPresionarBoton)
 
-# --- FUNCIONES DE LOS BOTONES ---
 
+# --- Acciones de Edición y Borrado ---
+
+"""
+Se dispara al pulsar el icono de lápiz '📝'.
+Bloquea la edición si se trata del usuario por defecto 'Invitado', 
+de lo contrario, abre el menú flotante para modificar el nombre.
+"""
 func _on_editar_pulsado(nombre: String):
 	if(nombre.to_lower() != "invitado"):
 		Acciones.ventanaConfirmacion = true
@@ -400,6 +511,11 @@ func _on_editar_pulsado(nombre: String):
 	else:
 		Acciones.mostrarMensajeTemporal("No es posible editar este jugador", true)
 
+"""
+Se dispara al pulsar el icono de aspa '❌'.
+Bloquea la eliminación si se trata del usuario por defecto 'Invitado',
+de lo contrario, abre el menú de confirmación destructiva.
+"""
 func _on_borrar_pulsado(nombre: String):
 	if(nombre.to_lower() != "invitado"):
 		nombreBorrar = nombre
@@ -410,6 +526,11 @@ func _on_borrar_pulsado(nombre: String):
 	else:
 		Acciones.mostrarMensajeTemporal("No es posible eliminar este jugador", true)
 
+"""
+Intenta ejecutar la actualización en el DAO con el texto introducido por el usuario.
+Valida espacios en blanco, uso de palabras reservadas ('invitado') y choques de Primary Key.
+Cierra el menú si tiene éxito.
+"""
 func aplicarNombre() -> void:
 	var nuevo = nombreNuevo.text.strip_edges()
 	
@@ -429,6 +550,9 @@ func aplicarNombre() -> void:
 		else:
 			Acciones.mostrarMensajeTemporal("El nombre ya está en uso o no se pudo actualizar", true)
 
+"""
+Cierra la interfaz de edición y limpia las variables de estado sin realizar cambios en la base de datos.
+"""
 func cancelarCambioNombre() -> void:
 	nombreEditar = null
 	nombreNuevo.text = ""
@@ -440,6 +564,9 @@ func cancelarCambioNombre() -> void:
 	Acciones.ventanaConfirmacion = false
 	Acciones.mostrarMensajeTemporal("Cambio de nombre cancelado")
 
+"""
+Confirma con el DAO la petición destructiva de borrar los datos en cascada de un jugador.
+"""
 func aceptarBorrado() -> void:
 	if Dao.eliminarJugador(nombreBorrar):
 		nombreBorrar = null
@@ -453,6 +580,9 @@ func aceptarBorrado() -> void:
 	else:
 		Acciones.mostrarMensajeTemporal("Error al borrar el jugador", true)
 
+"""
+Cancela el borrado de un usuario devolviendo a la vista normal de la tabla.
+"""
 func cancelarBorrado() -> void:
 	nombreBorrar = null
 	
