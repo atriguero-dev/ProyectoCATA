@@ -410,15 +410,22 @@ func efecto_tv(accion: Callable) -> void:
 
 # Lee el JSON de ajustes y asigna los valores a las variables del sistema
 func obtenerConfiguracion() -> void:
-	if OS.has_feature("editor"):
-		rutaBase = ProjectSettings.globalize_path("res://")
-	else:
-		rutaBase = OS.get_executable_path().get_base_dir()
 	var rutaFinal: String
+	
 	if OS.has_feature("editor"):
-		rutaFinal = ProjectSettings.globalize_path("res://").path_join("Datos")
+		# 1. Cuando pruebas el juego dentro de Godot
+		rutaBase = ProjectSettings.globalize_path("res://")
+		rutaFinal = rutaBase.path_join("Datos")
 	else:
-		rutaFinal = OS.get_executable_path().get_base_dir().path_join("Datos")
+		# 2. Cuando el juego ya está exportado
+		if OS.get_name() == "macOS":
+			# En Mac, escapamos de la carpeta invisible "Juego.app/Contents/MacOS/"
+			rutaBase = OS.get_executable_path().get_base_dir().get_base_dir().get_base_dir().get_base_dir()
+		else:
+			# En Windows y Linux, la base es directamente la carpeta del ejecutable
+			rutaBase = OS.get_executable_path().get_base_dir()
+			
+		rutaFinal = rutaBase.path_join("Datos")
 	
 	carpetaDatos = rutaFinal
 	
