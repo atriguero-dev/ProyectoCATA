@@ -36,9 +36,9 @@ grow_vertical = 2
 
 [node name="BotonVolver" type="Button" parent="." unique_id=914976312]
 layout_mode = 0
-offset_left = 560.0
+offset_left = 535.0
 offset_top = 458.0
-offset_right = 658.0
+offset_right = 635.0
 offset_bottom = 511.0
 theme_override_colors/font_pressed_color = Color(0.8745098, 0.8666667, 0.56078434, 1)
 theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
@@ -52,9 +52,9 @@ script = ExtResource("1_b4fyx")
 
 [node name="Continuar" type="Button" parent="." unique_id=214468706]
 layout_mode = 0
-offset_left = 731.0
+offset_left = 700.0
 offset_top = 335.0
-offset_right = 855.0
+offset_right = 824.0
 offset_bottom = 377.0
 theme_override_colors/font_pressed_color = Color(0.8745098, 0.8666667, 0.56078434, 1)
 theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
@@ -68,9 +68,9 @@ script = ExtResource("1_b4fyx")
 
 [node name="CancelarContinuar" type="Button" parent="." unique_id=86436842]
 layout_mode = 0
-offset_left = 312.0
+offset_left = 300.0
 offset_top = 335.0
-offset_right = 486.0
+offset_right = 474.0
 offset_bottom = 377.0
 theme_override_colors/font_pressed_color = Color(0.8760761, 0.8679337, 0.5620585, 1)
 theme_override_colors/font_hover_color = Color(0.91764706, 0.9137255, 0.6862745, 1)
@@ -84,9 +84,9 @@ script = ExtResource("1_b4fyx")
 
 [node name="Label" type="Label" parent="." unique_id=940383875]
 layout_mode = 0
-offset_left = 382.0
+offset_left = 360.0
 offset_top = 63.0
-offset_right = 838.0
+offset_right = 816.0
 offset_bottom = 214.0
 theme_override_font_sizes/font_size = 32
 text = "Tienes una partida en curso..."
