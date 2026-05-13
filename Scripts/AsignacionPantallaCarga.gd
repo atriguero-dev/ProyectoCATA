@@ -136,7 +136,7 @@ func _leerArchivoPartida() -> void:
 				DirAccess.remove_absolute(Acciones.archivoPartida)
 				Acciones.cargarPartida = false
 				Acciones.proximaEscenaCarga = ""
-				Acciones.mensajeToastPendiente = "Partida corrupta, el archivo ha sido eliminado."
+				Acciones.mensajeToastPendiente = "ERROR: Partida corrupta, el archivo ha sido eliminado."
 			else:
 				var datos = JSON.parse_string(texto)
 				if datos is Dictionary:

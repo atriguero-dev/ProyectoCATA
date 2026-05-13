@@ -382,8 +382,6 @@ func _muertePersonaje() -> void:
 	# Espera a que termine la explosión o animación final antes de salir
 	await $AnimatedSprite2D.animation_finished
 	scriptBotones.salirSinGuardar()
-	Acciones.juegoPausado()
-
 
 # --- Experiencia y Mejoras ---
 

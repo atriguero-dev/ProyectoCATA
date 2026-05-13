@@ -293,7 +293,7 @@ func cambiarTabla() -> void:
 	tween.tween_property(panelActivo, "scale:x", 0.0, duracion_volteo).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.parallel().tween_property(textoNadaMostrar, "modulate:a", 0.0, duracion_volteo)
 	
-	# NUEVO: Si nos vamos de Historial, desvanecemos los selectores suavemente a la vez que la tabla gira
+	# Si nos vamos de Historial, desvanecemos los selectores suavemente a la vez que la tabla gira
 	if tablaActual == "HISTORIAL":
 		tween.parallel().tween_property(selectorNombres, "modulate:a", 0.0, duracion_volteo)
 		tween.parallel().tween_property(selectorPersonajes, "modulate:a", 0.0, duracion_volteo)
@@ -324,7 +324,7 @@ func cambiarTabla() -> void:
 			selectorNombres.cargarNombresEnSelector()
 			selectorPersonajes.cargarPersonajesEnSelector()
 			
-			# NUEVO: Preparamos los selectores totalmente transparentes ANTES de mostrarlos
+			# Preparamos los selectores totalmente transparentes ANTES de mostrarlos
 			selectorNombres.modulate.a = 0.0
 			selectorPersonajes.modulate.a = 0.0
 			selectorNombres.show()
@@ -345,7 +345,10 @@ func cambiarTabla() -> void:
 		panelNuevo.scale = Vector2(0.0, 1.0)
 		panelNuevo.pivot_offset.x = panelNuevo.size.x / 2.0
 		panelNuevo.modulate.a = 1.0 
-		panelNuevo.show()
+		
+		# AQUÍ ESTABA EL ERROR: Ahora solo forzamos a mostrar el panel si REALMENTE hay datos
+		if totalRegistros > 0:
+			panelNuevo.show()
 	)
 	
 	# --- FASE 3: ABRIR (La nueva tabla termina de dar la vuelta) ---
@@ -353,11 +356,16 @@ func cambiarTabla() -> void:
 		var panelNuevo = panelHistorial if tablaActual == "HISTORIAL" else panelJugador
 		var tween_aparicion = create_tween()
 		
-		tween_aparicion.tween_property(panelNuevo, "scale:x", 1.0, duracion_volteo).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween_aparicion.parallel().tween_property(textoNadaMostrar, "modulate:a", 1.0, duracion_volteo)
+		# Si hay registros, hacemos la animación de despliegue de la tabla
+		if totalRegistros > 0:
+			tween_aparicion.tween_property(panelNuevo, "scale:x", 1.0, duracion_volteo).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		
-		# NUEVO: Si acabamos de volver a Historial, hacemos que los selectores aparezcan progresivamente
-		if tablaActual == "HISTORIAL":
+		# Si el texto de "Nada que mostrar" quedó visible tras la actualización, lo animamos
+		if textoNadaMostrar.visible:
+			tween_aparicion.parallel().tween_property(textoNadaMostrar, "modulate:a", 1.0, duracion_volteo)
+		
+		# Si volvimos a historial y SÍ hay datos, animamos la aparición progresiva de los selectores
+		if tablaActual == "HISTORIAL" and totalRegistros > 0:
 			tween_aparicion.parallel().tween_property(selectorNombres, "modulate:a", 1.0, duracion_volteo)
 			tween_aparicion.parallel().tween_property(selectorPersonajes, "modulate:a", 1.0, duracion_volteo)
 		
