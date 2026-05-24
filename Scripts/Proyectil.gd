@@ -102,10 +102,10 @@ Devuelve el recurso SpriteFrames cargado para aplicárselo al proyectil.
 """
 func _obtener_frames() -> SpriteFrames:
 	match Acciones.personajeUtilizado:
-		"Pyromancer":
+		"Piromante":
 			_aplicarValores(12, "Proyectil_Fuego")
 			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoFuego"))
-		"Druid":
+		"Druida":
 			_aplicarValores(5, "Proyectil_Viento")
 			Acciones.aplicarEfecto(Acciones.EFECTOS.get("HechizoViento"))
 		_:
