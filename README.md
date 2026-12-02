@@ -2,8 +2,6 @@
 
 **Proyecto C.A.T.A.** es un videojuego de acción en dos dimensiones perteneciente al género *roguelike / bullet heaven*, desarrollado como proyecto de fin de grado. El núcleo de la jugabilidad desafía al jugador a sobrevivir a oleadas masivas y dinámicas de enemigos cuyo nivel de dificultad y atributos escalan de forma proporcional al tiempo de partida.
 
-El proyecto destaca por incorporar mecánicas avanzadas de progresión, adaptación gráfica automatizada al hardware y estrictas medidas de seguridad en la persistencia de datos locales.
-
 ---
 
 ## 🚀 Características Destacadas
